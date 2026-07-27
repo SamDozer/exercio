@@ -1,8 +1,10 @@
 # Reference Application Analysis
 
 **Date:** 2026-07-27
-**Status:** Research only. No production code has been modified as a result of
-this document, and no findings have been applied to Stage 1 or later plans.
+**Status:** Reviewed and dispositioned. One finding adopted into the domain
+model (an optional tuning label, Method §3.1); two recorded as future
+capabilities (Method §15). No production code has been written as a result of
+this research, and no stage plan has been changed.
 
 Two existing guitar-practice products were studied as products, not as
 implementations to copy. Our Flutter architecture, offline-first model,
@@ -85,17 +87,41 @@ management, chord charts, and progress tracking.
 
 ## 1.5 Architectural observations
 
-**The most instructive finding in this research is a negative one.**
+### Evidence inspected
 
-`gpra-web` has **no practice history at all**. Completion is a mutable
-`completed` boolean on `routine_items` — that is, on the *template*. There is no
-session record table. Practising therefore mutates the routine itself, and once
-you reset for the next session, the fact that you practised is gone.
+| Artefact | Inspected |
+|---|---|
+| `GET /repos/slshults/gpra-web` (licence, language, activity) | ✅ |
+| `README.md` via the rendered repository page | ✅ |
+| Repository root directory listing | ✅ |
+| `schema.sql` at the repository root | ✅ |
+| `alembic/`, `migrations/` (migration histories) | ❌ not inspected |
+| `app/` (Flask application, SQLAlchemy models) | ❌ not inspected |
 
-This is precisely the failure our Method §3.2 was designed to prevent, observed
-in a shipped, actively maintained product. It is strong evidence that the
-template/run split is not over-engineering: it is the difference between having
-practice history and not having it.
+### Finding: no session-history model was found
+
+**Scoped to the evidence above, not a categorical claim about the product.**
+
+In the inspected `schema.sql`, item completion is a `completed` boolean column on
+`routine_items` — that is, on the *template* join row rather than on any record
+of a practice occurrence. No session, run, or history table appears in that file.
+
+Because the migration histories under `alembic/` and `migrations/` and the
+SQLAlchemy models under `app/` were **not** inspected, it remains possible that
+session history is modelled somewhere not examined here, or has been added since.
+The accurate statement is therefore: *no session-history model was found in the
+inspected schema*, not that none exists.
+
+Taken at that strength, the observation is still useful. Storing completion on
+the template is exactly the coupling our Method §3.2 avoids: if completion lives
+on the template, then either practising mutates the template or the completion
+must be reset before the next session, and in both cases the schema as inspected
+retains no record that the session happened.
+
+That is the failure mode the template/run split is designed to prevent, and
+seeing the alternative shape in a real, actively maintained product is reasonable
+supporting evidence that the split earns its cost — alongside the stronger
+positive evidence from optilude in §2.5.
 
 Two smaller observations:
 
@@ -182,6 +208,18 @@ history with streaks, and an extensive suite of guitar reference tools.
 
 ## 2.5 Architectural observations
 
+### Evidence inspected
+
+| Artefact | Inspected |
+|---|---|
+| `GET /repos/optilude/guitar-practice` (licence, language, activity) | ✅ |
+| `README.md` via the rendered repository page | ✅ |
+| `prisma/schema.prisma` (complete data model) | ✅ |
+| Application source under the Next.js app | ❌ not inspected |
+
+The data-model findings below rest on the complete Prisma schema, so they are
+directly evidenced rather than inferred.
+
 **Independent corroboration of our central data decision.**
 
 Their schema separates editable templates from immutable history exactly as ours
@@ -248,9 +286,11 @@ and the reference tool suite.
 
 ## 3.1 What this research validates
 
-1. **Template/run separation with denormalised snapshots** — corroborated by
-   optilude's independent design, and its absence in gpra-web demonstrates the
-   exact failure mode (no practice history) that it prevents.
+1. **Template/run separation with denormalised snapshots** — directly corroborated
+   by optilude's independent design (§2.5, verified against their
+   `schema.prisma`). Supported more weakly by gpra-web, where the inspected
+   `schema.sql` puts completion on the template join row and contains no
+   session-history table (§1.5) — a finding scoped to what was inspected.
 2. **A shared item library referenced by ordered slots** — gpra-web's
    `routine_items` junction is structurally our `ExerciseSlot`.
 3. **Free-text section names, not an enum** — optilude's hard-coded `Section.type`
@@ -259,20 +299,23 @@ and the reference tool suite.
    alternative.
 5. **Breaks need no feature work** — content-as-data handles them.
 
-## 3.2 Candidates flagged for review — none adopted
+## 3.2 Disposition of the three candidates
 
-| Idea | Source | Assessment |
+| Idea | Source | Decision |
 |---|---|---|
-| Optional `tuning` on `Exercise` | gpra-web | Cheap, optional, fits the nullable-field model |
-| Key-cycling practice modes | optilude | High practice value, new scope, natural fit at slot level. Could-list candidate |
-| Goals layer above templates | optilude | Real organising value, but adds a hierarchy level. Post-MVP at the earliest |
+| Optional tuning label | gpra-web | **ADOPTED** into Method §3.1 as `Exercise.defaultTuningLabel?` and `ExerciseSlot.tuningOverride?`. Descriptive free text only — no detection, no pitch analysis, no rules engine |
+| Key/variation sequencing | optilude | **DEFERRED.** Recorded in Method §15.1 as a future capability. No field, no enum, no persistence |
+| Goals layer above templates | optilude | **DEFERRED.** Recorded in Method §15.2 as a future capability. No entity, no table |
 
-**None of these are approved, and none have been applied to any stage plan.**
+Both deferred items are explicitly outside the MVP, outside Stage 1, and outside
+every stage plan.
 
 ## 3.3 What this research does not change
 
-Method v6 stands unmodified. No package boundary, reducer, progression rule,
-audio contract, persistence decision, or stage plan has been altered.
+Beyond the single adopted tuning field, Method v6 stands unmodified. No package
+boundary, reducer, progression rule, audio contract, persistence structure, or
+stage ordering has been altered, and no production code has been written as a
+result of this research.
 
 ---
 

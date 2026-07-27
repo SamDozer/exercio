@@ -142,8 +142,8 @@ Carries `createdAtUtc`, `updatedAtUtc`, `deletedAtUtc?`, `revision`.
 |---|---|
 | `SessionTemplate` | `name`, `description?` — total duration **derived**, never stored |
 | `SectionTemplate` | `sessionTemplateId`, `name`, **`plannedDuration`**, `position`, `description?`, `notes?` |
-| `ExerciseSlot` | `sectionTemplateId`, `exerciseId`, `position`, `bpmOverride?`, `targetBpmOverride?`, `focusTargetDuration?`, `progressionOverride?` |
-| `Exercise` | `name`, `description?`, `instructions?`, `defaultBpm?`, `targetBpm?`, `defaultFocusDuration?`, `defaultProgression?` |
+| `ExerciseSlot` | `sectionTemplateId`, `exerciseId`, `position`, `bpmOverride?`, `targetBpmOverride?`, `focusTargetDuration?`, `progressionOverride?`, `tuningOverride?` |
+| `Exercise` | `name`, `description?`, `instructions?`, `defaultBpm?`, `targetBpm?`, `defaultFocusDuration?`, `defaultProgression?`, `defaultTuningLabel?` |
 
 **Resolution chain** for every optional value: `slot override → exercise default
 → null`. Null means the feature is absent — no focus target means the focus timer
@@ -157,6 +157,26 @@ the slot author intended.
 **When a progression policy resolves, it is authoritative for tempo.**
 `bpmOverride` and `targetBpmOverride` apply only when no policy resolves — they
 are the static-tempo path. A slot never uses both.
+
+#### Tuning — descriptive metadata only
+
+`defaultTuningLabel?` on `Exercise` and `tuningOverride?` on `ExerciseSlot` are
+free-text labels resolving `slot override → exercise default → null`.
+
+Examples: `Standard` · `Drop D` · `D Standard` · `Open G` · `D A D G A D`
+
+They exist so practice content can state what tuning is intended, nothing more.
+The app displays the label and never interprets it.
+
+**Explicit non-goals.** None of the following will be built:
+
+- tuning detection
+- pitch detection
+- automatic retuning
+- a tuning rules engine, validation, or normalisation of labels
+
+The string is opaque to the application. `D A D G A D` and `DADGAD` are simply
+two different labels, and the app has no opinion about either.
 
 ### 3.2 History tier — append-only machine facts, no lifecycle metadata
 
@@ -682,11 +702,11 @@ tables.
 | `settings` | `section_completion_mode`, `theme_id`, `keep_screen_on` |
 
 - `exercise_slots` carries `focus_target_duration`, `bpm_override`,
-  `target_bpm_override`, and four nullable progression columns:
+  `target_bpm_override`, `tuning_override`, and four nullable progression columns:
   `progression_start_bpm`, `progression_target_bpm`, `progression_increment_bpm`,
   `progression_clean_attempts_required`.
-- `exercises` carries `default_focus_duration`, `default_bpm`, `target_bpm`, and
-  the same four progression columns as defaults.
+- `exercises` carries `default_focus_duration`, `default_bpm`, `target_bpm`,
+  `default_tuning_label`, and the same four progression columns as defaults.
 - **Progression columns are all-or-none.** The repository rejects a partially
   populated policy; a policy is written and read as a whole object.
 - `exercise_attempts` carries a nullable `exercise_slot_id`.
@@ -818,3 +838,35 @@ await approval → commit.
 Detailed task-by-task plans are written immediately before each stage begins, so
 they reflect what earlier stages taught us. Later stages are never executed
 early.
+
+---
+
+## 15. Future capabilities — recorded, not scoped
+
+Accepted as worth building eventually. **Neither is in the MVP, in Stage 1, or in
+any stage plan.** Recorded here so the ideas are not lost and so the domain is
+not accidentally designed in a way that blocks them.
+
+### 15.1 Exercise variation and key sequencing
+
+Drive an exercise through a sequence of keys rather than repeating it in one:
+
+- chromatic
+- circle of fifths
+- random keys
+- further strategies as they emerge
+
+Naturally belongs at `ExerciseSlot` level, alongside the other per-context
+configuration, so it can be added later without disturbing the shared `Exercise`.
+Studied from `optilude/guitar-practice` and independently designed if built. See
+`docs/research/reference-apps.md`.
+
+**Not implemented. No field, no enum, no persistence.**
+
+### 15.2 Goals above practice templates
+
+An organising layer above `SessionTemplate`, grouping templates by intent
+("get fluent with CAGED") rather than by schedule. Adds a hierarchy level, so it
+is post-MVP at the earliest.
+
+**Not implemented. No entity, no table.**
