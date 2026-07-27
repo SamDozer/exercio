@@ -1,0 +1,20 @@
+# Normalise line endings in the repository to LF regardless of contributor OS.
+* text=auto eol=lf
+
+# Windows-only tooling that must keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.ttf binary
+*.otf binary
+*.jks binary
+*.keystore binary

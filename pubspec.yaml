@@ -1,0 +1,17 @@
+name: guitar_practice_workspace
+description: Open-source structured guitar practice application.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - apps/guitar_practice_app
+  - packages/practice_core
+  - packages/practice_audio_api
+  - packages/practice_data
+  - packages/practice_audio_android
+  - tools/arch_check
+
+dev_dependencies:
+  lints: ^6.1.0
