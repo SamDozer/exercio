@@ -1,0 +1,13 @@
+name: practice_audio_api
+description: Metronome and practice-cue contracts, independent of any platform.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.6
