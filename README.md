@@ -45,11 +45,14 @@ dart analyze
 dart run tools/arch_check/bin/arch_check.dart
 ```
 
-To run on a connected device:
+To produce an Android artifact:
 
 ```bash
-flutter run -d android
+flutter build apk --debug
 ```
+
+Install it on a device yourself. This project deliberately does not deploy
+builds automatically to physical hardware.
 
 ## Licence
 

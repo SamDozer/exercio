@@ -761,6 +761,40 @@ Failure of any criterion changes only the implementation behind
 
 ---
 
+## 11a. Device deployment policy
+
+**The Samsung Galaxy S20 FE 5G (`SM-G781B`) is the reference device, not a build
+target.** Development builds are never pushed to it automatically.
+
+**Prohibited without explicit per-stage approval:**
+
+- `flutter run` against the physical device
+- `flutter install` against the physical device
+- `adb install`
+- any automatic APK deployment
+- any automatic application launch on the device
+
+**Normal per-stage verification** uses unit tests, widget tests, integration
+tests that do not require the handset, `dart analyze`, `flutter analyze`,
+`tools/arch_check`, and — where a stage needs Android build verification —
+`flutter build apk` with inspection of the resulting artifact.
+
+```
+develop → test → build APK → verify artifact → continue
+```
+
+**Real-device testing happens at release-candidate points chosen by the project
+owner**, not per stage:
+
+```
+build APK → hand over the APK → owner installs it manually
+          → real-device testing → fix device-specific issues → next APK
+```
+
+Read-only device queries such as `adb devices` and `adb shell getprop`, used to
+verify the toolchain, are acceptable. Anything that writes to, installs on, or
+launches on the device requires explicit approval first.
+
 ## 12. Testing strategy
 
 | Layer | Approach |

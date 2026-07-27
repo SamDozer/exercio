@@ -290,8 +290,16 @@ tools/arch_check             Dependency-rule checker, run in CI.
 flutter pub get
 dart analyze
 dart run tools/arch_check/bin/arch_check.dart
-flutter run -d <device-id>
 ```
+
+To produce an Android artifact:
+
+```bash
+flutter build apk --debug
+```
+
+Install it on a device yourself. This project does not deploy build
+automatically to physical hardware.
 
 ## Licence
 
@@ -817,15 +825,28 @@ cd /c/Users/Hossam/guitar_practice/packages/practice_audio_android && flutter te
 
 Expected: `All tests passed!` (1 test). The Task 7 Step 4 failure is now resolved by workspace resolution.
 
-- [ ] **Step 9: Run the app on the Samsung Galaxy S20 FE**
+- [ ] **Step 9: Build a debug APK and verify the artifact**
+
+> **Do not install or launch anything on the physical device.** See the device
+> deployment policy in Method §11a. `flutter run`, `flutter install`, and
+> `adb install` against the handset are prohibited without explicit per-stage
+> approval.
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter run -d android
+cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter build apk --debug
 ```
 
-Expected: the app builds, installs, and displays "Guitar Practice" centred on the device screen. Press `q` to quit.
+Expected: `√ Built build\app\outputs\flutter-apk\app-debug.apk`. The first run also downloads the Gradle distribution, the NDK, and CMake, so allow 15–20 minutes.
 
-**This is the stage's central proof: the workspace builds and runs on the reference device.**
+Then verify the artifact carries the intended identity:
+
+```bash
+"$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0/aapt2.exe" dump badging apps/guitar_practice_app/build/app/outputs/flutter-apk/app-debug.apk | grep -E "^package:|^launchable-activity:"
+```
+
+Expected: `package: name='io.github.samdozer.guitarpractice'` and `launchable-activity: name='io.github.samdozer.guitarpractice.MainActivity'`.
+
+**This is the stage's central proof: the workspace compiles to a correctly identified Android artifact.**
 
 - [ ] **Step 10: Commit**
 
@@ -1320,13 +1341,15 @@ cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test && cd ../
 
 Expected: `All tests passed!` six times — 1, 1, 2, 12, 1, 1 tests respectively.
 
-- [ ] **Step 5: Confirm the app still runs on the S20 FE**
+- [ ] **Step 5: Confirm the reference device is detected**
+
+Detection only — nothing is installed or launched.
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter run -d android
+"$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe" devices -l
 ```
 
-Expected: "Guitar Practice" centred on the device screen.
+Expected: the device listed with state `device` (not `unauthorized`). If adb reports no devices, start its daemon with `adb start-server` first; if it reports `unauthorized`, accept the RSA prompt on the phone.
 
 - [ ] **Step 6: Confirm a clean working tree**
 
@@ -1341,7 +1364,9 @@ Expected: no output.
 ## Stage 0 exit criteria
 
 - [ ] Flutter and the Android toolchain report clean in `flutter doctor`
-- [ ] The S20 FE appears in `flutter devices` and runs the app
+- [ ] An Android debug APK builds successfully and carries the configured
+      application ID, **and** the reference S20 FE is correctly detected and
+      authorised by adb/flutter. **Nothing is installed on the device.**
 - [ ] Five workspace packages plus `tools/arch_check` resolve in a single `flutter pub get`
 - [ ] `dart analyze` reports no issues across the whole workspace
 - [ ] `arch_check` passes, and has been *proven* to fail on a real violation
