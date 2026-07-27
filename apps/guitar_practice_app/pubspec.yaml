@@ -1,0 +1,26 @@
+name: guitar_practice_app
+description: Structured guitar practice application.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+  flutter: '>=3.3.0'
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  practice_core: ^0.1.0
+  practice_data: ^0.1.0
+  practice_audio_api: ^0.1.0
+  practice_audio_android: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.1.0
+
+flutter:
+  uses-material-design: true
