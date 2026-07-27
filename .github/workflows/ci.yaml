@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Report toolchain
+        run: flutter --version
+
+      - name: Resolve workspace
+        run: flutter pub get
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: Enforce dependency direction
+        run: dart run tools/arch_check/bin/arch_check.dart
+
+      - name: Test practice_core
+        run: dart test
+        working-directory: packages/practice_core
+
+      - name: Test practice_audio_api
+        run: dart test
+        working-directory: packages/practice_audio_api
+
+      - name: Test practice_data
+        run: dart test
+        working-directory: packages/practice_data
+
+      - name: Test arch_check
+        run: dart test
+        working-directory: tools/arch_check
+
+      - name: Test practice_audio_android
+        run: flutter test
+        working-directory: packages/practice_audio_android
+
+      - name: Test guitar_practice_app
+        run: flutter test
+        working-directory: apps/guitar_practice_app
