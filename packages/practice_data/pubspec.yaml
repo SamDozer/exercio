@@ -1,0 +1,16 @@
+name: practice_data
+description: Local persistence for practice content and history.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dependencies:
+  practice_core: ^0.1.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.6
