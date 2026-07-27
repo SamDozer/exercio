@@ -1,0 +1,29 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+doc/api/
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/.cxx/
+*.jks
+key.properties
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
