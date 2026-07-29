@@ -244,6 +244,89 @@ void main() {
           const Duration(minutes: 4));
     });
 
+    test('disarms the background deadline, which counts elapsed not active',
+        () {
+      final transition = focusReduce(
+        _running(Duration.zero),
+        const PauseSession(),
+        const Duration(minutes: 3),
+      );
+
+      // Left armed, an alarm would sound partway through a paused attempt.
+      expect(
+        transition.effects,
+        contains(const CancelPracticeDeadline('focus:slot-1')),
+      );
+    });
+
+    test('rearms only the time still owed on resume', () {
+      final paused = focusReduce(
+        _running(Duration.zero),
+        const PauseSession(),
+        const Duration(minutes: 3),
+      ).next;
+
+      final resumed = focusReduce(
+        paused,
+        const ResumeSession(),
+        const Duration(minutes: 20),
+      );
+
+      // Three of ten minutes were practised, so seven are owed from now —
+      // pausing must never shorten the attempt.
+      expect(
+        resumed.effects,
+        contains(const SchedulePracticeDeadline(PracticeDeadline(
+          id: 'focus:slot-1',
+          type: PracticeDeadlineType.exerciseTarget,
+          atMonotonic: Duration(minutes: 27),
+        ))),
+      );
+    });
+
+    test('does not rearm an attempt whose target already sounded', () {
+      final cued = focusReduce(
+        _running(Duration.zero),
+        const Tick(),
+        const Duration(minutes: 10),
+      ).next;
+      final paused =
+          focusReduce(cued, const PauseSession(), const Duration(minutes: 11))
+              .next;
+
+      final resumed =
+          focusReduce(paused, const ResumeSession(), const Duration(minutes: 20));
+
+      expect(resumed.effects.whereType<SchedulePracticeDeadline>(), isEmpty);
+    });
+
+    test('an attempt with no target arms nothing across pause and resume', () {
+      // An exercise with no focus target at all.
+      final selected = focusReduce(
+        const FocusState.idle(),
+        const SelectExercise(
+          slotId: 'slot-1',
+          exerciseId: 'ex-1',
+          exerciseName: 'Free playing',
+        ),
+        Duration.zero,
+      ).next;
+      final noTarget =
+          focusReduce(selected, StartFocus(startedAtUtc: _utc), Duration.zero)
+              .next;
+
+      final paused =
+          focusReduce(noTarget, const PauseSession(), const Duration(minutes: 3));
+      final resumed = focusReduce(
+        paused.next,
+        const ResumeSession(),
+        const Duration(minutes: 5),
+      );
+
+      expect(paused.effects, isEmpty);
+      expect(resumed.effects, isEmpty);
+    });
+
     test('freezes the attempt clock while paused', () {
       final paused = focusReduce(
         _running(Duration.zero),

@@ -45,6 +45,7 @@ Future<void> startPractice({
             progression: dependencies.progression,
             audio: dependencies.audio,
             theme: theme,
+            deadlines: dependencies.deadlines,
             // Read once, at the moment the session is built. Changing the
             // setting mid-session would rewrite the rules under a running
             // timer.

@@ -41,10 +41,28 @@ SessionTransition reduce(
   };
 }
 
-String _sectionDeadlineId(SectionProgress section) =>
-    'section:${section.sectionTemplateId}';
+/// The deadline identity for a section target.
+///
+/// Public because the app layer must be able to recognise a cue that a
+/// background alarm already sounded, and suppress the audible duplicate
+/// without suppressing the state transition.
+String sectionDeadlineId(String sectionTemplateId) =>
+    'section:$sectionTemplateId';
 
-SessionEffect _scheduleSection(SectionProgress section, Duration monotonicNow) {
+String _sectionDeadlineId(SectionProgress section) =>
+    sectionDeadlineId(section.sectionTemplateId);
+
+/// The scheduling effect for a section, or null when there is nothing to
+/// schedule.
+///
+/// A revisited section whose target already sounded gets no new deadline: the
+/// cue is once per section, and re-arming it would sound a second time.
+SessionEffect? _scheduleSection(
+  SectionProgress section,
+  Duration monotonicNow,
+) {
+  if (section.targetCueEmitted) return null;
+
   final remaining = section.plannedDuration - section.activeAt(monotonicNow);
   return SchedulePracticeDeadline(
     PracticeDeadline(
@@ -68,7 +86,8 @@ SessionTransition _start(
       .withSection(state.currentIndex, entered)
       .copyWith(status: SessionStatus.running, startedAtUtc: event.startedAtUtc);
 
-  return SessionTransition(next, [_scheduleSection(entered, monotonicNow)]);
+  final scheduled = _scheduleSection(entered, monotonicNow);
+  return SessionTransition(next, [if (scheduled != null) scheduled]);
 }
 
 SessionTransition _pause(SessionState state, Duration monotonicNow) {
@@ -105,7 +124,10 @@ SessionTransition _resume(SessionState state, Duration monotonicNow) {
 
   final effects = <SessionEffect>[...focus.effects];
   if (status == SessionStatus.running) {
-    effects.add(_scheduleSection(resumed, monotonicNow));
+    // Rescheduled from the REMAINING active time, so a long pause does not
+    // shorten the section.
+    final scheduled = _scheduleSection(resumed, monotonicNow);
+    if (scheduled != null) effects.add(scheduled);
   }
   return SessionTransition(next, effects);
 }
@@ -158,7 +180,8 @@ SessionTransition _navigate(
         autoAdvancePending: false,
       );
 
-  effects.add(_scheduleSection(entered, monotonicNow));
+  final scheduled = _scheduleSection(entered, monotonicNow);
+  if (scheduled != null) effects.add(scheduled);
   return SessionTransition(next, effects);
 }
 

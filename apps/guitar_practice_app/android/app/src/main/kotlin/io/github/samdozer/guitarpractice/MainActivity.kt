@@ -11,7 +11,10 @@ class MainActivity : FlutterActivity() {
     private companion object {
         const val CLOCK_CHANNEL = "io.github.samdozer.guitarpractice/clock"
         const val SCREEN_CHANNEL = "io.github.samdozer.guitarpractice/screen"
+        const val DEADLINE_CHANNEL = "io.github.samdozer.guitarpractice/deadlines"
     }
+
+    private val deadlines by lazy { PracticeDeadlines(applicationContext) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -53,6 +56,34 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DEADLINE_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            // Nothing here touches practice state. It arms sounds, cancels
+            // them, and reports what already sounded — Dart owns everything
+            // else and re-derives it from monotonic time on resume.
+            when (call.method) {
+                "capability" -> result.success(deadlines.capability().wire)
+                "schedule" ->
+                    result.success(deadlines.schedule(call.arguments as? Map<*, *>))
+                "cancel" -> {
+                    deadlines.cancel(call.argument<String>("id"))
+                    result.success(null)
+                }
+                "cancelAll" -> {
+                    deadlines.cancelAll()
+                    result.success(null)
+                }
+                "takeDelivered" -> result.success(deadlines.takeDelivered())
+                "openSystemSettings" -> {
+                    deadlines.openSystemSettings()
                     result.success(null)
                 }
                 else -> result.notImplemented()

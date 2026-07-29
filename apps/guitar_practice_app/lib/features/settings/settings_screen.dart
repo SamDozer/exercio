@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 import '../../theme/theme_registry.dart';
@@ -32,7 +33,13 @@ class SettingsScreen extends StatelessWidget {
           listenable: controller,
           builder: (context, _) {
             if (controller.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              // A static placeholder, not a spinner. Settings sits inside the
+              // shell's IndexedStack, so an animating indicator would keep
+              // requesting frames even while the user is on another tab.
+              return Center(
+                key: const Key('settings.loading'),
+                child: Text('Loading settings…', style: v.typography.bodyMedium),
+              );
             }
 
             return ListView(
@@ -53,6 +60,8 @@ class SettingsScreen extends StatelessWidget {
                       _CompletionModePicker(controller: controller),
                       SizedBox(height: v.spacing.md),
                       _KeepAwakeToggle(controller: controller),
+                      SizedBox(height: v.spacing.md),
+                      _BackgroundCueRow(controller: controller),
                     ],
                   ),
                 ),
@@ -318,6 +327,93 @@ class _CompletionModePicker extends StatelessWidget {
           icon: Icons.fast_forward,
         ),
       ],
+    );
+  }
+}
+
+/// Whether target sounds can play with the screen locked.
+///
+/// States the effect, not the mechanism: nobody practising the guitar needs to
+/// hear the words "exact alarm".
+class _BackgroundCueRow extends StatelessWidget {
+  const _BackgroundCueRow({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final capability = controller.backgroundCues;
+
+    final (String status, IconData icon, Color colour) = switch (capability) {
+      DeadlineCapability.available => (
+          'On',
+          Icons.check_circle_outline,
+          v.colors.success,
+        ),
+      DeadlineCapability.needsPermission => (
+          'Needs permission',
+          Icons.lock_outline,
+          v.colors.warning,
+        ),
+      DeadlineCapability.unsupported => (
+          'Not available on this device',
+          Icons.info_outline,
+          v.colors.textSecondary,
+        ),
+    };
+
+    return Container(
+      key: const Key('settings.backgroundCues'),
+      padding: EdgeInsets.all(v.spacing.md),
+      decoration: v.components.card.toDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: colour, size: 20),
+              SizedBox(width: v.spacing.sm),
+              Expanded(
+                child: Text(
+                  'Background target cues',
+                  style: v.typography.labelLarge,
+                ),
+              ),
+              Text(
+                status,
+                key: const Key('settings.backgroundCues.status'),
+                style: v.typography.labelMedium.copyWith(color: colour),
+              ),
+            ],
+          ),
+          SizedBox(height: v.spacing.xs),
+          Text(
+            capability == DeadlineCapability.available
+                ? 'Section and focus target sounds play even when the screen '
+                    'is locked.'
+                : 'Allow precise practice alerts so section and focus target '
+                    'sounds can play while the screen is locked. Practice '
+                    'works either way.',
+            style: v.typography.bodySmall,
+          ),
+          if (capability == DeadlineCapability.needsPermission) ...[
+            SizedBox(height: v.spacing.sm),
+            SizedBox(
+              height: v.ergonomics.minTouchTarget,
+              child: TextButton(
+                key: const Key('settings.backgroundCues.enable'),
+                onPressed: controller.requestBackgroundCueAccess,
+                child: Text(
+                  'Enable background target cues',
+                  style: v.typography.labelLarge.copyWith(
+                    color: v.colors.accent,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

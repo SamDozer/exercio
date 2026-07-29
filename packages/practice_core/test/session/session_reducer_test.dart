@@ -244,6 +244,72 @@ void main() {
     });
   });
 
+  group('background deadlines', () {
+    test('a section whose target already sounded is not rearmed on revisit',
+        () {
+      var state = _running();
+
+      // Run past the target so the cue is spent.
+      state = reduce(state, const Tick(), const Duration(minutes: 11)).next;
+      expect(state.currentSection.targetCueEmitted, isTrue);
+
+      state = reduce(
+        state,
+        AdvanceSection(atUtc: _utc),
+        const Duration(minutes: 11),
+      ).next;
+
+      final back = reduce(
+        state,
+        PreviousSection(atUtc: _utc),
+        const Duration(minutes: 12),
+      );
+
+      // The cue is once per section; rearming would sound it a second time.
+      expect(back.effects.whereType<SchedulePracticeDeadline>(), isEmpty);
+      expect(back.next.currentSection.name, 'Warm-up');
+    });
+
+    test('a revisit before the target arms only the time still owed', () {
+      var state = _running();
+
+      state = reduce(
+        state,
+        AdvanceSection(atUtc: _utc),
+        const Duration(minutes: 4),
+      ).next;
+
+      final back = reduce(
+        state,
+        PreviousSection(atUtc: _utc),
+        const Duration(minutes: 7),
+      );
+
+      // Four of ten minutes were practised, so six are owed from minute seven.
+      expect(
+        back.effects.whereType<SchedulePracticeDeadline>().single.deadline
+            .atMonotonic,
+        const Duration(minutes: 13),
+      );
+    });
+
+    test('resuming rearms from remaining ACTIVE time, not elapsed time', () {
+      var state = _running();
+      state =
+          reduce(state, const PauseSession(), const Duration(minutes: 4)).next;
+
+      final resumed =
+          reduce(state, const ResumeSession(), const Duration(minutes: 40));
+
+      // A 36-minute pause must not consume any of the section.
+      expect(
+        resumed.effects.whereType<SchedulePracticeDeadline>().single.deadline
+            .atMonotonic,
+        const Duration(minutes: 46),
+      );
+    });
+  });
+
   group('navigating while an attempt runs', () {
     test('auto-finishes and records the attempt, then advances', () {
       var state = _running();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:practice_audio_android/practice_audio_android.dart';
 import 'package:practice_core/practice_core.dart';
@@ -6,6 +8,8 @@ import 'package:practice_data/practice_data.dart';
 import '../audio/practice_audio_binding.dart';
 import '../features/routines/routine_repository_bundle.dart';
 import '../runtime/platform_monotonic_clock.dart';
+import '../runtime/android_practice_deadline_scheduler.dart';
+import '../runtime/practice_deadline_scheduler.dart';
 import '../runtime/screen_wake.dart';
 import 'seed_content.dart';
 
@@ -27,6 +31,7 @@ class AppDependencies {
     required this.monotonic,
     required this.wall,
     required this.screenWake,
+    required this.deadlines,
   });
 
   final PracticeDatabase database;
@@ -47,6 +52,9 @@ class AppDependencies {
   /// else, so no other screen can pin the display on.
   final ScreenWakeService screenWake;
 
+  /// Arms background target cues. Sound only — never practice state.
+  final PracticeDeadlineScheduler deadlines;
+
   /// Opens the on-device database and seeds it on first launch.
   ///
   /// `practice_data` stays Flutter-free; the platform executor is supplied
@@ -58,6 +66,7 @@ class AppDependencies {
     MonotonicClock? monotonicOverride,
     WallClock? wallOverride,
     ScreenWakeService? screenWakeOverride,
+    PracticeDeadlineScheduler? deadlineOverride,
   }) async {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
@@ -79,7 +88,18 @@ class AppDependencies {
       monotonic: monotonicOverride ?? PlatformMonotonicClock(),
       wall: wallOverride ?? const SystemWallClock(),
       screenWake: screenWakeOverride ?? PlatformScreenWake(),
+      deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
     );
+
+    // Anything a previous run armed is stale by definition: there is no
+    // persisted active session to resume, so an alarm surviving a crash or an
+    // update must never sound into an unrelated moment.
+    //
+    // Deliberately not awaited. Startup must not block on a platform channel:
+    // the reply only arrives once the framework is pumping messages, so
+    // awaiting it here would deadlock anything that builds dependencies before
+    // the first frame.
+    unawaited(dependencies.deadlines.cancelAll());
 
     await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
     return dependencies;

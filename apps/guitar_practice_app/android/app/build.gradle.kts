@@ -25,6 +25,10 @@ android {
         versionName = flutter.versionName
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -32,6 +36,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    // JVM unit tests for the alarm-scheduling decisions. Deliberately plain
+    // JUnit: the logic under test is pure Kotlin, so nothing here needs
+    // Robolectric or a device.
+    testImplementation("junit:junit:4.13.2")
 }
 
 kotlin {

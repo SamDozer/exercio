@@ -167,9 +167,17 @@ FocusState _toSelected(FocusState state) => FocusState(
 
 FocusTransition _pause(FocusState state, Duration monotonicNow) {
   if (state.status != FocusStatus.running) return FocusTransition(state);
-  return FocusTransition(
-    state.copyWith(status: FocusStatus.paused, pauseStartedAt: monotonicNow),
-  );
+
+  final next =
+      state.copyWith(status: FocusStatus.paused, pauseStartedAt: monotonicNow);
+
+  // A background deadline counts elapsed time, not ACTIVE time. Left armed, it
+  // would sound while the attempt is paused.
+  final deadlineId = state.deadlineId;
+  if (deadlineId == null || state.targetDuration == null) {
+    return FocusTransition(next);
+  }
+  return FocusTransition(next, [CancelPracticeDeadline(deadlineId)]);
 }
 
 FocusTransition _resume(FocusState state, Duration monotonicNow) {
@@ -178,13 +186,30 @@ FocusTransition _resume(FocusState state, Duration monotonicNow) {
   if (pauseStart == null) return FocusTransition(state);
 
   final span = monotonicNow - pauseStart;
-  return FocusTransition(
-    state.copyWith(
-      status: FocusStatus.running,
-      pausedTotal: state.pausedTotal + (span.isNegative ? Duration.zero : span),
-      clearPauseStartedAt: true,
-    ),
+  final next = state.copyWith(
+    status: FocusStatus.running,
+    pausedTotal: state.pausedTotal + (span.isNegative ? Duration.zero : span),
+    clearPauseStartedAt: true,
   );
+
+  final target = state.targetDuration;
+  final deadlineId = state.deadlineId;
+  if (target == null || deadlineId == null || state.targetCueEmitted) {
+    return FocusTransition(next);
+  }
+
+  // Rearmed for the time still owed, so pausing never shortens the attempt.
+  final remaining = target - next.activeAt(monotonicNow);
+  return FocusTransition(next, [
+    SchedulePracticeDeadline(
+      PracticeDeadline(
+        id: deadlineId,
+        type: PracticeDeadlineType.exerciseTarget,
+        atMonotonic:
+            monotonicNow + (remaining.isNegative ? Duration.zero : remaining),
+      ),
+    ),
+  ]);
 }
 
 /// Reaching the target cues once and changes nothing else: no stop, no exercise

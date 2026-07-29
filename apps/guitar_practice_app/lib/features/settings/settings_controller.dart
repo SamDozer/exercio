@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_registry.dart';
 
@@ -10,13 +11,22 @@ import '../../theme/theme_registry.dart';
 /// every screen at once with no restart. Widgets never touch drift: they read
 /// this, and this talks to [SettingsRepository].
 class SettingsController extends ChangeNotifier {
-  SettingsController(this._repository);
+  SettingsController(
+    this._repository, {
+    PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
+  }) : _deadlines = deadlines;
 
   final SettingsRepository _repository;
+  final PracticeDeadlineScheduler _deadlines;
 
   AppSettings _settings = const AppSettings();
   bool _isLoading = true;
   String? _error;
+
+  /// Whether target cues can sound with the screen locked.
+  ///
+  /// Read, never requested: nothing is asked of the user at launch.
+  DeadlineCapability _backgroundCues = DeadlineCapability.unsupported;
 
   AppSettings get settings => _settings;
   bool get isLoading => _isLoading;
@@ -31,6 +41,7 @@ class SettingsController extends ChangeNotifier {
 
   SectionCompletionMode get completionMode => _settings.sectionCompletionMode;
   bool get keepScreenOn => _settings.keepScreenOn;
+  DeadlineCapability get backgroundCues => _backgroundCues;
 
   Future<void> load() async {
     _isLoading = true;
@@ -39,6 +50,7 @@ class SettingsController extends ChangeNotifier {
 
     try {
       _settings = await _repository.load();
+      _backgroundCues = await _deadlines.capability();
     } on Object catch (error) {
       // Unreadable settings must not block practice. The product defaults are
       // the safe fallback, and manual completion is among them.
@@ -48,6 +60,20 @@ class SettingsController extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Sends the user to the system screen, then re-reads what they decided.
+  ///
+  /// Only ever called from an explicit tap. There is no retry and no second
+  /// prompt: a refusal is an answer.
+  Future<void> requestBackgroundCueAccess() async {
+    await _deadlines.openSystemSettings();
+    await refreshBackgroundCues();
+  }
+
+  Future<void> refreshBackgroundCues() async {
+    _backgroundCues = await _deadlines.capability();
+    notifyListeners();
   }
 
   Future<void> setThemeId(String themeId) =>

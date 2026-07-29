@@ -27,7 +27,10 @@ class GuitarPracticeApp extends StatefulWidget {
 
 class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
   late final SettingsController _settings =
-      SettingsController(widget.dependencies.settings);
+      SettingsController(
+        widget.dependencies.settings,
+        deadlines: widget.dependencies.deadlines,
+      );
 
   @override
   void initState() {

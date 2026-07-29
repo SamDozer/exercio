@@ -61,7 +61,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
           listenable: _controller,
           builder: (context, _) {
             if (_controller.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              // Static, not a spinner: History lives in the shell's
+              // IndexedStack, so an animating indicator would keep requesting
+              // frames while the user is practising on another tab.
+              return Center(
+                key: const Key('history.loading'),
+                child: Text('Loading history…', style: v.typography.bodyMedium),
+              );
             }
             final error = _controller.error;
             if (error != null) {

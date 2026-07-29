@@ -6,6 +6,8 @@ import 'package:practice_core/practice_core.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../audio/practice_audio_binding.dart';
+import '../../runtime/practice_deadline_scheduler.dart';
+import '../../theme/audio_resolver.dart';
 import '../../theme/practice_theme.dart';
 import 'practice_plan.dart';
 
@@ -124,10 +126,12 @@ class PracticeSessionController extends ChangeNotifier {
     required ProgressionQuery progression,
     required PracticeAudioBinding audio,
     required PracticeTheme theme,
+    PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
     Uuid? uuid,
     Duration tickInterval = const Duration(seconds: 1),
   })  : _completionMode = completionMode,
+        _deadlines = deadlines,
         _monotonic = monotonic,
         _wall = wall,
         _history = history,
@@ -146,6 +150,7 @@ class PracticeSessionController extends ChangeNotifier {
   final ProgressionQuery _progression;
   final PracticeAudioBinding _audio;
   final PracticeTheme _theme;
+  final PracticeDeadlineScheduler _deadlines;
   final Uuid _uuid;
   final Duration _tickInterval;
 
@@ -167,6 +172,9 @@ class PracticeSessionController extends ChangeNotifier {
   /// in one transaction rather than in fragments.
   final List<ExerciseAttempt> _attempts = [];
   final Map<String, AttemptOutcome> _outcomes = {};
+
+  /// Deadline ids native has sounded but Dart has not yet reconciled.
+  final Set<String> _deliveredByNative = {};
   final Map<String, String> _details = {};
 
   DateTime? _startedAtUtc;
@@ -263,6 +271,10 @@ class PracticeSessionController extends ChangeNotifier {
 
     _ticker?.cancel();
     _ticker = null;
+
+    // Belt and braces over the reducer's own cancellations: whatever the
+    // session was mid-way through, nothing it armed may outlive it.
+    await _deadlines.cancelAll();
 
     if (_metronomeEnabled) {
       await _audio.stopMetronome();
@@ -414,19 +426,64 @@ class PracticeSessionController extends ChangeNotifier {
   Future<void> _applyEffect(SessionEffect effect, int sectionIndex) async {
     switch (effect) {
       case PlayCue(:final cue):
+        // A background alarm may already have made this sound while Flutter
+        // was suspended. The reducer still transitions; only the duplicate
+        // noise is suppressed.
+        if (await _alreadySoundedNatively(cue)) break;
         // Sound comes from the active theme, resolved with per-role fallback.
         await _audio.playCue(cue, _theme);
 
       case RecordAttempt(:final attempt):
         _bufferAttempt(attempt, sectionIndex);
 
-      case SchedulePracticeDeadline():
-      case CancelPracticeDeadline():
-        // Stage 10. While the app is foregrounded the reducer's own tick
-        // delivers cues, so nothing is lost here — see the documented
-        // background limitation.
-        break;
+      case SchedulePracticeDeadline(:final deadline):
+        await _deadlines.schedule(
+          ScheduledDeadline(
+            deadline: deadline,
+            cue: _audioCueForDeadline(deadline.type),
+            // Resolved here, from the theme active when the session started:
+            // native receives a playable sound and never a theme id.
+            sound: AudioResolver.resolve(
+              _theme,
+              _audioCueForDeadline(deadline.type),
+            ),
+            sessionToken: _sessionRunId,
+          ),
+        );
+
+      case CancelPracticeDeadline(:final deadlineId):
+        await _deadlines.cancel(deadlineId);
     }
+  }
+
+  static AudioCueId _audioCueForDeadline(PracticeDeadlineType type) =>
+      switch (type) {
+        PracticeDeadlineType.sectionTarget => AudioCueId.sectionTargetCue,
+        PracticeDeadlineType.exerciseTarget => AudioCueId.exerciseTargetCue,
+      };
+
+  /// The deadline a cue corresponds to, or null when there is none.
+  ///
+  /// Used only to recognise a cue a background alarm already sounded. The
+  /// domain transition happens either way — this suppresses a second *noise*,
+  /// never a second state change.
+  String? _deadlineIdFor(PracticeCue cue) => switch (cue) {
+        PracticeCue.sectionTargetReached => _state.sections.isEmpty
+            ? null
+            : sectionDeadlineId(_state.currentSection.sectionTemplateId),
+        PracticeCue.exerciseTargetReached => _state.focus.deadlineId,
+      };
+
+  /// True when native already made this exact sound.
+  ///
+  /// Asked only at the moment a target cue would play — a handful of times per
+  /// session — rather than on every tick.
+  Future<bool> _alreadySoundedNatively(PracticeCue cue) async {
+    final id = _deadlineIdFor(cue);
+    if (id == null) return false;
+
+    _deliveredByNative.addAll(await _deadlines.takeDelivered());
+    return _deliveredByNative.remove(id);
   }
 
   void _bufferAttempt(CompletedAttempt completed, int sectionIndex) {
@@ -588,6 +645,8 @@ class PracticeSessionController extends ChangeNotifier {
 
   @override
   void dispose() {
+    // A session abandoned by a disposed screen must not leave alarms armed.
+    if (_state.status != SessionStatus.finished) unawaited(_deadlines.cancelAll());
     _ticker?.cancel();
     _ticker = null;
     super.dispose();
