@@ -1,8 +1,36 @@
-/// Pure Dart domain models and session reducers.
+/// Pure Dart domain models and session reducers for structured guitar practice.
 ///
 /// This library must never depend on Flutter, persistence, platform, audio, or
-/// UI packages. Enforced by `tools/arch_check`.
+/// UI packages. Enforced by `tools/arch_check` in CI.
+///
+/// See `docs/superpowers/specs/2026-07-27-guitar-practice-design.md`.
 library;
 
-/// Identifies this package. Placeholder until the domain lands in Stage 1.
-const String practiceCorePackageName = 'practice_core';
+export 'src/common/clocks.dart';
+export 'src/common/lifecycle.dart';
+export 'src/content/effective_config.dart';
+export 'src/content/exercise.dart';
+export 'src/content/exercise_slot.dart';
+export 'src/content/section_template.dart';
+export 'src/content/session_template.dart';
+export 'src/content/tempo_progression_policy.dart';
+export 'src/history/exercise_attempt.dart';
+export 'src/history/section_run.dart';
+export 'src/history/session_run.dart';
+export 'src/notes/attempt_assessment.dart';
+export 'src/notes/observation.dart';
+export 'src/notes/practice_detail.dart';
+export 'src/notes/session_note.dart';
+export 'src/progression/attempt_outcome.dart';
+export 'src/progression/progression_evaluator.dart';
+export 'src/progression/progression_state.dart';
+export 'src/session/completed_attempt.dart';
+export 'src/session/focus_reducer.dart';
+export 'src/session/focus_state.dart';
+export 'src/session/practice_cue.dart';
+export 'src/session/practice_deadline.dart';
+export 'src/session/section_progress.dart';
+export 'src/session/session_effect.dart';
+export 'src/session/session_event.dart';
+export 'src/session/session_reducer.dart';
+export 'src/session/session_state.dart';

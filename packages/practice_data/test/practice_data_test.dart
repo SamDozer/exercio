@@ -7,7 +7,11 @@ void main() {
     expect(practiceDataPackageName, 'practice_data');
   });
 
-  test('package can reach practice_core, proving the workspace edge resolves', () {
-    expect(practiceCorePackageName, 'practice_core');
+  test('package can reach practice_core, proving the workspace edge resolves',
+      () {
+    final lifecycle = Lifecycle.initial(DateTime.utc(2026, 7, 27));
+
+    expect(lifecycle.revision, 1);
+    expect(AttemptOutcome.values, contains(AttemptOutcome.clean));
   });
 }
