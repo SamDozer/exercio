@@ -227,6 +227,28 @@ class RoutineEditorViewModel extends ChangeNotifier {
     await load();
   }
 
+  /// Puts a removed placement back exactly as it was.
+  ///
+  /// Cheap because the delete was soft: the same slot id, position and every
+  /// override return, so undo restores the placement rather than a lookalike.
+  Future<void> restoreSlot(ExerciseSlot slot, DateTime nowUtc) async {
+    await _content.saveSlot(
+      ExerciseSlot(
+        id: slot.id,
+        sectionTemplateId: slot.sectionTemplateId,
+        exerciseId: slot.exerciseId,
+        position: slot.position,
+        bpmOverride: slot.bpmOverride,
+        targetBpmOverride: slot.targetBpmOverride,
+        focusTargetDuration: slot.focusTargetDuration,
+        progressionOverride: slot.progressionOverride,
+        tuningOverride: slot.tuningOverride,
+        lifecycle: slot.lifecycle.restored(nowUtc),
+      ),
+    );
+    await load();
+  }
+
   Future<void> reorderSlots(
     String sectionId,
     int oldIndex,

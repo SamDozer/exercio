@@ -124,9 +124,11 @@ class PracticeSessionController extends ChangeNotifier {
     required ProgressionQuery progression,
     required PracticeAudioBinding audio,
     required PracticeTheme theme,
+    SectionCompletionMode completionMode = SectionCompletionMode.manual,
     Uuid? uuid,
     Duration tickInterval = const Duration(seconds: 1),
-  })  : _monotonic = monotonic,
+  })  : _completionMode = completionMode,
+        _monotonic = monotonic,
         _wall = wall,
         _history = history,
         _notes = notes,
@@ -147,7 +149,12 @@ class PracticeSessionController extends ChangeNotifier {
   final Uuid _uuid;
   final Duration _tickInterval;
 
-  late SessionState _state = plan.toSessionState();
+  /// Fixed for the life of the session. Changing the rule under a running
+  /// timer would make the same tick mean two different things.
+  final SectionCompletionMode _completionMode;
+
+  late SessionState _state =
+      plan.toSessionState(completionMode: _completionMode);
   Duration _now = Duration.zero;
   Timer? _ticker;
 

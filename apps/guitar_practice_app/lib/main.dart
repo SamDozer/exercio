@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app/app_dependencies.dart';
 import 'app/app_shell.dart';
+import 'features/settings/settings_controller.dart';
 import 'theme/theme_adapter.dart';
-import 'theme/theme_registry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,8 +13,9 @@ Future<void> main() async {
 
 /// Composition root.
 ///
-/// Resolves the stored theme above the feature tree, so no screen ever learns
-/// which theme is active.
+/// Owns the one [SettingsController] for the whole app and resolves the theme
+/// above the feature tree, so changing a theme repaints everything at once —
+/// no restart, and no screen ever learns which theme is active.
 class GuitarPracticeApp extends StatefulWidget {
   const GuitarPracticeApp({required this.dependencies, super.key});
 
@@ -25,28 +26,38 @@ class GuitarPracticeApp extends StatefulWidget {
 }
 
 class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
-  String _themeId = ThemeRegistry.defaultThemeId;
+  late final SettingsController _settings =
+      SettingsController(widget.dependencies.settings);
 
   @override
   void initState() {
     super.initState();
-    _loadTheme();
+    _settings.load();
   }
 
-  Future<void> _loadTheme() async {
-    final settings = await widget.dependencies.settings.load();
-    // A stored theme that no longer exists resolves to the default rather than
-    // crashing — see ThemeRegistry.resolve.
-    if (mounted) setState(() => _themeId = settings.themeId);
+  @override
+  void dispose() {
+    _settings.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Guitar Practice',
-      debugShowCheckedModeBanner: false,
-      theme: toThemeData(ThemeRegistry.resolve(_themeId)),
-      home: AppShell(dependencies: widget.dependencies),
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Guitar Practice',
+          debugShowCheckedModeBanner: false,
+          // A stored theme that no longer exists resolves to the default
+          // rather than crashing — see ThemeRegistry.resolve.
+          theme: toThemeData(_settings.theme),
+          home: AppShell(
+            dependencies: widget.dependencies,
+            settings: _settings,
+          ),
+        );
+      },
     );
   }
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
 import '../practice/practice_launcher.dart';
+import '../settings/settings_controller.dart';
 import 'routine_editor_screen.dart';
 import 'routine_list_view_model.dart';
 import 'routine_repository_bundle.dart';
@@ -17,6 +19,7 @@ class RoutineListScreen extends StatefulWidget {
   const RoutineListScreen({
     required this.repositories,
     this.dependencies,
+    this.settings,
     super.key,
   });
 
@@ -25,6 +28,10 @@ class RoutineListScreen extends StatefulWidget {
   /// Supplied by the running app so a routine can be practised. Absent in
   /// tests that only exercise editing, where Practice is simply not offered.
   final AppDependencies? dependencies;
+
+  /// Supplies the section completion mode a session starts under. Absent in
+  /// isolated tests, where the manual default applies.
+  final SettingsController? settings;
 
   @override
   State<RoutineListScreen> createState() => _RoutineListScreenState();
@@ -83,6 +90,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       context: context,
       dependencies: dependencies,
       routineId: routineId,
+      settings: widget.settings?.settings ?? const AppSettings(),
     );
     await _model.load();
   }

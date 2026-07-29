@@ -63,11 +63,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
             if (_controller.isLoading) {
               return const Center(child: CircularProgressIndicator());
             }
+            final error = _controller.error;
+            if (error != null) {
+              return EmptyState(
+                key: const Key('history.error'),
+                title: 'History is unavailable',
+                message: error,
+              );
+            }
             if (_controller.isEmpty) {
               return const EmptyState(
                 key: Key('history.empty'),
                 title: 'No sessions yet',
-                message: 'Practise a routine and it will appear here.',
+                message: 'Finish a session from the Practice tab and it will '
+                    'appear here.',
               );
             }
 

@@ -6,6 +6,7 @@ import 'package:practice_data/practice_data.dart';
 import '../audio/practice_audio_binding.dart';
 import '../features/routines/routine_repository_bundle.dart';
 import '../runtime/platform_monotonic_clock.dart';
+import '../runtime/screen_wake.dart';
 import 'seed_content.dart';
 
 /// Wires the app together.
@@ -25,6 +26,7 @@ class AppDependencies {
     required this.audio,
     required this.monotonic,
     required this.wall,
+    required this.screenWake,
   });
 
   final PracticeDatabase database;
@@ -41,6 +43,10 @@ class AppDependencies {
   final MonotonicClock monotonic;
   final WallClock wall;
 
+  /// Display comfort only. Acquired by the practice screen and by nothing
+  /// else, so no other screen can pin the display on.
+  final ScreenWakeService screenWake;
+
   /// Opens the on-device database and seeds it on first launch.
   ///
   /// `practice_data` stays Flutter-free; the platform executor is supplied
@@ -51,6 +57,7 @@ class AppDependencies {
     PracticeAudioBinding? audioOverride,
     MonotonicClock? monotonicOverride,
     WallClock? wallOverride,
+    ScreenWakeService? screenWakeOverride,
   }) async {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
@@ -71,6 +78,7 @@ class AppDependencies {
           ),
       monotonic: monotonicOverride ?? PlatformMonotonicClock(),
       wall: wallOverride ?? const SystemWallClock(),
+      screenWake: screenWakeOverride ?? PlatformScreenWake(),
     );
 
     await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());

@@ -42,6 +42,16 @@ class Lifecycle {
         revision: revision + 1,
       );
 
+  /// Undoes a soft delete, keeping the original creation time.
+  ///
+  /// Possible only because deletion is soft: the row was never gone, so undo
+  /// restores the same entity rather than a copy wearing its name.
+  Lifecycle restored(DateTime nowUtc) => Lifecycle(
+        createdAtUtc: createdAtUtc,
+        updatedAtUtc: nowUtc,
+        revision: revision + 1,
+      );
+
   @override
   bool operator ==(Object other) =>
       other is Lifecycle &&

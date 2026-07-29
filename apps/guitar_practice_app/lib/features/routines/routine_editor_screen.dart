@@ -109,6 +109,29 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     await _model.deleteSection(section.id, _now);
   }
 
+  /// Removes a placement with an undo rather than a dialog.
+  ///
+  /// One placement is cheap to put back and common to remove, so a
+  /// confirmation on every removal would tax the normal case to protect the
+  /// rare one. Deleting a whole section still asks.
+  Future<void> _removeSlot(SectionWithSlots section, ExerciseSlot slot) async {
+    final name = section.exerciseName(slot);
+    await _model.removeSlot(slot.id, _now);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed $name'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => _model.restoreSlot(slot, _now),
+          ),
+        ),
+      );
+  }
+
   Future<void> _addExercise(SectionWithSlots section) async {
     final choice = await showModalBottomSheet<_ExerciseChoice>(
       context: context,
@@ -241,8 +264,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                               onDelete: () => _deleteSection(section),
                               onAddExercise: () => _addExercise(section),
                               onEditSlot: (slot) => _editSlot(section, slot),
-                              onRemoveSlot: (slot) =>
-                                  _model.removeSlot(slot.id, _now),
+                              onRemoveSlot: (slot) => _removeSlot(section, slot),
                               onReorderSlots: (oldIndex, newIndex) =>
                                   _model.reorderSlots(
                                 section.id,
@@ -408,16 +430,28 @@ class _SectionCard extends StatelessWidget {
                     ),
                 ],
               ),
+            ] else ...[
+              SizedBox(height: v.spacing.sm),
+              Text(
+                // Timed practice with no named exercise is a valid way to use
+                // a section, so this states the situation without nagging.
+                'No exercises — this section runs on its timer alone.',
+                key: Key('section.noExercises.${section.id}'),
+                style: v.typography.bodySmall,
+              ),
             ],
             SizedBox(height: v.spacing.sm),
-            TextButton.icon(
-              key: Key('section.addExercise.${section.id}'),
-              onPressed: onAddExercise,
-              icon: Icon(Icons.add, color: v.colors.accent, size: 20),
-              label: Text(
-                'Add exercise',
-                style: v.typography.labelMedium.copyWith(
-                  color: v.colors.accent,
+            SizedBox(
+              height: v.ergonomics.minTouchTarget,
+              child: TextButton.icon(
+                key: Key('section.addExercise.${section.id}'),
+                onPressed: onAddExercise,
+                icon: Icon(Icons.add, color: v.colors.accent, size: 20),
+                label: Text(
+                  'Add exercise',
+                  style: v.typography.labelLarge.copyWith(
+                    color: v.colors.accent,
+                  ),
                 ),
               ),
             ),

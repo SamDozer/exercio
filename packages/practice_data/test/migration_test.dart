@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 import 'package:test/test.dart';
 
@@ -124,6 +125,14 @@ void main() {
         testExercise(name: 'Alternate Picking', defaultBpm: 120),
       );
       await content.saveSessionTemplate(testTemplate());
+      // Settings are the one row a user notices immediately if it resets.
+      await DriftSettingsRepository(v1).save(
+        const AppSettings(
+          themeId: 'prism_echo',
+          sectionCompletionMode: SectionCompletionMode.autoAdvance,
+          keepScreenOn: false,
+        ),
+      );
       expect((await v1.customSelect('PRAGMA user_version;').getSingle())
           .read<int>('user_version'), 1);
       await v1.close();
@@ -138,6 +147,11 @@ void main() {
       final exercise = await DriftContentRepository(v2).findExercise('ex-1');
       expect(exercise, isNotNull);
       expect(exercise!.name, 'Alternate Picking');
+
+      final settings = await DriftSettingsRepository(v2).load();
+      expect(settings.themeId, 'prism_echo');
+      expect(settings.sectionCompletionMode, SectionCompletionMode.autoAdvance);
+      expect(settings.keepScreenOn, isFalse);
       expect(exercise.defaultBpm, 120);
 
       final templates =

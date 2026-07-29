@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
@@ -15,6 +16,7 @@ Future<void> startPractice({
   required BuildContext context,
   required AppDependencies dependencies,
   required String routineId,
+  AppSettings settings = const AppSettings(),
 }) async {
   final plan = await PracticePlan.load(dependencies.content, routineId);
   if (plan == null || !context.mounted) return;
@@ -32,6 +34,7 @@ Future<void> startPractice({
     MaterialPageRoute<void>(
       builder: (overviewContext) => SessionOverviewScreen(
         plan: plan,
+        completionMode: settings.sectionCompletionMode,
         onStart: () {
           final controller = PracticeSessionController(
             plan: plan,
@@ -42,11 +45,19 @@ Future<void> startPractice({
             progression: dependencies.progression,
             audio: dependencies.audio,
             theme: theme,
+            // Read once, at the moment the session is built. Changing the
+            // setting mid-session would rewrite the rules under a running
+            // timer.
+            completionMode: settings.sectionCompletionMode,
           );
 
           Navigator.of(overviewContext).pushReplacement(
             MaterialPageRoute<void>(
-              builder: (_) => PracticeScreen(controller: controller),
+              builder: (_) => PracticeScreen(
+                controller: controller,
+                screenWake: dependencies.screenWake,
+                keepScreenAwake: settings.keepScreenOn,
+              ),
             ),
           );
         },

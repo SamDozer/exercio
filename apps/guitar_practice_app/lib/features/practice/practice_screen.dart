@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/screen_wake.dart';
 import '../../theme/theme_adapter.dart';
+import '../../theme/tokens/component_tokens.dart';
 import '../../theme/widgets/themed_progress.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'practice_plan.dart';
@@ -13,9 +15,18 @@ import 'session_summary_screen.dart';
 /// Renders derived state and dispatches intent. It contains **no timing
 /// logic**: every duration comes from `practice_core` via the controller.
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({required this.controller, super.key});
+  const PracticeScreen({
+    required this.controller,
+    this.screenWake = const NoopScreenWake(),
+    this.keepScreenAwake = false,
+    super.key,
+  });
 
   final PracticeSessionController controller;
+
+  /// The only screen that ever holds this.
+  final ScreenWakeService screenWake;
+  final bool keepScreenAwake;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
@@ -28,10 +39,27 @@ class _PracticeScreenState extends State<PracticeScreen> {
   void initState() {
     super.initState();
     _controller.startSession();
+    // Acquired here and released in dispose, so the wake request cannot
+    // outlive the screen that needs it — not while editing, not in history,
+    // and not after the summary.
+    if (widget.keepScreenAwake) widget.screenWake.acquire();
+  }
+
+  @override
+  void dispose() {
+    // Unconditional: releasing something never acquired is a no-op, and that
+    // is cheaper than trusting a flag to still be true.
+    widget.screenWake.release();
+    // This screen is the controller's last owner — the launcher builds it for
+    // this route and nothing outlives it. Without this the 1 Hz ticker would
+    // keep running after the route is gone.
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<void> _end() async {
     await _controller.endSession();
+    await widget.screenWake.release();
     if (!mounted) return;
 
     final summary = _controller.summary;
@@ -44,12 +72,31 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  /// Confirms before ending. The one modal in the practice flow, because this
+  /// is the one action that cannot be taken back.
+  Future<void> _confirmEnd() async {
+    final confirmed = await confirmDestructive(
+      context,
+      title: 'End this session?',
+      message: 'Everything practised so far is saved to history. '
+          'The session cannot be resumed.',
+      confirmLabel: 'End session',
+    );
+    if (!confirmed || !mounted) return;
+    await _end();
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
 
     return PopScope(
+      // Back must not silently abandon a running session. It is not ignored
+      // either: it asks the same question the End button asks.
       canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmEnd();
+      },
       child: Scaffold(
         backgroundColor: v.colors.canvas,
         body: SafeArea(
@@ -94,7 +141,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     onResume: _controller.resume,
                     onPrevious: _controller.previousSection,
                     onNext: _controller.nextSection,
-                    onEnd: _end,
+                    onEnd: _confirmEnd,
                   ),
                 ],
               );
@@ -170,11 +217,21 @@ class _SectionTimer extends StatelessWidget {
       ),
       child: Column(
         children: [
-          FittedBox(
-            child: Text(
-              formatClock(view.sectionElapsed),
-              style: v.typography.timerLarge.copyWith(
-                color: view.isOverrunning ? v.colors.warning : t.primaryColor,
+          // FittedBox, not a fixed size: the timer is the one thing that must
+          // stay readable at music-stand distance on any width, and it must
+          // still fit when the user has scaled their text up.
+          Semantics(
+            // Announced as speech, not as "12:34" read digit by digit.
+            // `excludeSemantics` only takes effect on a container node.
+            container: true,
+            label: 'Section time ${spokenClock(view.sectionElapsed)}',
+            excludeSemantics: true,
+            child: FittedBox(
+              child: Text(
+                formatClock(view.sectionElapsed),
+                style: v.typography.timerLarge.copyWith(
+                  color: view.isOverrunning ? v.colors.warning : t.primaryColor,
+                ),
               ),
             ),
           ),
@@ -209,27 +266,42 @@ class _ProgressBlock extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Session', style: v.typography.labelMedium),
-            Text(
-              '${formatClock(view.sessionElapsed)} of '
-              '${formatDuration(view.sessionPlanned)}',
-              key: const Key('practice.sessionElapsed'),
-              style: v.typography.labelMedium,
+            // Flexible, because on a narrow phone with a long planned total
+            // this pair is a few pixels wider than the screen. Secondary
+            // information gives way rather than overflowing.
+            Flexible(
+              child: Text(
+                '${formatClock(view.sessionElapsed)} of '
+                '${formatDuration(view.sessionPlanned)}',
+                key: const Key('practice.sessionElapsed'),
+                textAlign: TextAlign.end,
+                overflow: TextOverflow.ellipsis,
+                style: v.typography.labelMedium,
+              ),
             ),
           ],
         ),
         SizedBox(height: v.spacing.xs),
-        ThemedProgress(
-          key: const Key('practice.sessionProgress'),
-          value: view.sessionProgress,
-          tokens: v.progress,
-          color: v.progress.sessionColor,
+        Semantics(
+          label: 'Session progress',
+          value: '${(view.sessionProgress * 100).round()} percent',
+          child: ThemedProgress(
+            key: const Key('practice.sessionProgress'),
+            value: view.sessionProgress,
+            tokens: v.progress,
+            color: v.progress.sessionColor,
+          ),
         ),
         SizedBox(height: v.spacing.sm),
-        ThemedProgress(
-          key: const Key('practice.sectionProgress'),
-          value: view.sectionProgress,
-          tokens: v.progress,
-          color: v.progress.sectionColor,
+        Semantics(
+          label: 'Section progress',
+          value: '${(view.sectionProgress * 100).round()} percent',
+          child: ThemedProgress(
+            key: const Key('practice.sectionProgress'),
+            value: view.sectionProgress,
+            tokens: v.progress,
+            color: v.progress.sectionColor,
+          ),
         ),
         if (view.nextSectionName != null) ...[
           SizedBox(height: v.spacing.sm),
@@ -402,19 +474,27 @@ class _StagedBpmRow extends StatelessWidget {
         _StepButton(
           key: const Key('practice.bpmDown'),
           icon: Icons.remove,
+          semanticLabel: 'Decrease tempo',
           onPressed: () => controller.setStagedBpm(bpm - 1),
         ),
         Expanded(
-          child: Text(
-            '$bpm',
-            key: const Key('practice.stagedBpm'),
-            textAlign: TextAlign.center,
-            style: v.typography.numericLarge,
+          child: Semantics(
+            container: true,
+            label: 'Tempo',
+            value: '$bpm beats per minute',
+            excludeSemantics: true,
+            child: Text(
+              '$bpm',
+              key: const Key('practice.stagedBpm'),
+              textAlign: TextAlign.center,
+              style: v.typography.numericLarge,
+            ),
           ),
         ),
         _StepButton(
           key: const Key('practice.bpmUp'),
           icon: Icons.add,
+          semanticLabel: 'Increase tempo',
           onPressed: () => controller.setStagedBpm(bpm + 1),
         ),
       ],
@@ -423,22 +503,34 @@ class _StagedBpmRow extends StatelessWidget {
 }
 
 class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.onPressed, super.key});
+  const _StepButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+    super.key,
+  });
 
   final IconData icon;
+
+  /// Icon-only, so the label has to come from somewhere.
+  final String semanticLabel;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
 
-    return InkWell(
-      onTap: onPressed,
-      child: Container(
-        width: v.ergonomics.minTouchTarget,
-        height: v.ergonomics.minTouchTarget,
-        decoration: v.components.chip.toDecoration(),
-        child: Icon(icon, color: v.colors.textPrimary),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: InkWell(
+        onTap: onPressed,
+        child: Container(
+          width: v.ergonomics.minTouchTarget,
+          height: v.ergonomics.minTouchTarget,
+          decoration: v.components.chip.toDecoration(),
+          child: Icon(icon, color: v.colors.textPrimary),
+        ),
       ),
     );
   }
@@ -518,27 +610,40 @@ class _RatingPrompt extends StatelessWidget {
     final v = context.practiceTheme.visual;
     final states = v.states;
 
-    Widget option(String label, IconData icon, Color color, AttemptOutcome o) {
+    Widget option(String label, StatePresentation state, AttemptOutcome o) {
       return Expanded(
-        child: Padding(
-          padding: EdgeInsets.only(right: v.spacing.xs),
+        child: Semantics(
+          button: true,
+          label: label,
           child: InkWell(
             key: Key('practice.rate.${o.name}'),
             onTap: () => controller.rateLastAttempt(o),
+            borderRadius: BorderRadius.circular(v.shapes.controlRadius),
             child: Container(
-              height: v.ergonomics.minTouchTarget,
+              // Icon AND label AND a bordered treatment. Colour is never the
+              // only difference — this is judged in a dim room, at a glance,
+              // holding a guitar.
+              constraints: BoxConstraints(
+                minHeight: v.ergonomics.minTouchTarget,
+              ),
+              padding: EdgeInsets.symmetric(vertical: v.spacing.xs),
               decoration: BoxDecoration(
                 color: v.components.chip.background,
                 borderRadius: BorderRadius.circular(v.shapes.controlRadius),
-                border: Border.all(color: color),
+                border: Border.all(
+                  color: state.color,
+                  width: state.borderWidth,
+                ),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: color, size: 18),
+                  Icon(state.icon, color: state.color, size: 20),
                   Text(
                     label,
-                    style: v.typography.labelMedium.copyWith(color: color),
+                    textAlign: TextAlign.center,
+                    style: v.typography.labelMedium.copyWith(color: state.color),
                   ),
                 ],
               ),
@@ -547,6 +652,16 @@ class _RatingPrompt extends StatelessWidget {
         ),
       );
     }
+
+    Widget row(List<Widget> children) => Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) SizedBox(width: v.spacing.sm),
+              children[i],
+            ],
+          ],
+        );
 
     return Container(
       key: const Key('practice.ratingPrompt'),
@@ -558,18 +673,21 @@ class _RatingPrompt extends StatelessWidget {
         children: [
           Text('How did that go?', style: v.typography.labelLarge),
           SizedBox(height: v.spacing.sm),
-          Row(
-            children: [
-              option('Clean', states.clean.icon, states.clean.color,
-                  AttemptOutcome.clean),
-              option('Shaky', states.shaky.icon, states.shaky.color,
-                  AttemptOutcome.shaky),
-              option('Failed', states.failed.icon, states.failed.color,
-                  AttemptOutcome.failed),
+          // Two by two rather than four across: four labels on a narrow phone
+          // leaves each one too cramped to read or to hit reliably.
+          IntrinsicHeight(
+            child: row([
+              option('Clean', states.clean, AttemptOutcome.clean),
+              option('Shaky', states.shaky, AttemptOutcome.shaky),
+            ]),
+          ),
+          SizedBox(height: v.spacing.sm),
+          IntrinsicHeight(
+            child: row([
+              option('Failed', states.failed, AttemptOutcome.failed),
               // Skipping stores nothing, which is exactly what unrated means.
-              option('Skip', states.unrated.icon, states.unrated.color,
-                  AttemptOutcome.unrated),
-            ],
+              option('Skip', states.unrated, AttemptOutcome.unrated),
+            ]),
           ),
         ],
       ),
@@ -590,17 +708,26 @@ class _MetronomePanel extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
       decoration: v.components.card.toDecoration(),
-      child: SwitchListTile(
-        key: const Key('practice.metronomeToggle'),
-        contentPadding: EdgeInsets.zero,
-        value: view.metronomeEnabled,
-        onChanged: controller.setMetronomeEnabled,
-        title: Text('Metronome', style: v.typography.labelLarge),
-        subtitle: Text(
-          view.stagedBpm == null
-              ? 'Select an exercise with a tempo'
-              : '${view.stagedBpm} BPM',
-          style: v.typography.bodySmall,
+      child: Semantics(
+        // A switch reads as on/off; it does not read as "at 92 BPM".
+        value: view.metronomeEnabled
+            ? 'On${view.stagedBpm == null ? '' : ' at ${view.stagedBpm} BPM'}'
+            : 'Off',
+        child: Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            key: const Key('practice.metronomeToggle'),
+            contentPadding: EdgeInsets.zero,
+            value: view.metronomeEnabled,
+            onChanged: controller.setMetronomeEnabled,
+            title: Text('Metronome', style: v.typography.labelLarge),
+            subtitle: Text(
+              view.stagedBpm == null
+                  ? 'Select an exercise with a tempo'
+                  : '${view.stagedBpm} BPM',
+              style: v.typography.bodySmall,
+            ),
+          ),
         ),
       ),
     );
@@ -664,14 +791,18 @@ class _Transport extends StatelessWidget {
             ],
           ),
           SizedBox(height: v.spacing.sm),
+          // Full width and a full touch target: deliberately easy to hit
+          // on purpose, and guarded by a confirmation against hitting it by
+          // accident.
           SizedBox(
             width: double.infinity,
+            height: v.ergonomics.minTouchTarget,
             child: TextButton(
               key: const Key('practice.end'),
               onPressed: onEnd,
               child: Text(
                 'End session',
-                style: v.typography.labelMedium.copyWith(
+                style: v.typography.labelLarge.copyWith(
                   color: v.colors.textSecondary,
                 ),
               ),
@@ -724,6 +855,22 @@ class _TransportButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same time a screen reader can actually say.
+///
+/// "12:34" is announced as ambiguous digits; "12 minutes 34 seconds" is not.
+String spokenClock(Duration duration) {
+  final total = duration.isNegative ? Duration.zero : duration;
+  final hours = total.inHours;
+  final minutes = total.inMinutes.remainder(60);
+  final seconds = total.inSeconds.remainder(60);
+
+  return [
+    if (hours > 0) '$hours hour${hours == 1 ? '' : 's'}',
+    if (minutes > 0) '$minutes minute${minutes == 1 ? '' : 's'}',
+    '$seconds second${seconds == 1 ? '' : 's'}',
+  ].join(' ');
 }
 
 /// mm:ss, or h:mm:ss past an hour.

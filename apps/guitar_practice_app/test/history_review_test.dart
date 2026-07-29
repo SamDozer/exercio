@@ -8,6 +8,7 @@ import 'package:guitar_practice_app/features/history/history_controller.dart';
 import 'package:guitar_practice_app/features/history/history_screen.dart';
 import 'package:guitar_practice_app/features/history/session_review_controller.dart';
 import 'package:guitar_practice_app/features/history/session_review_screen.dart';
+import 'package:guitar_practice_app/features/settings/settings_controller.dart';
 import 'package:guitar_practice_app/theme/theme_adapter.dart';
 import 'package:guitar_practice_app/theme/theme_registry.dart';
 import 'package:practice_audio_api/testing.dart';
@@ -623,11 +624,13 @@ void main() {
       await h.seedContent();
       await h.recordSession(runId: 'run1');
       final deps = await depsFor();
+      final settings = SettingsController(deps.settings);
+      await settings.load();
 
       await tester.pumpWidget(
         MaterialApp(
           theme: toThemeData(ThemeRegistry.resolve('studio_dark')),
-          home: AppShell(dependencies: deps),
+          home: AppShell(dependencies: deps, settings: settings),
         ),
       );
       await tester.pumpAndSettle();

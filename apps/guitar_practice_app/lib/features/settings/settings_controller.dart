@@ -1,0 +1,81 @@
+import 'package:flutter/foundation.dart';
+import 'package:practice_core/practice_core.dart';
+
+import '../../theme/practice_theme.dart';
+import '../../theme/theme_registry.dart';
+
+/// Owns user settings for the whole app.
+///
+/// One instance lives above the navigation shell, so changing a theme repaints
+/// every screen at once with no restart. Widgets never touch drift: they read
+/// this, and this talks to [SettingsRepository].
+class SettingsController extends ChangeNotifier {
+  SettingsController(this._repository);
+
+  final SettingsRepository _repository;
+
+  AppSettings _settings = const AppSettings();
+  bool _isLoading = true;
+  String? _error;
+
+  AppSettings get settings => _settings;
+  bool get isLoading => _isLoading;
+  String? get error => _error;
+
+  /// The resolved theme. A stored id that no longer exists resolves to the
+  /// default rather than crashing, so a removed theme cannot brick the app.
+  PracticeTheme get theme => ThemeRegistry.resolve(_settings.themeId);
+
+  /// True when the stored id did not match a registered theme.
+  bool get themeFellBack => !ThemeRegistry.isRegistered(_settings.themeId);
+
+  SectionCompletionMode get completionMode => _settings.sectionCompletionMode;
+  bool get keepScreenOn => _settings.keepScreenOn;
+
+  Future<void> load() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      _settings = await _repository.load();
+    } on Object catch (error) {
+      // Unreadable settings must not block practice. The product defaults are
+      // the safe fallback, and manual completion is among them.
+      _settings = const AppSettings();
+      _error = 'Settings could not be read: $error';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setThemeId(String themeId) =>
+      _update(_settings.copyWith(themeId: themeId));
+
+  Future<void> setCompletionMode(SectionCompletionMode mode) =>
+      _update(_settings.copyWith(sectionCompletionMode: mode));
+
+  Future<void> setKeepScreenOn(bool value) =>
+      _update(_settings.copyWith(keepScreenOn: value));
+
+  /// Applies optimistically, then persists.
+  ///
+  /// The UI must not wait on a disk write to repaint; if the write fails the
+  /// change stays applied for this run and is reported rather than silently
+  /// reverted under the user's finger.
+  Future<void> _update(AppSettings next) async {
+    if (next == _settings) return;
+
+    _settings = next;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _repository.save(next);
+    } on Object catch (error) {
+      _error = 'Settings could not be saved: $error';
+      notifyListeners();
+    }
+  }
+}

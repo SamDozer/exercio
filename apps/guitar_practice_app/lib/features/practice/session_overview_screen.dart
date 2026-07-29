@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:practice_core/practice_core.dart';
 
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
@@ -9,11 +10,16 @@ class SessionOverviewScreen extends StatelessWidget {
   const SessionOverviewScreen({
     required this.plan,
     required this.onStart,
+    this.completionMode = SectionCompletionMode.manual,
     super.key,
   });
 
   final PracticePlan plan;
   final VoidCallback onStart;
+
+  /// Shown before starting, because it changes what the session will do to you
+  /// once it is running.
+  final SectionCompletionMode completionMode;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +45,26 @@ class SessionOverviewScreen extends StatelessWidget {
                     '${plan.sections.length} section'
                     '${plan.sections.length == 1 ? '' : 's'}',
                     style: v.typography.bodyMedium,
+                  ),
+                  SizedBox(height: v.spacing.sm),
+                  Row(
+                    key: const Key('overview.completionMode'),
+                    children: [
+                      Icon(
+                        completionMode == SectionCompletionMode.autoAdvance
+                            ? Icons.fast_forward
+                            : Icons.pan_tool_alt_outlined,
+                        size: 18,
+                        color: v.colors.textSecondary,
+                      ),
+                      SizedBox(width: v.spacing.xs),
+                      Text(
+                        completionMode == SectionCompletionMode.autoAdvance
+                            ? 'Sections advance automatically'
+                            : 'You advance sections yourself',
+                        style: v.typography.bodySmall,
+                      ),
+                    ],
                   ),
                   SizedBox(height: v.spacing.lg),
                   for (final section in plan.sections)

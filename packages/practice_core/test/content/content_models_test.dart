@@ -94,6 +94,21 @@ void main() {
       expect(dead.revision, 2);
     });
 
+    test('restored() lifts the tombstone and keeps the creation time', () {
+      final created = DateTime.utc(2026, 7, 27);
+      final live = Lifecycle.initial(created);
+      final dead = live.deleted(DateTime.utc(2026, 8, 1));
+
+      final back = dead.restored(DateTime.utc(2026, 8, 2));
+
+      // The same entity returns, not a copy wearing its name — which is what
+      // makes an undo of a soft delete honest.
+      expect(back.isDeleted, isFalse);
+      expect(back.createdAtUtc, created);
+      expect(back.revision, dead.revision + 1);
+      expect(back.updatedAtUtc, DateTime.utc(2026, 8, 2));
+    });
+
     test('touched() bumps the revision without deleting', () {
       final edited = Lifecycle.initial(DateTime.utc(2026, 7, 27))
           .touched(DateTime.utc(2026, 7, 28));

@@ -1,0 +1,358 @@
+import 'package:flutter/material.dart';
+import 'package:practice_core/practice_core.dart';
+
+import '../../theme/practice_theme.dart';
+import '../../theme/theme_adapter.dart';
+import '../../theme/theme_registry.dart';
+import '../practice/practice_screen.dart' show formatClock;
+import 'settings_controller.dart';
+
+/// Settings.
+///
+/// Deliberately short: a theme, how sections finish, and whether the screen
+/// stays awake. Everything else about a practice session stays where it is
+/// decided — in the session itself.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({required this.controller, super.key});
+
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Scaffold(
+      backgroundColor: v.colors.canvas,
+      appBar: AppBar(
+        backgroundColor: v.colors.surface,
+        title: Text('Settings', style: v.typography.headingMedium),
+      ),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            if (controller.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            return ListView(
+              key: const Key('settings.list'),
+              padding: EdgeInsets.all(v.spacing.md),
+              children: [
+                if (controller.error != null)
+                  _ErrorNote(message: controller.error!),
+                _SettingsSection(
+                  title: 'Theme',
+                  child: _ThemePicker(controller: controller),
+                ),
+                SizedBox(height: v.spacing.lg),
+                _SettingsSection(
+                  title: 'Practice',
+                  child: Column(
+                    children: [
+                      _CompletionModePicker(controller: controller),
+                      SizedBox(height: v.spacing.md),
+                      _KeepAwakeToggle(controller: controller),
+                    ],
+                  ),
+                ),
+                SizedBox(height: v.spacing.xl),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorNote extends StatelessWidget {
+  const _ErrorNote({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Container(
+      key: const Key('settings.error'),
+      margin: EdgeInsets.only(bottom: v.spacing.md),
+      padding: EdgeInsets.all(v.spacing.md),
+      decoration: BoxDecoration(
+        color: v.components.card.background,
+        borderRadius: BorderRadius.circular(v.shapes.cardRadius),
+        border: Border.all(color: v.colors.warning),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber, color: v.colors.warning),
+          SizedBox(width: v.spacing.sm),
+          Expanded(child: Text(message, style: v.typography.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: v.typography.headingSmall),
+        SizedBox(height: v.spacing.sm),
+        child,
+      ],
+    );
+  }
+}
+
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final selectedId = controller.theme.id;
+
+    return Column(
+      children: [
+        for (final theme in ThemeRegistry.all)
+          Padding(
+            padding: EdgeInsets.only(bottom: v.spacing.sm),
+            child: _ThemeOption(
+              key: Key('settings.theme.${theme.id}'),
+              theme: theme,
+              selected: theme.id == selectedId,
+              onTap: () => controller.setThemeId(theme.id),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.theme,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  /// The theme being offered — not the one currently in use.
+  final PracticeTheme theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // Chrome comes from the ACTIVE theme; the preview inside comes from the
+    // offered one. Mixing those up would make every row look identical.
+    final v = context.practiceTheme.visual;
+    final style = selected ? v.components.selectedCard : v.components.card;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${theme.displayName}. ${theme.branding.shortDescription}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(style.radius),
+        child: Container(
+          constraints:
+              BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+          padding: EdgeInsets.all(v.spacing.md),
+          decoration: style.toDecoration(),
+          child: Row(
+            children: [
+              _ThemeSwatch(theme: theme),
+              SizedBox(width: v.spacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(theme.displayName, style: v.typography.bodyLarge),
+                    SizedBox(height: v.spacing.xs),
+                    Text(
+                      theme.branding.shortDescription,
+                      style: v.typography.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              // Selection is a check plus a border, never colour alone.
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: selected ? v.colors.selected : v.colors.unselected,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A miniature of the thing the theme actually changes: the timer.
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch({required this.theme});
+  final PracticeTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = theme.visual;
+
+    return ExcludeSemantics(
+      child: Container(
+        width: 64,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: p.timer.surface,
+          borderRadius: BorderRadius.circular(p.timer.radius),
+          border: Border.all(
+            color: p.timer.borderColor,
+            width: p.timer.borderWidth,
+          ),
+        ),
+        child: FittedBox(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              formatClock(const Duration(minutes: 12, seconds: 34)),
+              style: p.typography.timerCompact
+                  .copyWith(color: p.timer.primaryColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompletionModePicker extends StatelessWidget {
+  const _CompletionModePicker({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    Widget option({
+      required SectionCompletionMode mode,
+      required String title,
+      required String description,
+      required IconData icon,
+    }) {
+      final selected = controller.completionMode == mode;
+
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: '$title. $description',
+        child: InkWell(
+          key: Key('settings.completion.${mode.name}'),
+          onTap: () => controller.setCompletionMode(mode),
+          borderRadius: BorderRadius.circular(v.shapes.cardRadius),
+          child: Container(
+            constraints:
+                BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+            padding: EdgeInsets.all(v.spacing.md),
+            decoration: (selected
+                    ? v.components.selectedCard
+                    : v.components.card)
+                .toDecoration(),
+            child: Row(
+              children: [
+                Icon(icon, color: v.colors.textSecondary),
+                SizedBox(width: v.spacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: v.typography.bodyLarge),
+                      Text(description, style: v.typography.bodySmall),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected ? Icons.check_circle : Icons.circle_outlined,
+                  color: selected ? v.colors.selected : v.colors.unselected,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Section completion', style: v.typography.labelLarge),
+        SizedBox(height: v.spacing.sm),
+        option(
+          mode: SectionCompletionMode.manual,
+          title: 'Manual',
+          description:
+              'The cue sounds, the timer keeps running, and you press Next.',
+          icon: Icons.pan_tool_alt_outlined,
+        ),
+        SizedBox(height: v.spacing.sm),
+        option(
+          mode: SectionCompletionMode.autoAdvance,
+          title: 'Auto-advance',
+          description:
+              'Moves on at the target — but never interrupts an attempt in '
+              'progress.',
+          icon: Icons.fast_forward,
+        ),
+      ],
+    );
+  }
+}
+
+class _KeepAwakeToggle extends StatelessWidget {
+  const _KeepAwakeToggle({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+      decoration: v.components.card.toDecoration(),
+      // A transparent Material between the decoration and the tile: without
+      // one, the tile paints its ink on an ancestor the decoration covers.
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          key: const Key('settings.keepAwake'),
+          contentPadding: EdgeInsets.zero,
+          value: controller.keepScreenOn,
+          onChanged: controller.setKeepScreenOn,
+          title: Text(
+            'Keep screen awake during practice',
+            style: v.typography.labelLarge,
+          ),
+          subtitle: Text(
+            'Only while a session is running. Timing and audio are unaffected '
+            'either way.',
+            style: v.typography.bodySmall,
+          ),
+        ),
+      ),
+    );
+  }
+}
