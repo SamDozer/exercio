@@ -1,0 +1,41 @@
+import 'package:drift/drift.dart';
+import 'package:practice_core/practice_core.dart';
+
+import '../database/practice_database.dart';
+import '../mapping.dart';
+
+/// Drift-backed settings, stored as a single row.
+class DriftSettingsRepository implements SettingsRepository {
+  DriftSettingsRepository(this._db);
+
+  static const _singletonId = 1;
+
+  final PracticeDatabase _db;
+
+  @override
+  Future<AppSettings> load() async {
+    final row = await (_db.select(_db.settingsRows)
+          ..where((t) => t.id.equals(_singletonId)))
+        .getSingleOrNull();
+
+    // No row yet means a fresh install: the product defaults apply.
+    if (row == null) return const AppSettings();
+
+    return AppSettings(
+      sectionCompletionMode: completionModeFromName(row.sectionCompletionMode),
+      themeId: row.themeId,
+      keepScreenOn: row.keepScreenOn,
+    );
+  }
+
+  @override
+  Future<void> save(AppSettings settings) =>
+      _db.into(_db.settingsRows).insertOnConflictUpdate(
+            SettingsRowsCompanion.insert(
+              id: const Value(_singletonId),
+              sectionCompletionMode: settings.sectionCompletionMode.name,
+              themeId: settings.themeId,
+              keepScreenOn: settings.keepScreenOn,
+            ),
+          );
+}

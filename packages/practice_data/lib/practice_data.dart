@@ -1,8 +1,19 @@
 /// Local persistence for practice content and history.
 ///
-/// Depends on `practice_core` for domain models and repository interfaces.
-/// Must never depend on the audio packages or the app.
+/// Pure Dart. The [QueryExecutor] is injected by the caller, so this package
+/// never depends on Flutter or on a platform SQLite loader. Must never depend
+/// on the audio packages or the app.
 library;
 
-/// Identifies this package. Placeholder until the schema lands in Stage 3.
+export 'src/database/practice_database.dart';
+export 'src/database/tables.dart';
+export 'src/mapping.dart'
+    show PartialProgressionPolicyException, fromDayKey, toDayKey;
+export 'src/repositories/drift_content_repository.dart';
+export 'src/repositories/drift_history_repository.dart';
+export 'src/repositories/drift_notes_repository.dart';
+export 'src/repositories/drift_progression_query.dart';
+export 'src/repositories/drift_settings_repository.dart';
+
+/// Identifies this package.
 const String practiceDataPackageName = 'practice_data';

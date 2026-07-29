@@ -9,8 +9,18 @@ environment:
 resolution: workspace
 
 dependencies:
+  drift: ^2.34.3
   practice_core: ^0.1.0
+  uuid: ^4.6.0
 
 dev_dependencies:
+  # Constrained low deliberately: newer build_runner/analyzer require
+  # meta >=1.18.3, which the Flutter SDK pins to 1.18.0. The solver picks the
+  # newest combination that satisfies that pin.
+  build_runner: ">=2.4.0 <3.0.0"
+  drift_dev: ">=2.20.0 <3.0.0"
   lints: ^6.1.0
+  # Test-only: supplies the native SQLite library so `dart test` can run
+  # against a real database without Flutter.
+  sqlite3: ^3.5.0
   test: ^1.25.6
