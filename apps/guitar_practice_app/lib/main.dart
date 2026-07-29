@@ -46,7 +46,10 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
       title: 'Guitar Practice',
       debugShowCheckedModeBanner: false,
       theme: toThemeData(ThemeRegistry.resolve(_themeId)),
-      home: RoutineListScreen(repositories: widget.dependencies.routines),
+      home: RoutineListScreen(
+        repositories: widget.dependencies.routines,
+        dependencies: widget.dependencies,
+      ),
     );
   }
 }

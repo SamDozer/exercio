@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
+import '../practice/practice_launcher.dart';
 import 'routine_editor_screen.dart';
 import 'routine_list_view_model.dart';
 import 'routine_repository_bundle.dart';
@@ -12,9 +14,17 @@ import 'widgets/routine_widgets.dart';
 /// UI language is "Routine", "Section", "Exercise" — never the persistence
 /// names behind them.
 class RoutineListScreen extends StatefulWidget {
-  const RoutineListScreen({required this.repositories, super.key});
+  const RoutineListScreen({
+    required this.repositories,
+    this.dependencies,
+    super.key,
+  });
 
   final RoutineRepositories repositories;
+
+  /// Supplied by the running app so a routine can be practised. Absent in
+  /// tests that only exercise editing, where Practice is simply not offered.
+  final AppDependencies? dependencies;
 
   @override
   State<RoutineListScreen> createState() => _RoutineListScreenState();
@@ -62,6 +72,18 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       ),
     );
     // Durations and section counts may have changed while editing.
+    await _model.load();
+  }
+
+  Future<void> _practise(String routineId) async {
+    final dependencies = widget.dependencies;
+    if (dependencies == null) return;
+
+    await startPractice(
+      context: context,
+      dependencies: dependencies,
+      routineId: routineId,
+    );
     await _model.load();
   }
 
@@ -140,6 +162,9 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
                   onOpen: () => _openRoutine(routine.id),
                   onRename: () => _renameRoutine(routine),
                   onDelete: () => _deleteRoutine(routine),
+                  onPractise: widget.dependencies == null
+                      ? null
+                      : () => _practise(routine.id),
                 );
               },
             );
@@ -166,12 +191,14 @@ class _RoutineCard extends StatelessWidget {
     required this.onOpen,
     required this.onRename,
     required this.onDelete,
+    required this.onPractise,
   });
 
   final RoutineSummary routine;
   final VoidCallback onOpen;
   final VoidCallback onRename;
   final VoidCallback onDelete;
+  final VoidCallback? onPractise;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +226,14 @@ class _RoutineCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onPractise != null && routine.sectionCount > 0)
+            IconButton(
+              key: Key('routine.practise.${routine.id}'),
+              onPressed: onPractise,
+              iconSize: 28,
+              icon: Icon(Icons.play_circle_fill, color: v.colors.accent),
+              tooltip: 'Start practice',
+            ),
           PopupMenuButton<String>(
             key: Key('routine.menu.${routine.id}'),
             iconColor: v.colors.textSecondary,

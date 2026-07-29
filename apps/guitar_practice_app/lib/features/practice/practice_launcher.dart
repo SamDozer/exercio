@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+import '../../app/app_dependencies.dart';
+import '../../theme/theme_adapter.dart';
+import 'practice_plan.dart';
+import 'practice_screen.dart';
+import 'practice_session_controller.dart';
+import 'session_overview_screen.dart';
+
+/// Loads a routine, shows the pre-session overview, then runs the session.
+///
+/// Keeping this out of the screens means neither the routine list nor the
+/// practice screen needs to know how a controller is assembled.
+Future<void> startPractice({
+  required BuildContext context,
+  required AppDependencies dependencies,
+  required String routineId,
+}) async {
+  final plan = await PracticePlan.load(dependencies.content, routineId);
+  if (plan == null || !context.mounted) return;
+
+  if (!plan.isPractisable) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Add a section before practising.')),
+    );
+    return;
+  }
+
+  final theme = context.practiceTheme;
+
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (overviewContext) => SessionOverviewScreen(
+        plan: plan,
+        onStart: () {
+          final controller = PracticeSessionController(
+            plan: plan,
+            monotonic: dependencies.monotonic,
+            wall: dependencies.wall,
+            history: dependencies.history,
+            notes: dependencies.notes,
+            progression: dependencies.progression,
+            audio: dependencies.audio,
+            theme: theme,
+          );
+
+          Navigator.of(overviewContext).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => PracticeScreen(controller: controller),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}

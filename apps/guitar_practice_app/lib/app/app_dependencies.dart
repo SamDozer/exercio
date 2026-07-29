@@ -1,8 +1,11 @@
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:practice_audio_android/practice_audio_android.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 
+import '../audio/practice_audio_binding.dart';
 import '../features/routines/routine_repository_bundle.dart';
+import '../runtime/platform_monotonic_clock.dart';
 import 'seed_content.dart';
 
 /// Wires the app together.
@@ -15,11 +18,28 @@ class AppDependencies {
     required this.database,
     required this.routines,
     required this.settings,
+    required this.content,
+    required this.history,
+    required this.notes,
+    required this.progression,
+    required this.audio,
+    required this.monotonic,
+    required this.wall,
   });
 
   final PracticeDatabase database;
   final RoutineRepositories routines;
   final SettingsRepository settings;
+
+  // Practice runtime collaborators. Contracts only — no drift, no platform
+  // type leaks past this object.
+  final ContentRepository content;
+  final HistoryRepository history;
+  final NotesRepository notes;
+  final ProgressionQuery progression;
+  final PracticeAudioBinding audio;
+  final MonotonicClock monotonic;
+  final WallClock wall;
 
   /// Opens the on-device database and seeds it on first launch.
   ///
@@ -28,6 +48,9 @@ class AppDependencies {
   static Future<AppDependencies> create({
     DateTime? nowUtc,
     PracticeDatabase? databaseOverride,
+    PracticeAudioBinding? audioOverride,
+    MonotonicClock? monotonicOverride,
+    WallClock? wallOverride,
   }) async {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
@@ -37,6 +60,17 @@ class AppDependencies {
       database: database,
       routines: RoutineRepositories(content: content),
       settings: DriftSettingsRepository(database),
+      content: content,
+      history: DriftHistoryRepository(database),
+      notes: DriftNotesRepository(database),
+      progression: DriftProgressionQuery(database),
+      audio: audioOverride ??
+          const PracticeAudioBinding(
+            metronome: AndroidMetronomeController(),
+            cuePlayer: AndroidCuePlayer(),
+          ),
+      monotonic: monotonicOverride ?? PlatformMonotonicClock(),
+      wall: wallOverride ?? const SystemWallClock(),
     );
 
     await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());

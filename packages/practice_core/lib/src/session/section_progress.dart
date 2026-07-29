@@ -17,6 +17,7 @@ class SectionProgress {
     required this.plannedDuration,
     required this.position,
     required this.accumulatedActive,
+    required this.accumulatedPaused,
     required this.currentVisitPaused,
     required this.targetCueEmitted,
     this.currentVisitStartedAt,
@@ -35,6 +36,7 @@ class SectionProgress {
       plannedDuration: plannedDuration,
       position: position,
       accumulatedActive: Duration.zero,
+      accumulatedPaused: Duration.zero,
       currentVisitPaused: Duration.zero,
       targetCueEmitted: false,
     );
@@ -47,6 +49,13 @@ class SectionProgress {
 
   /// Folded from completed visits only.
   final Duration accumulatedActive;
+
+  /// Paused time folded from completed visits.
+  ///
+  /// Tracked separately from [currentVisitPaused] for the same reason active
+  /// time is: without it, pausing during a section and then leaving would
+  /// silently discard the pause, and the figure is persisted to history.
+  final Duration accumulatedPaused;
 
   /// Monotonic instant this visit began. Null unless this is the active section.
   final Duration? currentVisitStartedAt;
@@ -81,13 +90,17 @@ class SectionProgress {
 
   bool hasReachedTargetAt(Duration now) => activeAt(now) >= plannedDuration;
 
-  /// Total paused time recorded so far in the current visit.
-  Duration pausedAt(Duration now) {
+  /// Paused time in the current visit only.
+  Duration currentVisitPausedAt(Duration now) {
     final pauseStart = pauseStartedAt;
     if (pauseStart == null) return currentVisitPaused;
     final open = now - pauseStart;
     return currentVisitPaused + (open.isNegative ? Duration.zero : open);
   }
+
+  /// Total paused time across every visit to this section.
+  Duration pausedAt(Duration now) =>
+      accumulatedPaused + currentVisitPausedAt(now);
 
   /// Begins a visit at [now].
   SectionProgress entered(Duration now) => _copy(
@@ -114,6 +127,7 @@ class SectionProgress {
   /// Called ONLY on advance, previous, and end — never on tick.
   SectionProgress folded(Duration now) => _copy(
         accumulatedActive: accumulatedActive + currentVisitActive(now),
+        accumulatedPaused: accumulatedPaused + currentVisitPausedAt(now),
         currentVisitPaused: Duration.zero,
         clearCurrentVisitStartedAt: true,
         clearPauseStartedAt: true,
@@ -123,6 +137,7 @@ class SectionProgress {
 
   SectionProgress _copy({
     Duration? accumulatedActive,
+    Duration? accumulatedPaused,
     Duration? currentVisitStartedAt,
     Duration? currentVisitPaused,
     Duration? pauseStartedAt,
@@ -136,6 +151,7 @@ class SectionProgress {
       plannedDuration: plannedDuration,
       position: position,
       accumulatedActive: accumulatedActive ?? this.accumulatedActive,
+      accumulatedPaused: accumulatedPaused ?? this.accumulatedPaused,
       currentVisitStartedAt: clearCurrentVisitStartedAt
           ? null
           : (currentVisitStartedAt ?? this.currentVisitStartedAt),

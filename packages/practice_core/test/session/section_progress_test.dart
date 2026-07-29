@@ -121,4 +121,55 @@ void main() {
       );
     });
   });
+
+  group('paused accumulation', () {
+    test('paused time survives folding, as active time does', () {
+      // Regression: folding used to reset currentVisitPaused without
+      // accumulating it, silently discarding a pause whenever the user left
+      // the section. The figure is persisted to history, so it must survive.
+      final folded = _fresh()
+          .entered(Duration.zero)
+          .paused(const Duration(minutes: 4))
+          .resumed(const Duration(minutes: 9))
+          .folded(const Duration(minutes: 12));
+
+      expect(folded.accumulatedPaused, const Duration(minutes: 5));
+      expect(folded.pausedAt(const Duration(minutes: 30)),
+          const Duration(minutes: 5));
+    });
+
+    test('accumulates paused time across several visits', () {
+      final afterFirst = _fresh()
+          .entered(Duration.zero)
+          .paused(const Duration(minutes: 2))
+          .resumed(const Duration(minutes: 5))
+          .folded(const Duration(minutes: 6));
+
+      final afterSecond = afterFirst
+          .entered(const Duration(minutes: 10))
+          .paused(const Duration(minutes: 12))
+          .resumed(const Duration(minutes: 14))
+          .folded(const Duration(minutes: 15));
+
+      expect(afterSecond.accumulatedPaused, const Duration(minutes: 5));
+    });
+
+    test('an open pause counts toward the total while still paused', () {
+      final paused =
+          _fresh().entered(Duration.zero).paused(const Duration(minutes: 3));
+
+      expect(paused.pausedAt(const Duration(minutes: 8)),
+          const Duration(minutes: 5));
+    });
+
+    test('folding does not disturb accumulated active time', () {
+      final folded = _fresh()
+          .entered(Duration.zero)
+          .paused(const Duration(minutes: 4))
+          .resumed(const Duration(minutes: 9))
+          .folded(const Duration(minutes: 12));
+
+      expect(folded.accumulatedActive, const Duration(minutes: 7));
+    });
+  });
 }

@@ -20,6 +20,8 @@ dependencies:
   # Dart. Replaces sqlite3_flutter_libs, which is end-of-life.
   drift_flutter: ^0.3.1
   path_provider: ^2.1.0
+  # Ids for session/section/attempt records created at runtime.
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
