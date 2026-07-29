@@ -7,6 +7,9 @@ environment:
 
 workspace:
   - apps/guitar_practice_app
+  # SPIKE ONLY (Stage 2). Lives outside apps/ and packages/, so
+  # tools/arch_check does not police it and CI does not run it.
+  - spikes/audio_spike
   - packages/practice_core
   - packages/practice_audio_api
   - packages/practice_data

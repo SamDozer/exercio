@@ -761,10 +761,26 @@ Failure of any criterion changes only the implementation behind
 
 ---
 
-## 11a. Device deployment policy
+## 11a. Reference device and deployment policy
 
-**The Samsung Galaxy S20 FE 5G (`SM-G781B`) is the reference device, not a build
-target.** Development builds are never pushed to it automatically.
+### Reference hardware
+
+| | |
+|---|---|
+| Device | Samsung Galaxy S20 FE 5G |
+| Model | `SM-G781B` |
+| SoC variant | **Snapdragon** |
+| OS | Android 13 / API 33 |
+| ABI | arm64 |
+
+All Android acceptance measurements are validated against this exact device
+first. Exynos variants and other Android hardware may behave differently; that
+is future compatibility work, not an MVP blocker.
+
+### Deployment policy
+
+**The reference device is a reference, not a build target.** Development builds
+are never pushed to it automatically.
 
 **Prohibited without explicit per-stage approval:**
 
