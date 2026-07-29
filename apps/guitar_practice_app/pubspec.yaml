@@ -16,11 +16,18 @@ dependencies:
   practice_data: ^0.1.0
   practice_audio_api: ^0.1.0
   practice_audio_android: ^0.1.0
+  # Supplies the native SQLite executor for practice_data, which stays pure
+  # Dart. Replaces sqlite3_flutter_libs, which is end-of-life.
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   lints: ^6.1.0
+  # Test-only: opens in-memory databases so repository-backed tests need no
+  # file system and no platform executor.
+  drift: ^2.34.3
   # Test-only: reads pubspec font declarations to assert the bundled files
   # actually exist, so a renamed asset fails a test rather than a screen.
   yaml: ^3.1.3
