@@ -8,6 +8,24 @@
 
 **Throwaway:** the sounds, the UI, and the wiring are all disposable. Only the *findings* carry into S5.
 
+## Reference hardware
+
+| | |
+|---|---|
+| Device | Samsung Galaxy S20 FE 5G |
+| Model | `SM-G781B` |
+| SoC variant | **Snapdragon** |
+| OS | Android 13 / API 33 |
+| ABI | arm64 |
+
+Stated by the project owner. **This exact device is the project's reference
+Android hardware**, and Stage 2 acceptance is validated against it first.
+
+The Snapdragon/Exynos question is therefore **settled, not an open risk**: the
+reference unit is Snapdragon. Exynos variants and other Android devices may
+behave differently, but that is future compatibility work rather than an MVP
+blocker.
+
 ---
 
 ## A. Implementation

@@ -1,7 +1,11 @@
 # Stage 2 — S20 FE Device Test Checklist
 
+**Reference hardware:** Samsung Galaxy S20 FE 5G · `SM-G781B` · **Snapdragon
+variant** · Android 13 / API 33 · arm64. This exact device is the project's
+reference Android hardware, and these measurements validate against it first.
+
 **Status: NOT YET PERFORMED.** Nothing below may be claimed as passing until it
-has been measured on the physical Samsung Galaxy S20 FE.
+has been measured on that device.
 
 The APK must be installed **manually by the project owner**. No automatic
 deployment has been performed or will be.
