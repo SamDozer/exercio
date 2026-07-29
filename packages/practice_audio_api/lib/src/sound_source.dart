@@ -1,18 +1,63 @@
 /// Where a sound comes from.
 ///
-/// Pure data. No playback logic lives here, and none may be added: the audio
-/// implementation consumes these values, it is not described by them. A theme
-/// supplies one of these per [AudioCueId], which is how the theme decides how
+/// Pure semantic configuration. It deliberately carries **no** Android
+/// implementation detail: no PCM format, sample rate, buffer size, channel
+/// count, thread priority, `AudioAttributes`, or service concern. Those belong
+/// to the implementation layer, which consumes these values.
+///
+/// A theme supplies one per [AudioCueId], which is how a theme decides how
 /// practice sounds without any widget or domain type knowing about audio.
 sealed class SoundSource {
   const SoundSource();
+
+  /// Whether this describes a playable sound.
+  ///
+  /// A malformed source must never make the metronome unusable, so callers
+  /// check this and fall back rather than attempting playback.
+  bool get isValid;
+
+  /// Deterministic representation for the Dart → MethodChannel → Kotlin
+  /// boundary.
+  ///
+  /// Uses only types Flutter's `StandardMessageCodec` transmits natively:
+  /// `String`, `int`, `double`, `bool`, `List`, `Map`. The `type` key is the
+  /// discriminator the Kotlin side switches on.
+  Map<String, Object?> toWire();
+
+  /// Rebuilds a source from its wire form.
+  ///
+  /// Returns null for anything unrecognised or malformed rather than throwing:
+  /// a bad payload should degrade to the fallback sound, not crash playback.
+  static SoundSource? fromWire(Map<String, Object?>? wire) {
+    if (wire == null) return null;
+    return switch (wire['type']) {
+      'asset' => AssetSound._fromWire(wire),
+      'synth' => SynthSound._fromWire(wire),
+      _ => null,
+    };
+  }
 }
 
 /// A bundled audio file.
 final class AssetSound extends SoundSource {
   const AssetSound(this.assetPath);
 
+  static AssetSound? _fromWire(Map<String, Object?> wire) {
+    final path = wire['assetPath'];
+    if (path is! String || path.trim().isEmpty) return null;
+    return AssetSound(path);
+  }
+
   final String assetPath;
+
+  @override
+  bool get isValid => assetPath.trim().isNotEmpty;
+
+  @override
+  Map<String, Object?> toWire() => {
+        'type': 'asset',
+        'assetPath': assetPath,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -27,8 +72,8 @@ final class AssetSound extends SoundSource {
 
 /// A tone synthesised at playback time.
 ///
-/// Deliberately expressive enough to describe an interface sound without
-/// shipping audio files. The engine renders it; the theme merely names it.
+/// Expressive enough to describe an interface sound without shipping audio
+/// files. The engine renders it; the theme merely names it.
 final class SynthSound extends SoundSource {
   const SynthSound({
     required this.frequencyHz,
@@ -39,6 +84,30 @@ final class SynthSound extends SoundSource {
     this.decay = 45.0,
     this.character = SynthCharacter.percussive,
   });
+
+  static SynthSound? _fromWire(Map<String, Object?> wire) {
+    final frequency = (wire['frequencyHz'] as num?)?.toDouble();
+    final duration = (wire['durationMs'] as num?)?.toInt();
+    if (frequency == null || duration == null) return null;
+
+    final characterName = wire['character'];
+    final character = SynthCharacter.values.where(
+      (value) => value.name == characterName,
+    );
+
+    final sound = SynthSound(
+      frequencyHz: frequency,
+      durationMs: duration,
+      secondFrequencyHz: (wire['secondFrequencyHz'] as num?)?.toDouble(),
+      gapMs: (wire['gapMs'] as num?)?.toInt() ?? 0,
+      gain: (wire['gain'] as num?)?.toDouble() ?? 0.8,
+      decay: (wire['decay'] as num?)?.toDouble() ?? 45.0,
+      character: character.isEmpty
+          ? SynthCharacter.percussive
+          : character.first,
+    );
+    return sound.isValid ? sound : null;
+  }
 
   /// Starting frequency.
   final double frequencyHz;
@@ -61,6 +130,28 @@ final class SynthSound extends SoundSource {
   final SynthCharacter character;
 
   bool get isTwoPart => secondFrequencyHz != null;
+
+  @override
+  bool get isValid =>
+      frequencyHz > 0 &&
+      frequencyHz < 20000 &&
+      durationMs > 0 &&
+      gain > 0 &&
+      gapMs >= 0 &&
+      (secondFrequencyHz == null ||
+          (secondFrequencyHz! > 0 && secondFrequencyHz! < 20000));
+
+  @override
+  Map<String, Object?> toWire() => {
+        'type': 'synth',
+        'frequencyHz': frequencyHz,
+        'durationMs': durationMs,
+        'secondFrequencyHz': secondFrequencyHz,
+        'gapMs': gapMs,
+        'gain': gain,
+        'decay': decay,
+        'character': character.name,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -90,6 +181,8 @@ final class SynthSound extends SoundSource {
 }
 
 /// Broad timbre families the engine can render.
+///
+/// Semantic, not technical: the engine decides how to realise each one.
 enum SynthCharacter {
   /// Short, sharp, click-like.
   percussive,

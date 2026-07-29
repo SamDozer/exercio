@@ -28,7 +28,10 @@ PracticeTheme buildPracticeCartridge() {
     surfaceElevated: Color(0xFF232C50),
     surfaceInteractive: Color(0xFF2C376180),
     primary: violet,
-    onPrimary: Color(0xFFFFF4D6),
+    // Deep void rather than cream: cream on violet measures ~3.4:1, below the
+    // AA floor for button labels. Dark-on-bright also reads as more correct
+    // for a retro HUD.
+    onPrimary: Color(0xFF0D1021),
     secondary: cyan,
     onSecondary: Color(0xFF0D1021),
     accent: gold,
