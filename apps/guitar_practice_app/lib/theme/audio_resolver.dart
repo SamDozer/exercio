@@ -15,12 +15,25 @@ abstract final class AudioResolver {
   /// neutral, functional sounds that suit any context.
   static final AudioProfile _fallbackProfile = buildStudioDark().audio;
 
+  /// Whether a source can actually be played by the current renderer.
+  ///
+  /// Validity is not enough. [AssetSound] is well-formed but **no renderer
+  /// implements sample playback yet**, so treating it as usable would produce
+  /// silence with no fallback — worse than failing, because the user simply
+  /// hears nothing. Until asset playback exists it is unsupported, and the
+  /// per-role fallback substitutes a renderable sound.
+  ///
+  /// This lives here, in the composition root, because it is where platform
+  /// capability meets theme data. Neither the API nor the themes need to know.
+  static bool isPlayable(SoundSource source) =>
+      source.isValid && source is! AssetSound;
+
   /// The sound to play for [cue] under [theme].
   ///
-  /// Never throws and never returns an invalid source.
+  /// Never throws and never returns an unplayable source.
   static SoundSource resolve(PracticeTheme theme, AudioCueId cue) {
     final candidate = theme.audio.byCueId[cue];
-    if (candidate != null && candidate.isValid) return candidate;
+    if (candidate != null && isPlayable(candidate)) return candidate;
     return _fallbackFor(cue);
   }
 
@@ -28,7 +41,7 @@ abstract final class AudioResolver {
   /// own sound. Useful for diagnostics and tests.
   static bool usesFallback(PracticeTheme theme, AudioCueId cue) {
     final candidate = theme.audio.byCueId[cue];
-    return candidate == null || !candidate.isValid;
+    return candidate == null || !isPlayable(candidate);
   }
 
   /// The complete role → sound mapping the app hands to the audio engine,

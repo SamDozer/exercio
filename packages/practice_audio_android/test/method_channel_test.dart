@@ -283,4 +283,51 @@ void main() {
       }
     });
   });
+
+  group('unsupported asset sources', () {
+    const asset = AssetSound('assets/themes/x/audio/cue.wav');
+
+    test('a cue with an asset sound never reaches the platform', () async {
+      await expectLater(
+        const AndroidCuePlayer().play(AudioCueId.sectionTargetCue, asset),
+        throwsA(isA<AudioException>().having(
+          (e) => e.message,
+          'message',
+          contains('Asset playback is not implemented'),
+        )),
+      );
+      expect(calls, isEmpty, reason: 'silence would be worse than an error');
+    });
+
+    test('supports() rejects an asset but accepts a synth', () {
+      expect(AndroidCuePlayer.supports(asset), isFalse);
+      expect(AndroidCuePlayer.supports(_regular), isTrue);
+    });
+
+    test('preload skips asset sounds', () async {
+      await const AndroidCuePlayer().preload({
+        AudioCueId.exerciseTargetCue: _regular,
+        AudioCueId.sectionTargetCue: asset,
+      });
+
+      final sounds =
+          (calls.single.arguments as Map)['sounds']! as Map<Object?, Object?>;
+      expect(sounds.keys, ['exerciseTargetCue']);
+    });
+
+    test('an asset beat is rejected before starting the metronome', () async {
+      await expectLater(
+        const AndroidMetronomeController().start(
+          MetronomeSpec(
+            bpm: 120,
+            accentPattern: AccentPattern.firstOfBar(4),
+            regularBeat: asset,
+            accentedBeat: _accent,
+          ),
+        ),
+        throwsA(isA<AudioException>()),
+      );
+      expect(calls, isEmpty);
+    });
+  });
 }

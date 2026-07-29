@@ -13,12 +13,22 @@ class AndroidCuePlayer implements PracticeCuePlayer {
 
   final AudioChannel _channel;
 
+  /// Whether this renderer can play [sound].
+  ///
+  /// Sample playback is not implemented, so an [AssetSound] is unsupported
+  /// rather than silently silent. Callers resolve a fallback instead.
+  static bool supports(SoundSource sound) =>
+      sound.isValid && sound is! AssetSound;
+
   @override
   Future<void> play(AudioCueId cue, SoundSource sound) async {
-    if (!sound.isValid) {
+    if (!supports(sound)) {
       throw AudioException(
         AudioFailure.invalidConfiguration,
-        'Invalid sound for ${cue.name}: $sound',
+        sound is AssetSound
+            ? 'Asset playback is not implemented; ${cue.name} needs a '
+                'renderable sound'
+            : 'Invalid sound for ${cue.name}: $sound',
       );
     }
     await _channel.invoke<void>('playCue', {
@@ -31,7 +41,7 @@ class AndroidCuePlayer implements PracticeCuePlayer {
   Future<void> preload(Map<AudioCueId, SoundSource> sounds) async {
     final valid = <String, Object?>{};
     for (final entry in sounds.entries) {
-      if (entry.value.isValid) valid[entry.key.name] = entry.value.toWire();
+      if (supports(entry.value)) valid[entry.key.name] = entry.value.toWire();
     }
     if (valid.isEmpty) return;
     await _channel.invoke<void>('preloadCues', {'sounds': valid});

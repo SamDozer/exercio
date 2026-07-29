@@ -23,6 +23,14 @@ class AndroidMetronomeController implements MetronomeController {
         'Invalid metronome specification: $spec',
       );
     }
+    // Sample playback is unimplemented, so an asset beat would be silent.
+    // Fail loudly rather than run a metronome nobody can hear.
+    if (spec.regularBeat is AssetSound || spec.accentedBeat is AssetSound) {
+      throw const AudioException(
+        AudioFailure.invalidConfiguration,
+        'Asset playback is not implemented; beats need a renderable sound',
+      );
+    }
     await _channel.invoke<void>('start', spec.toWire());
   }
 

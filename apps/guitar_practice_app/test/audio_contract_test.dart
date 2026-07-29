@@ -32,6 +32,8 @@ PracticeTheme _themeWithBrokenRole(AudioCueId broken) {
 }
 
 void main() {
+  _assetFallbackTests();
+
   group('semantic roles', () {
     test('every theme defines all four', () {
       for (final theme in ThemeRegistry.all) {
@@ -261,6 +263,79 @@ void main() {
           }
         }
       }
+    });
+  });
+}
+
+/// Stage 5 correction: an asset sound is well-formed but unrenderable, so it
+/// must fall back rather than decode successfully and play silence.
+void _assetFallbackTests() {
+  PracticeTheme themeWithAssetCue() {
+    final base = ThemeRegistry.resolve('prism_echo');
+    return PracticeTheme(
+      brightness: base.brightness,
+      branding: base.branding,
+      visual: base.visual,
+      audio: AudioProfile(
+        regularBeat: base.audio.regularBeat,
+        accentedBeat: base.audio.accentedBeat,
+        exerciseTargetCue: const AssetSound('assets/themes/x/audio/cue.wav'),
+        sectionTargetCue: base.audio.sectionTargetCue,
+      ),
+    );
+  }
+
+  group('unsupported asset sources', () {
+    test('a well-formed asset is still not playable', () {
+      const asset = AssetSound('assets/themes/x/audio/cue.wav');
+
+      expect(asset.isValid, isTrue, reason: 'the path is well-formed');
+      expect(
+        AudioResolver.isPlayable(asset),
+        isFalse,
+        reason: 'no renderer implements sample playback yet',
+      );
+    });
+
+    test('an asset role falls back to Studio Dark instead of silence', () {
+      final theme = themeWithAssetCue();
+
+      expect(
+        AudioResolver.usesFallback(theme, AudioCueId.exerciseTargetCue),
+        isTrue,
+      );
+      expect(
+        AudioResolver.resolve(theme, AudioCueId.exerciseTargetCue),
+        buildStudioDark().audio.exerciseTargetCue,
+      );
+    });
+
+    test('the resolved substitute is a renderable synth, not an asset', () {
+      final resolved = AudioResolver.resolve(
+        themeWithAssetCue(),
+        AudioCueId.exerciseTargetCue,
+      );
+
+      expect(resolved, isA<SynthSound>());
+      expect(AudioResolver.isPlayable(resolved), isTrue);
+    });
+
+    test('the other roles keep the theme identity', () {
+      final theme = themeWithAssetCue();
+      final original = ThemeRegistry.resolve('prism_echo').audio;
+
+      for (final cue in AudioCueId.values) {
+        if (cue == AudioCueId.exerciseTargetCue) continue;
+        expect(AudioResolver.resolve(theme, cue), original.sourceFor(cue));
+      }
+    });
+
+    test('resolveAll yields only playable sounds', () {
+      final resolved = AudioResolver.resolveAll(themeWithAssetCue());
+
+      expect(resolved, hasLength(4));
+      expect(resolved.values.every(AudioResolver.isPlayable), isTrue);
+      expect(resolved.values.whereType<AssetSound>(), isEmpty);
     });
   });
 }

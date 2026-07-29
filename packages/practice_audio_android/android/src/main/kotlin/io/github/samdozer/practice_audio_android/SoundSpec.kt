@@ -25,27 +25,13 @@ sealed class SoundSpec {
             if (wire == null) return null
             return when (wire["type"] as? String) {
                 "synth" -> Synth.fromWire(wire)
-                "asset" -> Asset.fromWire(wire)
+                // Asset playback is NOT implemented. Decoding it would let a
+                // sound "succeed" and then render silence, which is worse than
+                // failing: the user hears nothing and no fallback engages.
+                // Returning null makes it unsupported, so the caller falls
+                // back to a renderable sound instead.
+                "asset" -> null
                 else -> null
-            }
-        }
-    }
-
-    /**
-     * A bundled audio file.
-     *
-     * Decoding is accepted so the contract is complete, but rendering is not
-     * implemented yet: no theme currently ships audio files, and every shipped
-     * sound is a [Synth]. Returning silence rather than throwing keeps a future
-     * asset-based theme from killing the engine.
-     */
-    data class Asset(val assetPath: String) : SoundSpec() {
-        override fun render(sampleRate: Int): ShortArray = ShortArray(0)
-
-        companion object {
-            fun fromWire(wire: Map<*, *>): Asset? {
-                val path = wire["assetPath"] as? String ?: return null
-                return if (path.isBlank()) null else Asset(path)
             }
         }
     }
