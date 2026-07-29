@@ -5,5 +5,8 @@
 /// which the app maps onto these contracts.
 library;
 
-/// Identifies this package. Placeholder until the contracts land in Stage 5.
+export 'src/audio_cue_id.dart';
+export 'src/sound_source.dart';
+
+/// Identifies this package.
 const String practiceAudioApiPackageName = 'practice_audio_api';
