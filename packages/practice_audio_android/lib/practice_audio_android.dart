@@ -1,8 +1,14 @@
 /// Android implementation of the `practice_audio_api` contracts.
 ///
-/// The Kotlin engine and its method channel land in Stage 5, after the
-/// Stage 2 audio spike has validated the approach on hardware.
+/// A sample-scheduled AudioTrack inside a `mediaPlayback` foreground service.
+/// AudioTrack is the **provisional** engine: it is isolated behind
+/// `practice_audio_api` precisely so it can be replaced after physical device
+/// validation without touching any caller.
 library;
 
-/// Identifies this package. Placeholder until the engine lands in Stage 5.
+export 'src/android_cue_player.dart';
+export 'src/android_metronome_controller.dart';
+export 'src/audio_channel.dart';
+
+/// Identifies this package.
 const String practiceAudioAndroidPackageName = 'practice_audio_android';
