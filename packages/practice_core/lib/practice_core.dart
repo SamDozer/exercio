@@ -17,6 +17,7 @@ export 'src/content/tempo_progression_policy.dart';
 export 'src/history/exercise_attempt.dart';
 export 'src/history/section_run.dart';
 export 'src/history/session_run.dart';
+export 'src/history/session_run_summary.dart';
 export 'src/notes/attempt_assessment.dart';
 export 'src/notes/observation.dart';
 export 'src/notes/practice_detail.dart';

@@ -110,4 +110,105 @@ void main() {
     expect(await history.listAttemptsForRun('run-1'), isEmpty);
     expect(await history.listSectionRuns('run-1'), hasLength(1));
   });
+
+  group('summaries', () {
+    test('count sections and attempts in SQL, newest first', () async {
+      await history.appendSessionRun(
+        testRun(id: 'r1', startedAt: testNow),
+        [testSectionRun(id: 's1', sessionRunId: 'r1')],
+        [testAttempt(id: 'a1', sessionRunId: 'r1', sectionRunId: 's1')],
+      );
+      await history.appendSessionRun(
+        testRun(id: 'r2', startedAt: testNow.add(const Duration(days: 1))),
+        [
+          testSectionRun(id: 's2', sessionRunId: 'r2'),
+          testSectionRun(id: 's3', sessionRunId: 'r2', position: 1),
+        ],
+        const [],
+      );
+
+      final summaries = await history.listSessionSummaries();
+
+      expect(summaries.map((s) => s.id), ['r2', 'r1']);
+      expect(summaries.first.sectionCount, 2);
+      expect(summaries.first.attemptCount, 0);
+      expect(summaries.first.isSectionOnly, isTrue,
+          reason: 'a section-only session is a first-class result');
+      expect(summaries.last.sectionCount, 1);
+      expect(summaries.last.attemptCount, 1);
+    });
+
+    test('carry the snapshot name, so history survives a rename', () async {
+      await content.saveSessionTemplate(
+        SessionTemplate(
+          id: 'tpl-1',
+          name: 'Renamed Later',
+          lifecycle: testLifecycle(),
+        ),
+      );
+      await history.appendSessionRun(testRun(), const [], const []);
+
+      final summary = (await history.listSessionSummaries()).single;
+      expect(summary.routineName, 'Normal Practice');
+    });
+
+    test('paginate', () async {
+      for (var i = 0; i < 5; i++) {
+        await history.appendSessionRun(
+          testRun(id: 'r$i', startedAt: testNow.add(Duration(days: i))),
+          const [],
+          const [],
+        );
+      }
+
+      final page = await history.listSessionSummaries(limit: 2, offset: 1);
+      expect(page.map((s) => s.id), ['r3', 'r2']);
+    });
+
+    test('totals aggregate every session', () async {
+      await history.appendSessionRun(
+        testRun(id: 'r1'),
+        [testSectionRun(id: 's1', sessionRunId: 'r1')],
+        [testAttempt(id: 'a1', sessionRunId: 'r1', sectionRunId: 's1')],
+      );
+      await history.appendSessionRun(
+        testRun(id: 'r2', startedAt: testNow.add(const Duration(days: 1))),
+        const [],
+        const [],
+      );
+
+      final totals = await history.totals();
+
+      expect(totals.sessionCount, 2);
+      expect(totals.attemptCount, 1);
+      // 70 minutes each, from the fixture.
+      expect(totals.activeDuration, const Duration(minutes: 140));
+    });
+
+    test('totals on an empty database are zero, not an error', () async {
+      final totals = await history.totals();
+
+      expect(totals.isEmpty, isTrue);
+      expect(totals.activeDuration, Duration.zero);
+    });
+  });
+
+  test('attempts for one slot exclude the same exercise elsewhere', () async {
+    await history.appendSessionRun(testRun(), [testSectionRun()], [
+      testAttempt(id: 'warm', exerciseSlotId: 'slot-warmup'),
+      testAttempt(
+        id: 'speed',
+        exerciseSlotId: 'slot-speed',
+        startedAt: testNow.add(const Duration(hours: 1)),
+      ),
+    ]);
+
+    // Same exercise, two placements. Progression must not merge them.
+    final warmUp = await history.listAttemptsForSlot('slot-warmup');
+    final speed = await history.listAttemptsForSlot('slot-speed');
+
+    expect(warmUp.map((a) => a.id), ['warm']);
+    expect(speed.map((a) => a.id), ['speed']);
+    expect(await history.listAttemptsForExercise('ex-1'), hasLength(2));
+  });
 }

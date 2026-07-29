@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app/app_dependencies.dart';
-import 'features/routines/routine_list_screen.dart';
+import 'app/app_shell.dart';
 import 'theme/theme_adapter.dart';
 import 'theme/theme_registry.dart';
 
@@ -46,10 +46,7 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
       title: 'Guitar Practice',
       debugShowCheckedModeBanner: false,
       theme: toThemeData(ThemeRegistry.resolve(_themeId)),
-      home: RoutineListScreen(
-        repositories: widget.dependencies.routines,
-        dependencies: widget.dependencies,
-      ),
+      home: AppShell(dependencies: widget.dependencies),
     );
   }
 }

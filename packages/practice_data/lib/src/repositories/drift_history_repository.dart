@@ -142,6 +142,85 @@ class DriftHistoryRepository implements HistoryRepository {
     return rows.map((row) => fromDayKey(row.read<int>('d'))).toList();
   }
 
+
+  @override
+  Future<List<SessionRunSummary>> listSessionSummaries({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    // Counts come from correlated subqueries, so listing sessions never loads
+    // section or attempt rows. Both subqueries hit an index on the run id.
+    final rows = await _db.customSelect(
+      '''
+SELECT r.*,
+  (SELECT COUNT(*) FROM section_runs s WHERE s.session_run_id = r.id)
+    AS section_count,
+  (SELECT COUNT(*) FROM exercise_attempts a WHERE a.session_run_id = r.id)
+    AS attempt_count
+FROM session_runs r
+ORDER BY r.started_at_utc DESC
+LIMIT ? OFFSET ?;
+''',
+      variables: [Variable.withInt(limit), Variable.withInt(offset)],
+      readsFrom: {_db.sessionRuns, _db.sectionRuns, _db.exerciseAttempts},
+    ).get();
+
+    return rows.map((row) {
+      return SessionRunSummary(
+        run: SessionRun(
+          id: row.read<String>('id'),
+          templateId: row.read<String?>('template_id'),
+          templateNameSnapshot: row.read<String>('template_name_snapshot'),
+          startedAtUtc: fromStoredTime(row.read<int>('started_at_utc')),
+          endedAtUtc: fromStoredTime(row.read<int>('ended_at_utc')),
+          practiceLocalDate: fromDayKey(row.read<int>('practice_local_date')),
+          timezoneOffsetMinutes: row.read<int>('timezone_offset_minutes'),
+          plannedDuration:
+              fromStoredDuration(row.read<int>('planned_duration_us')),
+          activeDuration:
+              fromStoredDuration(row.read<int>('active_duration_us')),
+          pausedDuration:
+              fromStoredDuration(row.read<int>('paused_duration_us')),
+          completionStatus:
+              sessionStatusFromName(row.read<String>('completion_status')),
+        ),
+        sectionCount: row.read<int>('section_count'),
+        attemptCount: row.read<int>('attempt_count'),
+      );
+    }).toList();
+  }
+
+  @override
+  Future<PracticeTotals> totals() async {
+    final row = await _db.customSelect(
+      '''
+SELECT
+  (SELECT COUNT(*) FROM session_runs) AS session_count,
+  (SELECT COUNT(*) FROM exercise_attempts) AS attempt_count,
+  (SELECT COALESCE(SUM(active_duration_us), 0) FROM session_runs)
+    AS active_us;
+''',
+      readsFrom: {_db.sessionRuns, _db.exerciseAttempts},
+    ).getSingle();
+
+    return PracticeTotals(
+      sessionCount: row.read<int>('session_count'),
+      attemptCount: row.read<int>('attempt_count'),
+      activeDuration: fromStoredDuration(row.read<int>('active_us')),
+    );
+  }
+
+  @override
+  Future<List<ExerciseAttempt>> listAttemptsForSlot(
+    String exerciseSlotId,
+  ) async {
+    final rows = await (_db.select(_db.exerciseAttempts)
+          ..where((t) => t.exerciseSlotId.equals(exerciseSlotId))
+          ..orderBy([(t) => OrderingTerm.asc(t.startedAtUtc)]))
+        .get();
+    return rows.map(_toAttempt).toList();
+  }
+
   SessionRun _toRun(SessionRunRow row) => SessionRun(
         id: row.id,
         templateId: row.templateId,

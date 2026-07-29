@@ -1,6 +1,7 @@
 import '../history/exercise_attempt.dart';
 import '../history/section_run.dart';
 import '../history/session_run.dart';
+import '../history/session_run_summary.dart';
 
 /// Append-only practice history.
 ///
@@ -15,6 +16,26 @@ abstract interface class HistoryRepository {
   );
 
   Future<List<SessionRun>> listSessionRuns({int limit, int offset});
+
+  /// Sessions for the history list, newest first, with counts computed by the
+  /// query.
+  ///
+  /// Separate from [listSessionRuns] so rendering a list never loads every
+  /// section and attempt just to show "3 sections, 5 attempts".
+  Future<List<SessionRunSummary>> listSessionSummaries({
+    int limit,
+    int offset,
+  });
+
+  /// Headline totals across all recorded practice.
+  Future<PracticeTotals> totals();
+
+  /// Every attempt of one placement across all sessions, oldest first.
+  ///
+  /// Distinct from [listAttemptsForExercise]: the same exercise in a warm-up
+  /// slot and a speed-work slot has different goals, and merging them would
+  /// misreport both.
+  Future<List<ExerciseAttempt>> listAttemptsForSlot(String exerciseSlotId);
 
   Future<SessionRun?> findSessionRun(String id);
 
