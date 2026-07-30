@@ -25,6 +25,12 @@ class DriftSettingsRepository implements SettingsRepository {
       sectionCompletionMode: completionModeFromName(row.sectionCompletionMode),
       themeId: row.themeId,
       keepScreenOn: row.keepScreenOn,
+      // Clamped on read: a corrupt or out-of-range stored tempo must never
+      // reach the engine, and the metronome always has a valid BPM.
+      metronomeBpm: row.metronomeBpm.clamp(
+        MetronomeBpm.min,
+        MetronomeBpm.max,
+      ),
     );
   }
 
@@ -36,6 +42,9 @@ class DriftSettingsRepository implements SettingsRepository {
               sectionCompletionMode: settings.sectionCompletionMode.name,
               themeId: settings.themeId,
               keepScreenOn: settings.keepScreenOn,
+              metronomeBpm: Value(
+                settings.metronomeBpm.clamp(MetronomeBpm.min, MetronomeBpm.max),
+              ),
             ),
           );
 }

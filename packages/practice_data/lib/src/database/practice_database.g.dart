@@ -6444,9 +6444,17 @@ class $SettingsRowsTable extends SettingsRows
       requiredDuringInsert: true,
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("keep_screen_on" IN (0, 1))'));
+  static const VerificationMeta _metronomeBpmMeta =
+      const VerificationMeta('metronomeBpm');
+  @override
+  late final GeneratedColumn<int> metronomeBpm = GeneratedColumn<int>(
+      'metronome_bpm', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(120));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, sectionCompletionMode, themeId, keepScreenOn];
+      [id, sectionCompletionMode, themeId, keepScreenOn, metronomeBpm];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6482,6 +6490,12 @@ class $SettingsRowsTable extends SettingsRows
     } else if (isInserting) {
       context.missing(_keepScreenOnMeta);
     }
+    if (data.containsKey('metronome_bpm')) {
+      context.handle(
+          _metronomeBpmMeta,
+          metronomeBpm.isAcceptableOrUnknown(
+              data['metronome_bpm']!, _metronomeBpmMeta));
+    }
     return context;
   }
 
@@ -6500,6 +6514,8 @@ class $SettingsRowsTable extends SettingsRows
           .read(DriftSqlType.string, data['${effectivePrefix}theme_id'])!,
       keepScreenOn: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}keep_screen_on'])!,
+      metronomeBpm: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}metronome_bpm'])!,
     );
   }
 
@@ -6514,11 +6530,19 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final String sectionCompletionMode;
   final String themeId;
   final bool keepScreenOn;
+
+  /// The tempo the metronome starts at, remembered between sessions.
+  ///
+  /// The metronome owns its own tempo: it must work with no exercise selected,
+  /// in a section with no exercises, and for an exercise that carries no BPM.
+  /// Added in schema v2 with a default, so an existing row upgrades cleanly.
+  final int metronomeBpm;
   const SettingsRow(
       {required this.id,
       required this.sectionCompletionMode,
       required this.themeId,
-      required this.keepScreenOn});
+      required this.keepScreenOn,
+      required this.metronomeBpm});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6526,6 +6550,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['section_completion_mode'] = Variable<String>(sectionCompletionMode);
     map['theme_id'] = Variable<String>(themeId);
     map['keep_screen_on'] = Variable<bool>(keepScreenOn);
+    map['metronome_bpm'] = Variable<int>(metronomeBpm);
     return map;
   }
 
@@ -6535,6 +6560,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       sectionCompletionMode: Value(sectionCompletionMode),
       themeId: Value(themeId),
       keepScreenOn: Value(keepScreenOn),
+      metronomeBpm: Value(metronomeBpm),
     );
   }
 
@@ -6547,6 +6573,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           serializer.fromJson<String>(json['sectionCompletionMode']),
       themeId: serializer.fromJson<String>(json['themeId']),
       keepScreenOn: serializer.fromJson<bool>(json['keepScreenOn']),
+      metronomeBpm: serializer.fromJson<int>(json['metronomeBpm']),
     );
   }
   @override
@@ -6557,6 +6584,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'sectionCompletionMode': serializer.toJson<String>(sectionCompletionMode),
       'themeId': serializer.toJson<String>(themeId),
       'keepScreenOn': serializer.toJson<bool>(keepScreenOn),
+      'metronomeBpm': serializer.toJson<int>(metronomeBpm),
     };
   }
 
@@ -6564,13 +6592,15 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           {int? id,
           String? sectionCompletionMode,
           String? themeId,
-          bool? keepScreenOn}) =>
+          bool? keepScreenOn,
+          int? metronomeBpm}) =>
       SettingsRow(
         id: id ?? this.id,
         sectionCompletionMode:
             sectionCompletionMode ?? this.sectionCompletionMode,
         themeId: themeId ?? this.themeId,
         keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+        metronomeBpm: metronomeBpm ?? this.metronomeBpm,
       );
   SettingsRow copyWithCompanion(SettingsRowsCompanion data) {
     return SettingsRow(
@@ -6582,6 +6612,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       keepScreenOn: data.keepScreenOn.present
           ? data.keepScreenOn.value
           : this.keepScreenOn,
+      metronomeBpm: data.metronomeBpm.present
+          ? data.metronomeBpm.value
+          : this.metronomeBpm,
     );
   }
 
@@ -6591,14 +6624,15 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('id: $id, ')
           ..write('sectionCompletionMode: $sectionCompletionMode, ')
           ..write('themeId: $themeId, ')
-          ..write('keepScreenOn: $keepScreenOn')
+          ..write('keepScreenOn: $keepScreenOn, ')
+          ..write('metronomeBpm: $metronomeBpm')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, sectionCompletionMode, themeId, keepScreenOn);
+  int get hashCode => Object.hash(
+      id, sectionCompletionMode, themeId, keepScreenOn, metronomeBpm);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6606,7 +6640,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.id == this.id &&
           other.sectionCompletionMode == this.sectionCompletionMode &&
           other.themeId == this.themeId &&
-          other.keepScreenOn == this.keepScreenOn);
+          other.keepScreenOn == this.keepScreenOn &&
+          other.metronomeBpm == this.metronomeBpm);
 }
 
 class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
@@ -6614,17 +6649,20 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<String> sectionCompletionMode;
   final Value<String> themeId;
   final Value<bool> keepScreenOn;
+  final Value<int> metronomeBpm;
   const SettingsRowsCompanion({
     this.id = const Value.absent(),
     this.sectionCompletionMode = const Value.absent(),
     this.themeId = const Value.absent(),
     this.keepScreenOn = const Value.absent(),
+    this.metronomeBpm = const Value.absent(),
   });
   SettingsRowsCompanion.insert({
     this.id = const Value.absent(),
     required String sectionCompletionMode,
     required String themeId,
     required bool keepScreenOn,
+    this.metronomeBpm = const Value.absent(),
   })  : sectionCompletionMode = Value(sectionCompletionMode),
         themeId = Value(themeId),
         keepScreenOn = Value(keepScreenOn);
@@ -6633,6 +6671,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<String>? sectionCompletionMode,
     Expression<String>? themeId,
     Expression<bool>? keepScreenOn,
+    Expression<int>? metronomeBpm,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6640,6 +6679,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
         'section_completion_mode': sectionCompletionMode,
       if (themeId != null) 'theme_id': themeId,
       if (keepScreenOn != null) 'keep_screen_on': keepScreenOn,
+      if (metronomeBpm != null) 'metronome_bpm': metronomeBpm,
     });
   }
 
@@ -6647,13 +6687,15 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       {Value<int>? id,
       Value<String>? sectionCompletionMode,
       Value<String>? themeId,
-      Value<bool>? keepScreenOn}) {
+      Value<bool>? keepScreenOn,
+      Value<int>? metronomeBpm}) {
     return SettingsRowsCompanion(
       id: id ?? this.id,
       sectionCompletionMode:
           sectionCompletionMode ?? this.sectionCompletionMode,
       themeId: themeId ?? this.themeId,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+      metronomeBpm: metronomeBpm ?? this.metronomeBpm,
     );
   }
 
@@ -6673,6 +6715,9 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     if (keepScreenOn.present) {
       map['keep_screen_on'] = Variable<bool>(keepScreenOn.value);
     }
+    if (metronomeBpm.present) {
+      map['metronome_bpm'] = Variable<int>(metronomeBpm.value);
+    }
     return map;
   }
 
@@ -6682,7 +6727,8 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('id: $id, ')
           ..write('sectionCompletionMode: $sectionCompletionMode, ')
           ..write('themeId: $themeId, ')
-          ..write('keepScreenOn: $keepScreenOn')
+          ..write('keepScreenOn: $keepScreenOn, ')
+          ..write('metronomeBpm: $metronomeBpm')
           ..write(')'))
         .toString();
   }
@@ -9742,6 +9788,7 @@ typedef $$SettingsRowsTableCreateCompanionBuilder = SettingsRowsCompanion
   required String sectionCompletionMode,
   required String themeId,
   required bool keepScreenOn,
+  Value<int> metronomeBpm,
 });
 typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
     Function({
@@ -9749,6 +9796,7 @@ typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
   Value<String> sectionCompletionMode,
   Value<String> themeId,
   Value<bool> keepScreenOn,
+  Value<int> metronomeBpm,
 });
 
 class $$SettingsRowsTableFilterComposer
@@ -9772,6 +9820,9 @@ class $$SettingsRowsTableFilterComposer
 
   ColumnFilters<bool> get keepScreenOn => $composableBuilder(
       column: $table.keepScreenOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get metronomeBpm => $composableBuilder(
+      column: $table.metronomeBpm, builder: (column) => ColumnFilters(column));
 }
 
 class $$SettingsRowsTableOrderingComposer
@@ -9796,6 +9847,10 @@ class $$SettingsRowsTableOrderingComposer
   ColumnOrderings<bool> get keepScreenOn => $composableBuilder(
       column: $table.keepScreenOn,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get metronomeBpm => $composableBuilder(
+      column: $table.metronomeBpm,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$SettingsRowsTableAnnotationComposer
@@ -9818,6 +9873,9 @@ class $$SettingsRowsTableAnnotationComposer
 
   GeneratedColumn<bool> get keepScreenOn => $composableBuilder(
       column: $table.keepScreenOn, builder: (column) => column);
+
+  GeneratedColumn<int> get metronomeBpm => $composableBuilder(
+      column: $table.metronomeBpm, builder: (column) => column);
 }
 
 class $$SettingsRowsTableTableManager extends RootTableManager<
@@ -9851,24 +9909,28 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             Value<String> sectionCompletionMode = const Value.absent(),
             Value<String> themeId = const Value.absent(),
             Value<bool> keepScreenOn = const Value.absent(),
+            Value<int> metronomeBpm = const Value.absent(),
           }) =>
               SettingsRowsCompanion(
             id: id,
             sectionCompletionMode: sectionCompletionMode,
             themeId: themeId,
             keepScreenOn: keepScreenOn,
+            metronomeBpm: metronomeBpm,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
             required String sectionCompletionMode,
             required String themeId,
             required bool keepScreenOn,
+            Value<int> metronomeBpm = const Value.absent(),
           }) =>
               SettingsRowsCompanion.insert(
             id: id,
             sectionCompletionMode: sectionCompletionMode,
             themeId: themeId,
             keepScreenOn: keepScreenOn,
+            metronomeBpm: metronomeBpm,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

@@ -104,10 +104,17 @@ class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandle
     private fun playCue(call: MethodCall, result: MethodChannel.Result) {
         val cue = call.argument<String>("cue")
             ?: return result.error(ERROR_CONFIG, "Missing cue", null)
+        // A null spec means an unsupported wire form. CueSounder substitutes an
+        // audible fallback rather than letting the moment pass in silence.
         val spec = SoundSpec.fromWire(call.argument<Map<*, *>>("sound"))
-            ?: return result.error(ERROR_CONFIG, "Invalid sound for $cue", null)
 
-        MetronomeEngine.playCue(cue, spec)
+        // Routed through CueSounder, never straight at the engine: with the
+        // metronome off the engine has no consumer, and a cue queued there
+        // would be inaudible now and replayed in a burst later.
+        val played = CueSounder.play(context, cue, spec)
+        if (!played) {
+            return result.error(ERROR_ENGINE, "Could not play cue $cue", null)
+        }
         result.success(null)
     }
 
@@ -118,7 +125,11 @@ class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandle
         for ((cue, wire) in sounds) {
             // Skip anything malformed rather than failing the whole preload:
             // one bad sound must not prevent the others being ready.
-            SoundSpec.fromWire(wire)?.let { MetronomeEngine.preloadCue(cue, it) }
+            SoundSpec.fromWire(wire)?.let {
+                // Cached under the same identity playback will ask for, or the
+                // preload would warm a key nothing ever reads.
+                MetronomeEngine.preloadCue(CueSounder.cacheKey(cue, it), it)
+            }
         }
         result.success(null)
     }

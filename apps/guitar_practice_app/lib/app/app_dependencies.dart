@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:practice_audio_android/practice_audio_android.dart';
@@ -99,7 +100,15 @@ class AppDependencies {
     // the reply only arrives once the framework is pumping messages, so
     // awaiting it here would deadlock anything that builds dependencies before
     // the first frame.
-    unawaited(dependencies.deadlines.cancelAll());
+    unawaited(
+      dependencies.deadlines.cancelAll().catchError(
+        (Object error) => developer.log(
+          'stale deadline cleanup failed',
+          name: 'practice.startup',
+          error: error,
+        ),
+      ),
+    );
 
     await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
     return dependencies;

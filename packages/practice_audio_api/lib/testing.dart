@@ -29,6 +29,15 @@ class FakeMetronomeController implements MetronomeController {
   MetronomeSpec? get spec => _spec;
   bool get isRunning => _running;
 
+  /// The tempo the engine is currently running at.
+  int get bpm => _spec?.bpm ?? 0;
+
+  /// How many tempo updates reached the engine.
+  ///
+  /// Lets a test prove a slider drag is coalesced rather than flooding the
+  /// platform channel with one call per frame.
+  int get setBpmCount => calls.where((c) => c.startsWith('setBpm(')).length;
+
   /// Simulates the engine advancing, so tests can inspect accent placement.
   void advanceBeats(int count) {
     if (!_running) return;

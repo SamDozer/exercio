@@ -142,7 +142,6 @@ Future<_Harness> harness({
       monotonic: clock,
       wall: _FixedWallClock(),
       history: DriftHistoryRepository(db),
-      notes: DriftNotesRepository(db),
       progression: DriftProgressionQuery(db),
       audio: PracticeAudioBinding(
         metronome: FakeMetronomeController(),
@@ -511,9 +510,10 @@ void main() {
       );
       addTearDown(h.close);
 
-      // The effect throws inside startSession; the state transition it
-      // accompanies must still stand.
-      await expectLater(h.controller.startSession(), throwsA(isA<StateError>()));
+      // The effect throws inside startSession. The exception is contained: the
+      // state transition stands and the caller never sees it, because an
+      // exception escaping here would abort the rest of effect application.
+      await h.controller.startSession();
 
       expect(h.controller.state.status, SessionStatus.running);
       expect(h.controller.view.sectionName, 'Warm-up');

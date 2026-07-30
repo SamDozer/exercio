@@ -91,7 +91,9 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       dependencies: dependencies,
       routineId: routineId,
       settings: widget.settings?.settings ?? const AppSettings(),
+      onMetronomeBpmChanged: widget.settings?.setMetronomeBpm,
     );
+    if (!mounted) return;
     await _model.load();
   }
 

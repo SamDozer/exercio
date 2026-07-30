@@ -263,6 +263,14 @@ class SettingsRows extends Table {
   TextColumn get themeId => text()();
   BoolColumn get keepScreenOn => boolean()();
 
+  /// The tempo the metronome starts at, remembered between sessions.
+  ///
+  /// The metronome owns its own tempo: it must work with no exercise selected,
+  /// in a section with no exercises, and for an exercise that carries no BPM.
+  /// Added in schema v2 with a default, so an existing row upgrades cleanly.
+  IntColumn get metronomeBpm =>
+      integer().withDefault(const Constant(120))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

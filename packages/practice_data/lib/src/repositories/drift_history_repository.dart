@@ -15,13 +15,63 @@ class DriftHistoryRepository implements HistoryRepository {
   final PracticeDatabase _db;
 
   @override
+  Future<void> persistCompletedSession(CompletedSession session) async {
+    // ONE transaction for the whole completion. Two reasons: every extra
+    // statement is another commit on a path the user is waiting on, and a
+    // process death between statements would leave attempts recorded with
+    // their ratings missing.
+    await _db.transaction(() async {
+      await _insertRun(session.run);
+      for (final sectionRun in session.sectionRuns) {
+        await _insertSectionRun(sectionRun);
+      }
+      for (final attempt in session.attempts) {
+        await _insertAttempt(attempt);
+      }
+      for (final assessment in session.assessments) {
+        await _db.into(_db.attemptAssessments).insert(
+              AttemptAssessmentsCompanion.insert(
+                id: assessment.id,
+                exerciseAttemptId: assessment.exerciseAttemptId,
+                outcome: assessment.outcome.name,
+                createdAtUtc: toStoredTime(assessment.lifecycle.createdAtUtc),
+                updatedAtUtc: toStoredTime(assessment.lifecycle.updatedAtUtc),
+              ),
+            );
+      }
+      for (final detail in session.details) {
+        await _db.into(_db.practiceDetails).insert(
+              PracticeDetailsCompanion.insert(
+                id: detail.id,
+                exerciseAttemptId: detail.exerciseAttemptId,
+                body: detail.text,
+                createdAtUtc: toStoredTime(detail.lifecycle.createdAtUtc),
+                updatedAtUtc: toStoredTime(detail.lifecycle.updatedAtUtc),
+              ),
+            );
+      }
+    });
+  }
+
+  @override
   Future<void> appendSessionRun(
     SessionRun run,
     List<SectionRun> sections,
     List<ExerciseAttempt> attempts,
   ) async {
     await _db.transaction(() async {
-      await _db.into(_db.sessionRuns).insert(
+      await _insertRun(run);
+      for (final section in sections) {
+        await _insertSectionRun(section);
+      }
+      for (final attempt in attempts) {
+        await _insertAttempt(attempt);
+      }
+    });
+  }
+
+  Future<void> _insertRun(SessionRun run) =>
+      _db.into(_db.sessionRuns).insert(
             SessionRunsCompanion.insert(
               id: run.id,
               templateId: Value(run.templateId),
@@ -37,48 +87,44 @@ class DriftHistoryRepository implements HistoryRepository {
             ),
           );
 
-      for (final section in sections) {
-        await _db.into(_db.sectionRuns).insert(
-              SectionRunsCompanion.insert(
-                id: section.id,
-                sessionRunId: section.sessionRunId,
-                sectionTemplateId: Value(section.sectionTemplateId),
-                sectionNameSnapshot: section.sectionNameSnapshot,
-                position: section.position,
-                plannedDurationUs: toStoredDuration(section.plannedDuration),
-                activeDurationUs: toStoredDuration(section.activeDuration),
-                pausedDurationUs: toStoredDuration(section.pausedDuration),
-                status: section.status.name,
-              ),
-            );
-      }
+  Future<void> _insertSectionRun(SectionRun section) =>
+      _db.into(_db.sectionRuns).insert(
+            SectionRunsCompanion.insert(
+              id: section.id,
+              sessionRunId: section.sessionRunId,
+              sectionTemplateId: Value(section.sectionTemplateId),
+              sectionNameSnapshot: section.sectionNameSnapshot,
+              position: section.position,
+              plannedDurationUs: toStoredDuration(section.plannedDuration),
+              activeDurationUs: toStoredDuration(section.activeDuration),
+              pausedDurationUs: toStoredDuration(section.pausedDuration),
+              status: section.status.name,
+            ),
+          );
 
-      for (final attempt in attempts) {
-        await _db.into(_db.exerciseAttempts).insert(
-              ExerciseAttemptsCompanion.insert(
-                id: attempt.id,
-                sessionRunId: attempt.sessionRunId,
-                sectionRunId: attempt.sectionRunId,
-                exerciseId: Value(attempt.exerciseId),
-                exerciseSlotId: Value(attempt.exerciseSlotId),
-                exerciseNameSnapshot: attempt.exerciseNameSnapshot,
-                targetDurationUs: Value(
-                  attempt.targetDuration == null
-                      ? null
-                      : toStoredDuration(attempt.targetDuration!),
-                ),
-                activeDurationUs: toStoredDuration(attempt.activeDuration),
-                pausedDurationUs: toStoredDuration(attempt.pausedDuration),
-                bpmUsed: Value(attempt.bpmUsed),
-                targetBpm: Value(attempt.targetBpm),
-                tuningSnapshot: Value(attempt.tuningSnapshot),
-                startedAtUtc: toStoredTime(attempt.startedAtUtc),
-                endedAtUtc: toStoredTime(attempt.endedAtUtc),
+  Future<void> _insertAttempt(ExerciseAttempt attempt) =>
+      _db.into(_db.exerciseAttempts).insert(
+            ExerciseAttemptsCompanion.insert(
+              id: attempt.id,
+              sessionRunId: attempt.sessionRunId,
+              sectionRunId: attempt.sectionRunId,
+              exerciseId: Value(attempt.exerciseId),
+              exerciseSlotId: Value(attempt.exerciseSlotId),
+              exerciseNameSnapshot: attempt.exerciseNameSnapshot,
+              targetDurationUs: Value(
+                attempt.targetDuration == null
+                    ? null
+                    : toStoredDuration(attempt.targetDuration!),
               ),
-            );
-      }
-    });
-  }
+              activeDurationUs: toStoredDuration(attempt.activeDuration),
+              pausedDurationUs: toStoredDuration(attempt.pausedDuration),
+              bpmUsed: Value(attempt.bpmUsed),
+              targetBpm: Value(attempt.targetBpm),
+              tuningSnapshot: Value(attempt.tuningSnapshot),
+              startedAtUtc: toStoredTime(attempt.startedAtUtc),
+              endedAtUtc: toStoredTime(attempt.endedAtUtc),
+            ),
+          );
 
   @override
   Future<List<SessionRun>> listSessionRuns({

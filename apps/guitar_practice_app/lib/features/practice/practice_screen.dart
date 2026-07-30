@@ -9,6 +9,7 @@ import '../routines/widgets/routine_widgets.dart';
 import 'practice_plan.dart';
 import 'practice_session_controller.dart';
 import 'session_summary_screen.dart';
+import 'widgets/metronome_panel.dart';
 
 /// The practice screen.
 ///
@@ -75,6 +76,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
   /// Confirms before ending. The one modal in the practice flow, because this
   /// is the one action that cannot be taken back.
   Future<void> _confirmEnd() async {
+    // One confirmation at a time, and none once finishing has begun: a double
+    // tap or a back gesture during the dialog must not start a second end.
+    if (_confirmingEnd || _controller.isFinishing) return;
+    _confirmingEnd = true;
+    try {
+      await _runConfirmEnd();
+    } finally {
+      _confirmingEnd = false;
+    }
+  }
+
+  bool _confirmingEnd = false;
+
+  Future<void> _runConfirmEnd() async {
     final confirmed = await confirmDestructive(
       context,
       title: 'End this session?',
@@ -117,7 +132,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         SizedBox(height: v.spacing.md),
                         _ProgressBlock(view: view),
                         SizedBox(height: v.spacing.lg),
-                        if (view.isFocusActive)
+                        if (view.isFinishing)
+                          _FinishingNote()
+                        else if (view.isFocusActive)
                           _FocusPanel(
                             view: view,
                             onFinish: _controller.finishFocus,
@@ -131,7 +148,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             _SimpleModeNote(),
                         ],
                         SizedBox(height: v.spacing.lg),
-                        _MetronomePanel(controller: _controller, view: view),
+                        MetronomePanel(controller: _controller, view: view),
                       ],
                     ),
                   ),
@@ -312,6 +329,42 @@ class _ProgressBlock extends StatelessWidget {
   }
 }
 
+/// Shown from the moment End Session is confirmed until it completes.
+///
+/// The point is that the screen changes immediately: previously every practice
+/// control stayed live and the UI simply froze until the summary appeared.
+class _FinishingNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Container(
+      key: const Key('practice.finishing'),
+      padding: EdgeInsets.all(v.spacing.md),
+      decoration: v.components.elevatedCard.toDecoration(),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: v.colors.accent,
+            ),
+          ),
+          SizedBox(width: v.spacing.md),
+          Expanded(
+            child: Text(
+              'Finishing session…',
+              style: v.typography.bodyLarge,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A section with no exercises is a first-class mode, not an empty state.
 class _SimpleModeNote extends StatelessWidget {
   @override
@@ -367,7 +420,7 @@ class _ExercisePanel extends StatelessWidget {
             key: const Key('practice.startFocus'),
             label: 'Start Focus',
             icon: Icons.play_arrow,
-            onPressed: controller.startFocus,
+            onPressed: view.isFinishing ? null : controller.startFocus,
           ),
         ],
       ],
@@ -474,13 +527,13 @@ class _StagedBpmRow extends StatelessWidget {
         _StepButton(
           key: const Key('practice.bpmDown'),
           icon: Icons.remove,
-          semanticLabel: 'Decrease tempo',
+          semanticLabel: 'Decrease exercise tempo',
           onPressed: () => controller.setStagedBpm(bpm - 1),
         ),
         Expanded(
           child: Semantics(
             container: true,
-            label: 'Tempo',
+            label: 'Exercise tempo',
             value: '$bpm beats per minute',
             excludeSemantics: true,
             child: Text(
@@ -494,7 +547,7 @@ class _StagedBpmRow extends StatelessWidget {
         _StepButton(
           key: const Key('practice.bpmUp'),
           icon: Icons.add,
-          semanticLabel: 'Increase tempo',
+          semanticLabel: 'Increase exercise tempo',
           onPressed: () => controller.setStagedBpm(bpm + 1),
         ),
       ],
@@ -695,45 +748,6 @@ class _RatingPrompt extends StatelessWidget {
   }
 }
 
-class _MetronomePanel extends StatelessWidget {
-  const _MetronomePanel({required this.controller, required this.view});
-
-  final PracticeSessionController controller;
-  final PracticeView view;
-
-  @override
-  Widget build(BuildContext context) {
-    final v = context.practiceTheme.visual;
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
-      decoration: v.components.card.toDecoration(),
-      child: Semantics(
-        // A switch reads as on/off; it does not read as "at 92 BPM".
-        value: view.metronomeEnabled
-            ? 'On${view.stagedBpm == null ? '' : ' at ${view.stagedBpm} BPM'}'
-            : 'Off',
-        child: Material(
-          type: MaterialType.transparency,
-          child: SwitchListTile(
-            key: const Key('practice.metronomeToggle'),
-            contentPadding: EdgeInsets.zero,
-            value: view.metronomeEnabled,
-            onChanged: controller.setMetronomeEnabled,
-            title: Text('Metronome', style: v.typography.labelLarge),
-            subtitle: Text(
-              view.stagedBpm == null
-                  ? 'Select an exercise with a tempo'
-                  : '${view.stagedBpm} BPM',
-              style: v.typography.bodySmall,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Transport extends StatelessWidget {
   const _Transport({
     required this.view,
@@ -767,7 +781,9 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.previous'),
                   label: 'Previous',
                   icon: Icons.skip_previous,
-                  onPressed: view.sectionIndex == 0 ? null : onPrevious,
+                  onPressed: view.isFinishing || view.sectionIndex == 0
+                      ? null
+                      : onPrevious,
                 ),
               ),
               SizedBox(width: v.spacing.sm),
@@ -776,7 +792,9 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.pause'),
                   label: view.isPaused ? 'Resume' : 'Pause',
                   icon: view.isPaused ? Icons.play_arrow : Icons.pause,
-                  onPressed: view.isPaused ? onResume : onPause,
+                  onPressed: view.isFinishing
+                      ? null
+                      : (view.isPaused ? onResume : onPause),
                 ),
               ),
               SizedBox(width: v.spacing.sm),
@@ -785,7 +803,7 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.next'),
                   label: 'Next',
                   icon: Icons.skip_next,
-                  onPressed: onNext,
+                  onPressed: view.isFinishing ? null : onNext,
                 ),
               ),
             ],
@@ -799,9 +817,11 @@ class _Transport extends StatelessWidget {
             height: v.ergonomics.minTouchTarget,
             child: TextButton(
               key: const Key('practice.end'),
-              onPressed: onEnd,
+              // Disabled the moment finishing starts, so a second tap cannot
+              // begin a second completion.
+              onPressed: view.isFinishing ? null : onEnd,
               child: Text(
-                'End session',
+                view.isFinishing ? 'Finishing…' : 'End session',
                 style: v.typography.labelLarge.copyWith(
                   color: v.colors.textSecondary,
                 ),

@@ -102,8 +102,17 @@ final class SetStagedBpm extends SessionEvent {
 
 /// The ONLY trigger for audio side effects.
 final class StartFocus extends SessionEvent {
-  const StartFocus({required this.startedAtUtc});
+  const StartFocus({required this.startedAtUtc, required this.attemptId});
+
   final DateTime startedAtUtc;
+
+  /// Identity for THIS attempt.
+  ///
+  /// Supplied by the caller because the reducer generates no ids. It makes the
+  /// focus deadline unique per attempt: a slot is practised many times, so a
+  /// slot-derived deadline id would let a background cue from one attempt
+  /// suppress the next attempt's cue.
+  final String attemptId;
 }
 
 /// Records the attempt and returns to `selected`, keeping the exercise chosen

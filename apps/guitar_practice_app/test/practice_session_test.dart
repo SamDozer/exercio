@@ -127,7 +127,6 @@ Future<_Harness> harness({
       monotonic: clock,
       wall: _FixedWallClock(),
       history: history,
-      notes: notes,
       progression: DriftProgressionQuery(db),
       audio: PracticeAudioBinding(metronome: metronome, cuePlayer: cues),
       theme: ThemeRegistry.resolve(themeId),
@@ -568,7 +567,8 @@ void main() {
   });
 
   group('metronome wiring', () {
-    test('turning it on starts it with the staged tempo', () async {
+    test('turning it on starts it at the metronome tempo, not the exercise',
+        () async {
       final h = await harness(
         layout: {'A': ['Legato']},
         exerciseBpm: {'Legato': 132},
@@ -579,8 +579,11 @@ void main() {
 
       await h.controller.setMetronomeEnabled(true);
 
+      // The metronome owns its tempo. Selecting Legato offers 132 as a
+      // recommendation; it does not change what the user is hearing.
       expect(h.metronome.isRunning, isTrue);
-      expect(h.metronome.spec!.bpm, 132);
+      expect(h.metronome.spec!.bpm, MetronomeBpm.defaultBpm);
+      expect(h.controller.suggestedBpm, 132);
     });
 
     test('turning it off stops it', () async {

@@ -55,6 +55,10 @@ object MetronomeEngine {
     private var track: AudioTrack? = null
     private var writer: Thread? = null
 
+    /** Guards [releaseTrack] so a track is never released twice. */
+    private val releaseLock = Any()
+    private val released = HashSet<AudioTrack>()
+
     @Volatile private var beatCount: Long = 0
     @Volatile private var underrunCount: Int = 0
 
@@ -140,22 +144,50 @@ object MetronomeEngine {
             }
     }
 
-    /** Idempotent: stopping an already-stopped engine does nothing. */
+    /**
+     * Idempotent, and **never blocks the caller**.
+     *
+     * This runs on the platform thread from a MethodChannel handler, so it must
+     * not wait on the writer. Previously it joined for up to 500 ms while the
+     * writer sat inside a blocking `AudioTrack.write`, stalling the Android
+     * main thread and freezing the UI on every stop and on End Session.
+     *
+     * Instead: clear the running flag, pause the track so the in-flight write
+     * returns promptly, and let the writer thread release everything as it
+     * exits. Ownership of the track moves to the writer at that moment.
+     */
     @Synchronized
     fun stop() {
         if (!running.getAndSet(false)) return
-        writer?.join(500)
+
+        // Pausing unblocks the writer's pending write and drops the queued
+        // audio rather than draining it, so a stop is immediate rather than
+        // playing out a tail.
+        runCatching { track?.pause() }
+        runCatching { track?.flush() }
+
+        // The writer owns teardown now; nothing here waits for it.
+        writer?.interrupt()
         writer = null
-        track?.let {
-            // Pause before flush so the hardware buffer is dropped rather than
-            // drained: a stop that plays out a tail feels laggy.
-            runCatching { it.pause() }
-            runCatching { it.flush() }
-            runCatching { it.stop() }
-            runCatching { it.release() }
-        }
         track = null
         pendingCues.clear()
+    }
+
+    /**
+     * Releases a track from the writer thread once its loop has exited.
+     *
+     * Idempotent, and the only place a track is released, so a stop racing a
+     * natural loop exit cannot double-release.
+     */
+    private fun releaseTrack(audioTrack: AudioTrack) {
+        synchronized(releaseLock) {
+            if (!released.add(audioTrack)) return
+        }
+        runCatching { audioTrack.pause() }
+        runCatching { audioTrack.flush() }
+        runCatching { audioTrack.stop() }
+        runCatching { audioTrack.release() }
+        synchronized(releaseLock) { released.remove(audioTrack) }
     }
 
     fun setBpm(newBpm: Int) {
@@ -172,17 +204,37 @@ object MetronomeEngine {
      * Deliberately does nothing to the metronome: no stop, restart, flush,
      * resynchronise, or phase change. The cue is mixed into the same output.
      */
-    fun playCue(name: String, spec: SoundSpec?) {
-        val rendered = cueCache[name] ?: spec?.render(sampleRate)?.also {
-            cueCache[name] = it
-        }
-        if (rendered != null && rendered.isNotEmpty()) pendingCues.add(rendered)
+    fun playCue(name: String, spec: SoundSpec?): Boolean {
+        // A stopped engine has no consumer for the queue. Accumulating here
+        // made every foreground cue inaudible with the metronome off, and then
+        // replayed the whole backlog at once when it next started.
+        if (!running.get()) return false
+
+        val rendered = renderFor(name, spec) ?: return false
+        pendingCues.add(rendered)
+        return true
+    }
+
+    /**
+     * Rendered samples for a cue, cached by identity.
+     *
+     * [name] must identify the sound, not merely the occasion — two roles that
+     * share a cache key would make a focus target sound like a section target.
+     */
+    @Synchronized
+    fun renderFor(name: String, spec: SoundSpec?): ShortArray? {
+        cueCache[name]?.let { if (it.isNotEmpty()) return it }
+        val rendered = spec?.render(sampleRate) ?: return null
+        if (rendered.isEmpty()) return null
+        cueCache[name] = rendered
+        return rendered
     }
 
     fun preloadCue(name: String, spec: SoundSpec) {
-        cueCache[name] = spec.render(sampleRate)
+        renderFor(name, spec)
     }
 
+    @Synchronized
     fun clearCueCache() = cueCache.clear()
 
     private fun queryNativeSampleRate(context: Context): Int {
@@ -244,6 +296,10 @@ object MetronomeEngine {
                 underrunCount = audioTrack.underrunCount
             }
         }
+
+        // The loop owns the track's end of life: stop() hands it over rather
+        // than waiting, which is what keeps the platform thread free.
+        releaseTrack(audioTrack)
     }
 
     /** Additive mix with clipping, so a cue over a beat never wraps around. */

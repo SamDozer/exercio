@@ -449,7 +449,6 @@ void main() {
           monotonic: clock,
           wall: _FixedWallClock(),
           history: DriftHistoryRepository(db),
-          notes: DriftNotesRepository(db),
           progression: DriftProgressionQuery(db),
           audio: PracticeAudioBinding(
             metronome: FakeMetronomeController(),
@@ -568,7 +567,6 @@ void main() {
         monotonic: FakeMonotonicClock(),
         wall: _FixedWallClock(),
         history: DriftHistoryRepository(db),
-        notes: DriftNotesRepository(db),
         progression: DriftProgressionQuery(db),
         audio: PracticeAudioBinding(
           metronome: FakeMetronomeController(),
@@ -712,7 +710,6 @@ void main() {
         monotonic: FakeMonotonicClock(),
         wall: _FixedWallClock(),
         history: DriftHistoryRepository(db),
-        notes: DriftNotesRepository(db),
         progression: DriftProgressionQuery(db),
         audio: PracticeAudioBinding(
           metronome: FakeMetronomeController(),
@@ -805,8 +802,11 @@ void main() {
       // Icon-only controls must still say what they do.
       final handle = tester.ensureSemantics();
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Increase tempo'), findsOneWidget);
-      expect(find.bySemanticsLabel('Decrease tempo'), findsOneWidget);
+      // Two tempos live on this screen; their labels must differ.
+      expect(find.bySemanticsLabel('Increase exercise tempo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Decrease exercise tempo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Increase metronome tempo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Decrease metronome tempo'), findsOneWidget);
       handle.dispose();
     });
 

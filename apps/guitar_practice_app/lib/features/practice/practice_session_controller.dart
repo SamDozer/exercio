@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:practice_audio_api/practice_audio_api.dart';
@@ -29,6 +30,11 @@ class PracticeView {
     required this.focusElapsed,
     required this.nextSectionName,
     required this.metronomeEnabled,
+    required this.metronomeState,
+    required this.metronomeBpm,
+    required this.isBpmLocked,
+    required this.isFinishing,
+    this.suggestedBpm,
     required this.stagedBpm,
     required this.progression,
     required this.attemptCount,
@@ -54,6 +60,19 @@ class PracticeView {
   final Duration focusElapsed;
 
   final bool metronomeEnabled;
+  final MetronomeState metronomeState;
+
+  /// The metronome's own tempo. Always valid, never null.
+  final int metronomeBpm;
+
+  /// True during an active attempt, when tempo is fixed.
+  final bool isBpmLocked;
+
+  /// True while End Session completes; practice controls are disabled.
+  final bool isFinishing;
+
+  /// The selected exercise's recommendation, when it differs from [metronomeBpm].
+  final int? suggestedBpm;
   final int? stagedBpm;
   final ProgressionState? progression;
   final int attemptCount;
@@ -116,26 +135,33 @@ class PracticeSummary {
 ///                                                     ├─ audio
 ///                                                     └─ history repositories
 /// ```
+/// What the metronome is actually doing.
+///
+/// Distinct from "the user asked for it": the UI may only claim the metronome
+/// is on once the platform has confirmed it started.
+enum MetronomeState { off, starting, running, failed }
+
 class PracticeSessionController extends ChangeNotifier {
   PracticeSessionController({
     required this.plan,
     required MonotonicClock monotonic,
     required WallClock wall,
     required HistoryRepository history,
-    required NotesRepository notes,
     required ProgressionQuery progression,
     required PracticeAudioBinding audio,
     required PracticeTheme theme,
     PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
+    int metronomeBpm = MetronomeBpm.defaultBpm,
+    this.onMetronomeBpmChanged,
     Uuid? uuid,
     Duration tickInterval = const Duration(seconds: 1),
   })  : _completionMode = completionMode,
+        _sessionMetronomeBpm = MetronomeBpm.clamp(metronomeBpm),
         _deadlines = deadlines,
         _monotonic = monotonic,
         _wall = wall,
         _history = history,
-        _notes = notes,
         _progression = progression,
         _audio = audio,
         _theme = theme,
@@ -146,7 +172,6 @@ class PracticeSessionController extends ChangeNotifier {
   final MonotonicClock _monotonic;
   final WallClock _wall;
   final HistoryRepository _history;
-  final NotesRepository _notes;
   final ProgressionQuery _progression;
   final PracticeAudioBinding _audio;
   final PracticeTheme _theme;
@@ -177,8 +202,48 @@ class PracticeSessionController extends ChangeNotifier {
   final Set<String> _deliveredByNative = {};
   final Map<String, String> _details = {};
 
+  /// Persists the user's preferred tempo. Called at boundaries, never per
+  /// slider frame.
+  final void Function(int bpm)? onMetronomeBpmChanged;
+
   DateTime? _startedAtUtc;
-  bool _metronomeEnabled = false;
+
+  /// The metronome's OWN tempo.
+  ///
+  /// Never null, never derived from a selection: the metronome must work with
+  /// nothing selected, in a section with no exercises, and for an exercise that
+  /// carries no BPM. An exercise's BPM is a recommendation the user may copy in.
+  int _sessionMetronomeBpm;
+
+  MetronomeState _metronomeState = MetronomeState.off;
+  String? _metronomeError;
+
+  /// True once dispose() has run. Every await in this class re-checks it.
+  bool _disposed = false;
+
+  /// Guards the 1 Hz ticker against overlapping dispatches.
+  bool _tickInFlight = false;
+
+  /// Guards against a double tap creating two attempts, or ending one twice.
+  bool _startingFocus = false;
+  bool _finishingFocus = false;
+
+  /// The tempo the running attempt was started at.
+  int? _attemptBpm;
+
+  /// Whether the metronome was running when practice was paused.
+  bool _metronomeWasRunning = false;
+
+  /// How long a burst of BPM changes is collapsed before reaching native.
+  static const Duration _bpmPushInterval = Duration(milliseconds: 120);
+
+  /// True from the moment End Session is confirmed until it completes.
+  bool _finishing = false;
+
+  /// Coalesces native tempo updates while the user drags the slider.
+  Timer? _bpmPush;
+  int? _lastPushedBpm;
+
   int? _stagedBpmOverride;
   ProgressionState? _progressionState;
   PracticeSummary? _summary;
@@ -189,7 +254,30 @@ class PracticeSessionController extends ChangeNotifier {
   SessionState get state => _state;
   PracticeSummary? get summary => _summary;
   ExerciseAttempt? get awaitingRating => _awaitingRating;
-  bool get metronomeEnabled => _metronomeEnabled;
+  /// The metronome's tempo, always valid.
+  int get metronomeBpm => _sessionMetronomeBpm;
+
+  MetronomeState get metronomeState => _metronomeState;
+  String? get metronomeError => _metronomeError;
+
+  /// True only when the platform has confirmed the engine is running.
+  bool get metronomeEnabled => _metronomeState == MetronomeState.running;
+
+  /// Tempo is fixed for the duration of an attempt, so bpmUsed keeps meaning.
+  bool get isBpmLocked => _state.focus.isActive;
+
+  /// True while End Session is completing. Practice controls are disabled.
+  bool get isFinishing => _finishing;
+
+  /// The exercise's recommendation, when it differs from the current tempo.
+  ///
+  /// Offered as an explicit action; selecting an exercise never changes the
+  /// running tempo on its own.
+  int? get suggestedBpm {
+    final staged = _stagedBpmOverride ?? _state.focus.stagedBpm;
+    if (staged == null || staged == _sessionMetronomeBpm) return null;
+    return MetronomeBpm.isValid(staged) ? staged : null;
+  }
 
   /// Everything the screen needs, recomputed on demand.
   PracticeView get view {
@@ -216,7 +304,12 @@ class PracticeSessionController extends ChangeNotifier {
       exercises: section?.exercises ?? const [],
       focus: _state.focus,
       focusElapsed: _state.focus.activeAt(_now),
-      metronomeEnabled: _metronomeEnabled,
+      metronomeEnabled: metronomeEnabled,
+      metronomeState: _metronomeState,
+      metronomeBpm: _sessionMetronomeBpm,
+      isBpmLocked: isBpmLocked,
+      isFinishing: _finishing,
+      suggestedBpm: suggestedBpm,
       stagedBpm: _stagedBpmOverride ?? _state.focus.stagedBpm,
       progression: _progressionState,
       attemptCount: _attempts.length,
@@ -242,49 +335,143 @@ class PracticeSessionController extends ChangeNotifier {
 
   /// Exposed so tests can drive the loop deterministically without waiting.
   Future<void> tick() async {
+    if (_disposed) return;
     if (_state.status == SessionStatus.finished) return;
-    await _dispatch(const Tick());
+
+    // A tick is a refresh, not a time source. If the previous one is still
+    // waiting on the platform clock, skipping this one loses nothing: the next
+    // tick reads the current monotonic time anyway. Queueing them instead
+    // would let replies land out of order and the timer jump backwards.
+    if (_tickInFlight) return;
+    _tickInFlight = true;
+    try {
+      await _dispatch(const Tick());
+    } finally {
+      _tickInFlight = false;
+    }
   }
 
   Future<void> pause() async {
+    if (_finishing) return;
     await _dispatch(const PauseSession());
-    if (_metronomeEnabled) await _audio.stopMetronome();
+
+    // Silenced while paused, but remembered: resuming brings it back.
+    if (_metronomeState == MetronomeState.running) {
+      _metronomeWasRunning = true;
+      try {
+        await _audio.stopMetronome();
+      } on AudioException catch (error) {
+        _log('stopMetronome failed on pause', error);
+      }
+      _metronomeState = MetronomeState.off;
+      _notify();
+    }
   }
 
   Future<void> resume() async {
+    if (_finishing) return;
     await _dispatch(const ResumeSession());
-    // Only resume audio if the user had it on for this practice context.
-    if (_metronomeEnabled) await _startMetronome();
+
+    if (!_metronomeWasRunning) return;
+    _metronomeWasRunning = false;
+
+    final started = await _startMetronome();
+    if (_disposed) return;
+    _metronomeState =
+        started ? MetronomeState.running : MetronomeState.failed;
+    _notify();
   }
 
-  Future<void> nextSection() =>
-      _dispatch(AdvanceSection(atUtc: _wall.nowUtc()));
+  Future<void> nextSection() async {
+    if (_finishing) return;
+    await _dispatch(AdvanceSection(atUtc: _wall.nowUtc()));
+  }
 
-  Future<void> previousSection() =>
-      _dispatch(PreviousSection(atUtc: _wall.nowUtc()));
+  Future<void> previousSection() async {
+    if (_finishing) return;
+    await _dispatch(PreviousSection(atUtc: _wall.nowUtc()));
+  }
 
+  /// Ends the session and commits its history.
+  ///
+  /// Ordered so the UI reacts first and the user waits only for the write that
+  /// must not be lost. Instrumented with a [Stopwatch] purely for performance
+  /// measurement — practice time comes from the monotonic clock and nothing
+  /// here contributes to it.
   Future<void> endSession() async {
-    if (_state.status == SessionStatus.finished) return;
+    // One end per session, however many taps or back gestures arrive — and
+    // never from a controller whose screen is already gone.
+    if (_disposed) return;
+    if (_finishing || _state.status == SessionStatus.finished) return;
+    _finishing = true;
+    // Immediately, before any awaited work: the screen shows a finishing state
+    // and every practice control disables.
+    _notify();
+
+    final total = Stopwatch()..start();
+    final step = Stopwatch();
+    endTimings.clear();
 
     final endedAtUtc = _wall.nowUtc();
+
+    step.start();
     await _dispatch(EndSession(endedAtUtc: endedAtUtc));
+    endTimings['reducer + deadline cancel'] = step.elapsedMilliseconds;
 
     _ticker?.cancel();
     _ticker = null;
+    _bpmPush?.cancel();
+    _bpmPush = null;
 
-    // Belt and braces over the reducer's own cancellations: whatever the
-    // session was mid-way through, nothing it armed may outlive it.
-    await _deadlines.cancelAll();
-
-    if (_metronomeEnabled) {
-      await _audio.stopMetronome();
-      _metronomeEnabled = false;
+    // Stopped before the write so the clicks do not carry on over the summary.
+    step
+      ..reset()
+      ..start();
+    if (_metronomeState != MetronomeState.off) {
+      try {
+        await _audio.stopMetronome();
+      } on AudioException catch (error) {
+        _log('stopMetronome failed while ending', error);
+      }
+      _metronomeState = MetronomeState.off;
     }
+    endTimings['audio stop'] = step.elapsedMilliseconds;
 
-    await _persistHistory(endedAtUtc);
+    // The one thing worth waiting for. Awaited, and awaited BEFORE navigation,
+    // because losing a practised session is not recoverable.
+    step
+      ..reset()
+      ..start();
+    try {
+      await _persistCompletedSession(endedAtUtc);
+    } on Object catch (error) {
+      _persistError = 'This session could not be saved.';
+      _log('persistCompletedSession failed', error);
+    }
+    endTimings['history transaction'] = step.elapsedMilliseconds;
+
+    // Off the critical path: nothing the user is waiting on.
+    step
+      ..reset()
+      ..start();
+    unawaited(
+      _deadlines.cancelAll().catchError(
+            (Object error) => _log('cancelAll failed while ending', error),
+          ),
+    );
+    endTimings['deadline cleanup (detached)'] = step.elapsedMilliseconds;
+
     _summary = _buildSummary();
-    notifyListeners();
+    endTimings['TOTAL'] = total.elapsedMilliseconds;
+    _notify();
   }
+
+  /// Millisecond timings from the last End Session, for the diagnostics view.
+  final Map<String, int> endTimings = {};
+
+  /// Set when completion could not be written. Never silently swallowed.
+  String? _persistError;
+  String? get persistError => _persistError;
 
   // --- exercise focus ------------------------------------------------------
 
@@ -321,14 +508,15 @@ class PracticeSessionController extends ChangeNotifier {
     await _dispatch(const ClearSelection());
   }
 
-  /// Adjusts the tempo that a future attempt will use.
+  /// Adjusts the exercise's staged tempo — its recommendation for the attempt.
   ///
-  /// Rejected once an attempt is running: tempo never changes mid-attempt.
+  /// Deliberately does NOT touch the metronome. The two are independent: the
+  /// metronome's tempo is what the user chose to hear, and it changes only
+  /// through [setMetronomeBpm] or an explicit [useSuggestedBpm].
   Future<void> setStagedBpm(int bpm) async {
     if (_state.focus.isActive) return;
     _stagedBpmOverride = bpm;
     await _dispatch(SetStagedBpm(bpm));
-    if (_metronomeEnabled) await _audio.setBpm(bpm);
   }
 
   Future<void> setPracticeDetail(String? text) async {
@@ -337,17 +525,44 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> startFocus() async {
+    if (_disposed) return;
     if (_state.focus.status != FocusStatus.selected) return;
+    if (_startingFocus || _finishing) return;
+    _startingFocus = true;
 
-    await _dispatch(StartFocus(startedAtUtc: _wall.nowUtc()));
+    try {
+      // The attempt's identity is minted here, not in the reducer, and it makes
+      // the focus deadline unique per attempt.
+      final attemptId = _uuid.v4();
 
-    // Applying the staged tempo is one of the audio side effects that belong
-    // exclusively to Start Focus.
-    if (_metronomeEnabled) await _startMetronome();
+      // The tempo this attempt runs at, snapshotted before it starts.
+      //
+      // With the metronome driving the attempt, the metronome's tempo IS the
+      // tempo used. With it silent, the exercise's staged BPM is the best
+      // record of intent, and null is honest when there is none.
+      _attemptBpm = metronomeEnabled
+          ? _sessionMetronomeBpm
+          : (_stagedBpmOverride ?? _state.focus.stagedBpm);
+
+      await _dispatch(
+        StartFocus(startedAtUtc: _wall.nowUtc(), attemptId: attemptId),
+      );
+    } finally {
+      _startingFocus = false;
+    }
   }
 
-  Future<void> finishFocus() =>
-      _dispatch(FinishFocus(endedAtUtc: _wall.nowUtc()));
+  Future<void> finishFocus() async {
+    if (!_state.focus.isActive) return;
+    if (_finishingFocus) return;
+    _finishingFocus = true;
+
+    try {
+      await _dispatch(FinishFocus(endedAtUtc: _wall.nowUtc()));
+    } finally {
+      _finishingFocus = false;
+    }
+  }
 
   /// Records an optional outcome for the attempt just finished.
   ///
@@ -382,32 +597,146 @@ class PracticeSessionController extends ChangeNotifier {
 
   // --- metronome -----------------------------------------------------------
 
+  /// Turns the metronome on or off.
+  ///
+  /// The UI is told it is running **only after the platform confirms it**. The
+  /// previous code set the flag first, so a refused start looked like success:
+  /// the switch showed ON and nothing played.
   Future<void> setMetronomeEnabled(bool enabled) async {
-    _metronomeEnabled = enabled;
-    if (enabled) {
-      await _startMetronome();
-    } else {
-      await _audio.stopMetronome();
+    if (!enabled) {
+      _metronomeState = MetronomeState.off;
+      _metronomeError = null;
+      _notify();
+      try {
+        await _audio.stopMetronome();
+      } on AudioException catch (error) {
+        _log('stopMetronome failed', error);
+      }
+      return;
     }
+
+    if (_metronomeState == MetronomeState.starting) return;
+
+    _metronomeState = MetronomeState.starting;
+    _metronomeError = null;
+    _notify();
+
+    final started = await _startMetronome();
+    if (_disposed) return;
+
+    _metronomeState =
+        started ? MetronomeState.running : MetronomeState.failed;
+    _notify();
+  }
+
+  /// Starts the engine at the session tempo. Returns whether it is running.
+  ///
+  /// There is deliberately no `if (bpm == null) return` here: the metronome
+  /// owns its tempo, so a valid BPM always exists.
+  Future<bool> _startMetronome() async {
+    try {
+      await _audio.startMetronome(
+        theme: _theme,
+        bpm: _sessionMetronomeBpm,
+        accentPattern: AccentPattern.firstOfBar(4),
+      );
+      _lastPushedBpm = _sessionMetronomeBpm;
+      return true;
+    } on AudioException catch (error) {
+      // A failure the user can act on, and a diagnostic that survives.
+      _metronomeError = "The metronome couldn't start.";
+      _log('startMetronome failed', error);
+      return false;
+    } on Object catch (error) {
+      _metronomeError = "The metronome couldn't start.";
+      _log('startMetronome failed', error);
+      return false;
+    }
+  }
+
+  /// Sets the metronome's tempo.
+  ///
+  /// Immediate in the UI; the native update is coalesced so dragging a slider
+  /// cannot flood the platform channel. Never restarts the engine — tempo
+  /// changes on the running stream, preserving beat continuity.
+  void setMetronomeBpm(int bpm, {bool commit = false}) {
+    if (isBpmLocked || _finishing) return;
+
+    final next = MetronomeBpm.clamp(bpm);
+    if (next != _sessionMetronomeBpm) {
+      _sessionMetronomeBpm = next;
+      _notify();
+    }
+
+    if (commit) {
+      _bpmPush?.cancel();
+      _bpmPush = null;
+      _pushBpmToEngine();
+      // Persisted at a boundary, never per slider frame: a drag must not write
+      // to SQLite forty times.
+      onMetronomeBpmChanged?.call(_sessionMetronomeBpm);
+      return;
+    }
+
+    _bpmPush?.cancel();
+    _bpmPush = Timer(_bpmPushInterval, _pushBpmToEngine);
+  }
+
+  /// Applies the exercise's recommendation to the metronome, on request only.
+  ///
+  /// Selecting an exercise never does this by itself — a guitarist should not
+  /// get a different tempo just because they tapped a name.
+  void useSuggestedBpm() {
+    final suggested = suggestedBpm;
+    if (suggested == null) return;
+    setMetronomeBpm(suggested, commit: true);
+  }
+
+  Future<void> _pushBpmToEngine() async {
+    if (_disposed) return;
+    if (_metronomeState != MetronomeState.running) return;
+    if (_lastPushedBpm == _sessionMetronomeBpm) return;
+
+    final target = _sessionMetronomeBpm;
+    try {
+      await _audio.setBpm(target);
+      _lastPushedBpm = target;
+    } on AudioException catch (error) {
+      _log('setBpm failed', error);
+    }
+  }
+
+  /// notifyListeners, but never after disposal.
+  ///
+  /// Every notification goes through here. An async operation suspended on a
+  /// platform channel can outlive the screen, and notifying a disposed
+  /// ChangeNotifier throws.
+  void _notify() {
+    if (_disposed) return;
     notifyListeners();
   }
 
-  Future<void> _startMetronome() async {
-    final bpm = _stagedBpmOverride ?? _state.focus.stagedBpm;
-    if (bpm == null) return;
-    await _audio.startMetronome(
-      theme: _theme,
-      bpm: bpm,
-      accentPattern: AccentPattern.firstOfBar(4),
+  /// Diagnostics that survive a release build's silence.
+  void _log(String message, Object error) {
+    developer.log(
+      message,
+      name: 'practice.session',
+      error: error,
+      level: 900,
     );
   }
 
   // --- reducer plumbing ----------------------------------------------------
 
   Future<void> _dispatch(SessionEvent event) async {
+    if (_disposed) return;
+
     // Read the authoritative clock for every dispatch. The ticker never
     // supplies a time of its own.
     _now = await _monotonic.elapsed();
+
+    // The channel reply can arrive after the screen is gone.
+    if (_disposed) return;
 
     // Capture the section BEFORE the transition: an attempt auto-finished by
     // navigation belongs to the section being left, not the one arrived at.
@@ -416,11 +745,18 @@ class PracticeSessionController extends ChangeNotifier {
     final transition = reduce(_state, event, _now);
     _state = transition.next;
 
+    // Effects are side effects: one failing must not abort the rest, and must
+    // never leave the state transition half-applied.
     for (final effect in transition.effects) {
-      await _applyEffect(effect, sectionIndexBefore);
+      if (_disposed) return;
+      try {
+        await _applyEffect(effect, sectionIndexBefore);
+      } on Object catch (error) {
+        _log('effect ${effect.runtimeType} failed', error);
+      }
     }
 
-    notifyListeners();
+    _notify();
   }
 
   Future<void> _applyEffect(SessionEffect effect, int sectionIndex) async {
@@ -500,7 +836,9 @@ class PracticeSessionController extends ChangeNotifier {
       targetDuration: completed.targetDuration,
       activeDuration: completed.activeDuration,
       pausedDuration: completed.pausedDuration,
-      bpmUsed: completed.bpmUsed,
+      // The tempo actually in force when the attempt began, which is the
+      // metronome's when it is driving and the exercise's staging otherwise.
+      bpmUsed: _attemptBpm ?? completed.bpmUsed,
       targetBpm: completed.targetBpm,
       tuningSnapshot: completed.tuningSnapshot,
       startedAtUtc: completed.startedAtUtc,
@@ -509,6 +847,7 @@ class PracticeSessionController extends ChangeNotifier {
 
     _attempts.add(attempt);
     _awaitingRating = attempt;
+    _attemptBpm = null;
 
     final detail = completed.practiceDetailDraft?.trim();
     if (detail != null && detail.isNotEmpty) _details[attempt.id] = detail;
@@ -553,7 +892,7 @@ class PracticeSessionController extends ChangeNotifier {
 
   // --- persistence ---------------------------------------------------------
 
-  Future<void> _persistHistory(DateTime endedAtUtc) async {
+  Future<void> _persistCompletedSession(DateTime endedAtUtc) async {
     final startedAtUtc = _startedAtUtc ?? endedAtUtc;
     final activeDuration = _state.activeAt(_now);
     final pausedDuration = _state.pausedAt(_now);
@@ -592,26 +931,35 @@ class PracticeSessionController extends ChangeNotifier {
         ),
     ];
 
-    await _history.appendSessionRun(run, sectionRuns, _attempts);
-
-    for (final entry in _outcomes.entries) {
-      await _notes.rateAttempt(
-        exerciseAttemptId: entry.key,
-        outcome: entry.value,
-        nowUtc: endedAtUtc,
-      );
-    }
-
-    for (final entry in _details.entries) {
-      await _notes.savePracticeDetail(
-        PracticeDetail(
-          id: _uuid.v4(),
-          exerciseAttemptId: entry.key,
-          text: entry.value,
-          lifecycle: Lifecycle.initial(endedAtUtc),
-        ),
-      );
-    }
+    // ONE transaction, replacing the run write plus one awaited statement per
+    // rating and per detail. That pattern cost a commit each on the path the
+    // user waits on, and a crash between them left attempts without their
+    // ratings.
+    await _history.persistCompletedSession(
+      CompletedSession(
+        run: run,
+        sectionRuns: sectionRuns,
+        attempts: _attempts,
+        assessments: [
+          for (final entry in _outcomes.entries)
+            AttemptAssessment(
+              id: _uuid.v4(),
+              exerciseAttemptId: entry.key,
+              outcome: entry.value,
+              lifecycle: Lifecycle.initial(endedAtUtc),
+            ),
+        ],
+        details: [
+          for (final entry in _details.entries)
+            PracticeDetail(
+              id: _uuid.v4(),
+              exerciseAttemptId: entry.key,
+              text: entry.value,
+              lifecycle: Lifecycle.initial(endedAtUtc),
+            ),
+        ],
+      ),
+    );
   }
 
   SessionCompletionStatus _completionStatus() {
@@ -645,10 +993,34 @@ class PracticeSessionController extends ChangeNotifier {
 
   @override
   void dispose() {
-    // A session abandoned by a disposed screen must not leave alarms armed.
-    if (_state.status != SessionStatus.finished) unawaited(_deadlines.cancelAll());
+    if (_disposed) return;
+    // Set FIRST: every awaited operation in this class checks it, so anything
+    // already suspended on a platform channel returns without notifying.
+    _disposed = true;
+
     _ticker?.cancel();
     _ticker = null;
+    _bpmPush?.cancel();
+    _bpmPush = null;
+
+    // A session abandoned by a disposed screen must not leave alarms armed or
+    // the metronome playing over the rest of the app.
+    if (_state.status != SessionStatus.finished) {
+      unawaited(
+        _deadlines.cancelAll().catchError(
+              (Object error) => _log('cancelAll failed on dispose', error),
+            ),
+      );
+    }
+    if (_metronomeState != MetronomeState.off) {
+      unawaited(
+        _audio.stopMetronome().catchError(
+              (Object error) => _log('stopMetronome failed on dispose', error),
+            ),
+      );
+      _metronomeState = MetronomeState.off;
+    }
+
     super.dispose();
   }
 }

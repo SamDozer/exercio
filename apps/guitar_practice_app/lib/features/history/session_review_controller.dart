@@ -74,6 +74,24 @@ class SessionReviewController extends ChangeNotifier {
   final ProgressionQuery _progression;
   final String sessionRunId;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// notifyListeners, but never after disposal.
+  ///
+  /// Loads are triggered after awaits that can outlive the screen — a pop that
+  /// races a reload, a lifecycle teardown — and notifying a disposed
+  /// ChangeNotifier throws.
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   SessionRun? _run;
   List<ReviewedSection> _sections = const [];
   List<ReviewedProgression> _progressions = const [];
@@ -96,7 +114,7 @@ class SessionReviewController extends ChangeNotifier {
 
   Future<void> load() async {
     _isLoading = true;
-    notifyListeners();
+    _notify();
 
     try {
       _run = await _history.findSessionRun(sessionRunId);
@@ -135,7 +153,7 @@ class SessionReviewController extends ChangeNotifier {
       await _loadProgressions(attempts, sectionRuns);
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 

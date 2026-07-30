@@ -19,6 +19,24 @@ class SettingsController extends ChangeNotifier {
   final SettingsRepository _repository;
   final PracticeDeadlineScheduler _deadlines;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// notifyListeners, but never after disposal.
+  ///
+  /// Loads are triggered after awaits that can outlive the screen — a pop that
+  /// races a reload, a lifecycle teardown — and notifying a disposed
+  /// ChangeNotifier throws.
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   AppSettings _settings = const AppSettings();
   bool _isLoading = true;
   String? _error;
@@ -46,7 +64,7 @@ class SettingsController extends ChangeNotifier {
   Future<void> load() async {
     _isLoading = true;
     _error = null;
-    notifyListeners();
+    _notify();
 
     try {
       _settings = await _repository.load();
@@ -58,7 +76,7 @@ class SettingsController extends ChangeNotifier {
       _error = 'Settings could not be read: $error';
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -73,7 +91,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> refreshBackgroundCues() async {
     _backgroundCues = await _deadlines.capability();
-    notifyListeners();
+    _notify();
   }
 
   Future<void> setThemeId(String themeId) =>
@@ -85,6 +103,15 @@ class SettingsController extends ChangeNotifier {
   Future<void> setKeepScreenOn(bool value) =>
       _update(_settings.copyWith(keepScreenOn: value));
 
+  /// Remembers the metronome's tempo between sessions.
+  ///
+  /// Called at boundaries — a drag ending, a step, leaving practice — never per
+  /// slider frame, so a tempo sweep is not forty database writes.
+  Future<void> setMetronomeBpm(int bpm) =>
+      _update(_settings.copyWith(metronomeBpm: MetronomeBpm.clamp(bpm)));
+
+  int get metronomeBpm => _settings.metronomeBpm;
+
   /// Applies optimistically, then persists.
   ///
   /// The UI must not wait on a disk write to repaint; if the write fails the
@@ -95,13 +122,13 @@ class SettingsController extends ChangeNotifier {
 
     _settings = next;
     _error = null;
-    notifyListeners();
+    _notify();
 
     try {
       await _repository.save(next);
     } on Object catch (error) {
       _error = 'Settings could not be saved: $error';
-      notifyListeners();
+      _notify();
     }
   }
 }

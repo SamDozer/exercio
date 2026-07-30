@@ -244,11 +244,17 @@ class PracticeDeadlineReceiver : BroadcastReceiver() {
         // double cue.
         ledger.recordDelivered(id)
 
+        val cue = intent.getStringExtra(PracticeDeadlines.EXTRA_CUE)
+            ?: "sectionTargetCue"
+
         try {
             // Brief work only. No service is started: playing a short cue does
             // not need one, and starting one here would couple the scheduler to
             // the metronome's lifetime.
-            CueSounder.play(context, SoundSpec.fromWire(sound))
+            //
+            // The role is passed through so a focus target and a section target
+            // never share a cached buffer.
+            CueSounder.play(context, cue, SoundSpec.fromWire(sound))
         } catch (error: Throwable) {
             Log.w(PracticeDeadlines.TAG, "Could not sound $id", error)
         }

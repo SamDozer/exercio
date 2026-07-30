@@ -31,7 +31,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -40,8 +40,13 @@ class PracticeDatabase extends _$PracticeDatabase {
           await createPartialIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Each future version adds its own `if (from < n)` block here.
+          // Each version adds its own `if (from < n)` block here.
           // Nothing is dropped, and no data is deleted.
+          if (from < 2) {
+            // The metronome gained its own tempo. Existing installs keep every
+            // other setting and adopt the default for this one.
+            await m.addColumn(settingsRows, settingsRows.metronomeBpm);
+          }
           await createPartialIndexes();
         },
         beforeOpen: (details) async {

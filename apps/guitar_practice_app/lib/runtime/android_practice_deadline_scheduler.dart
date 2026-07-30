@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/services.dart';
 
 import 'practice_deadline_scheduler.dart';
@@ -18,6 +20,17 @@ class AndroidPracticeDeadlineScheduler implements PracticeDeadlineScheduler {
 
   /// Remembered so a host without the channel is asked exactly once.
   bool _platformAvailable = true;
+
+  /// The most recent failure, for the diagnostics view. Never shown raw to a
+  /// user, but never thrown away either.
+  String? lastFailure;
+
+  void _log(String method, Object error) => developer.log(
+        'deadline scheduler: $method failed',
+        name: 'practice.deadlines',
+        error: error,
+        level: 900,
+      );
 
   @override
   Future<DeadlineCapability> capability() async {
@@ -68,15 +81,17 @@ class AndroidPracticeDeadlineScheduler implements PracticeDeadlineScheduler {
     if (!_platformAvailable) return null;
     try {
       return await _channel.invokeMethod<T>(method, arguments);
-    } on MissingPluginException {
-      // No channel on this host. Stop asking.
+    } on MissingPluginException catch (error) {
+      // No channel on this host. Stop asking, but say so once.
       _platformAvailable = false;
+      _log(method, error);
       return null;
-    } on PlatformException {
+    } on Object catch (error) {
       // A refused alarm, a revoked permission, a vendor quirk. Background
-      // precision suffers; practice does not.
-      return null;
-    } on Object {
+      // precision suffers; practice does not — but the failure is no longer
+      // indistinguishable from success.
+      lastFailure = '$method: $error';
+      _log(method, error);
       return null;
     }
   }

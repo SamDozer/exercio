@@ -17,6 +17,7 @@ Future<void> startPractice({
   required AppDependencies dependencies,
   required String routineId,
   AppSettings settings = const AppSettings(),
+  void Function(int bpm)? onMetronomeBpmChanged,
 }) async {
   final plan = await PracticePlan.load(dependencies.content, routineId);
   if (plan == null || !context.mounted) return;
@@ -41,11 +42,14 @@ Future<void> startPractice({
             monotonic: dependencies.monotonic,
             wall: dependencies.wall,
             history: dependencies.history,
-            notes: dependencies.notes,
             progression: dependencies.progression,
             audio: dependencies.audio,
             theme: theme,
             deadlines: dependencies.deadlines,
+            // The metronome's remembered tempo, and the callback that stores a
+            // new one at a boundary rather than per slider frame.
+            metronomeBpm: settings.metronomeBpm,
+            onMetronomeBpmChanged: onMetronomeBpmChanged,
             // Read once, at the moment the session is built. Changing the
             // setting mid-session would rewrite the rules under a running
             // timer.

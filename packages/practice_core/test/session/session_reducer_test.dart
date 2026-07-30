@@ -190,7 +190,7 @@ void main() {
     test('pauses the focus attempt too', () {
       var state = _running();
       state = reduce(state, _selectLegato, Duration.zero).next;
-      state = reduce(state, StartFocus(startedAtUtc: _utc), Duration.zero).next;
+      state = reduce(state, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero).next;
       state =
           reduce(state, const PauseSession(), const Duration(minutes: 2)).next;
 
@@ -214,7 +214,7 @@ void main() {
     test('defers while an attempt is running, never interrupting it', () {
       var state = _running(mode: SectionCompletionMode.autoAdvance);
       state = reduce(state, _selectLegato, Duration.zero).next;
-      state = reduce(state, StartFocus(startedAtUtc: _utc), Duration.zero).next;
+      state = reduce(state, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero).next;
 
       final transition =
           reduce(state, const Tick(), const Duration(minutes: 10));
@@ -229,7 +229,7 @@ void main() {
     test('performs the deferred advance when the attempt finishes', () {
       var state = _running(mode: SectionCompletionMode.autoAdvance);
       state = reduce(state, _selectLegato, Duration.zero).next;
-      state = reduce(state, StartFocus(startedAtUtc: _utc), Duration.zero).next;
+      state = reduce(state, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero).next;
       state = reduce(state, const Tick(), const Duration(minutes: 10)).next;
 
       final transition = reduce(
@@ -314,7 +314,7 @@ void main() {
     test('auto-finishes and records the attempt, then advances', () {
       var state = _running();
       state = reduce(state, _selectLegato, Duration.zero).next;
-      state = reduce(state, StartFocus(startedAtUtc: _utc), Duration.zero).next;
+      state = reduce(state, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero).next;
 
       final transition = reduce(
         state,
@@ -331,7 +331,7 @@ void main() {
     test('ending the session auto-finishes the attempt too', () {
       var state = _running();
       state = reduce(state, _selectLegato, Duration.zero).next;
-      state = reduce(state, StartFocus(startedAtUtc: _utc), Duration.zero).next;
+      state = reduce(state, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero).next;
 
       final transition = reduce(
         state,

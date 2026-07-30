@@ -8,22 +8,21 @@ import 'package:test/test.dart';
 
 import 'support/test_database.dart';
 
-/// A future schema version, used only to prove the migration mechanism.
-///
-/// Real version 2 will replace this when there is something to migrate. What
-/// matters here is that an upgrade runs, adds structure, and **leaves existing
-/// rows untouched** — schema changes must never be resolved by deleting a
-/// user's database.
-class _V2Database extends PracticeDatabase {
-  _V2Database(super.e);
+/// A future schema version, used only to prove the migration mechanism still
+/// works for versions beyond the current one.
+class _V3Database extends PracticeDatabase {
+  _V3Database(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, from, to) async {
           if (from < 2) {
+            await m.addColumn(settingsRows, settingsRows.metronomeBpm);
+          }
+          if (from < 3) {
             await customStatement(
               'ALTER TABLE exercises ADD COLUMN migration_probe TEXT;',
             );
@@ -31,6 +30,24 @@ class _V2Database extends PracticeDatabase {
           await createPartialIndexes();
         },
       );
+}
+
+/// Rewrites an open database into the shape schema v1 actually had.
+///
+/// The v1 `settings_rows` had no `metronome_bpm`, and drift's `createAll` uses
+/// today's table definitions — so a genuine upgrade test has to remove the
+/// column by hand rather than trust a subclass to omit it.
+Future<void> _downgradeToV1(PracticeDatabase db) async {
+  await db.customStatement('DROP TABLE settings_rows;');
+  await db.customStatement(
+    'CREATE TABLE settings_rows ('
+    'id INTEGER NOT NULL, '
+    'section_completion_mode TEXT NOT NULL, '
+    'theme_id TEXT NOT NULL, '
+    'keep_screen_on INTEGER NOT NULL, '
+    'PRIMARY KEY (id));',
+  );
+  await db.customStatement('PRAGMA user_version = 1;');
 }
 
 void main() {
@@ -96,10 +113,16 @@ void main() {
       }
     });
 
-    test('reports schema version 1', () async {
+    test('reports the current schema version', () async {
       final row =
           await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(row.read<int>('user_version'), 1);
+      expect(row.read<int>('user_version'), 2);
+    });
+
+    test('a fresh install gets the metronome tempo column with its default',
+        () async {
+      final settings = await DriftSettingsRepository(db).load();
+      expect(settings.metronomeBpm, MetronomeBpm.defaultBpm);
     });
   });
 
@@ -116,54 +139,56 @@ void main() {
       if (await tempDir.exists()) await tempDir.delete(recursive: true);
     });
 
-    test('upgrading v1 to v2 preserves existing data and adds structure',
-        () async {
-      // 1. A real v1 database on disk, with a row in it.
-      final v1 = PracticeDatabase(NativeDatabase(file));
-      final content = DriftContentRepository(v1);
+    test('upgrading a real v1 database to v2 adds the metronome tempo and '
+        'keeps every existing setting', () async {
+      // 1. A real database on disk, rewritten into the shape v1 actually had.
+      final seed = PracticeDatabase(NativeDatabase(file));
+      final content = DriftContentRepository(seed);
       await content.saveExercise(
         testExercise(name: 'Alternate Picking', defaultBpm: 120),
       );
       await content.saveSessionTemplate(testTemplate());
-      // Settings are the one row a user notices immediately if it resets.
-      await DriftSettingsRepository(v1).save(
-        const AppSettings(
-          themeId: 'prism_echo',
-          sectionCompletionMode: SectionCompletionMode.autoAdvance,
-          keepScreenOn: false,
-        ),
+      await _downgradeToV1(seed);
+      // A v1-shaped settings row: every column except the new one.
+      await seed.customStatement(
+        "INSERT INTO settings_rows "
+        "(id, section_completion_mode, theme_id, keep_screen_on) "
+        "VALUES (1, 'autoAdvance', 'prism_echo', 0);",
       );
-      expect((await v1.customSelect('PRAGMA user_version;').getSingle())
+      expect((await seed.customSelect('PRAGMA user_version;').getSingle())
           .read<int>('user_version'), 1);
-      await v1.close();
+      await seed.close();
 
-      // 2. Reopen the same file with a newer schema version.
-      final v2 = _V2Database(NativeDatabase(file));
+      // 2. Reopen with the current schema. onUpgrade must run.
+      final v2 = PracticeDatabase(NativeDatabase(file));
       final version =
           await v2.customSelect('PRAGMA user_version;').getSingle();
       expect(version.read<int>('user_version'), 2, reason: 'upgrade ran');
 
-      // 3. The pre-existing rows survived untouched.
-      final exercise = await DriftContentRepository(v2).findExercise('ex-1');
-      expect(exercise, isNotNull);
-      expect(exercise!.name, 'Alternate Picking');
-
+      // 3. Every pre-existing setting survived, and the new one defaulted.
       final settings = await DriftSettingsRepository(v2).load();
       expect(settings.themeId, 'prism_echo');
       expect(settings.sectionCompletionMode, SectionCompletionMode.autoAdvance);
       expect(settings.keepScreenOn, isFalse);
+      expect(settings.metronomeBpm, MetronomeBpm.defaultBpm,
+          reason: 'an upgraded install adopts the default tempo');
+
+      // 4. And nothing else was touched.
+      final exercise = await DriftContentRepository(v2).findExercise('ex-1');
+      expect(exercise, isNotNull);
+      expect(exercise!.name, 'Alternate Picking');
       expect(exercise.defaultBpm, 120);
 
       final templates =
           await DriftContentRepository(v2).listSessionTemplates();
       expect(templates, hasLength(1));
 
-      // 4. The new structure is present.
+      // 5. The new structure is present, added rather than recreated.
       final columns =
-          await v2.customSelect("PRAGMA table_info('exercises');").get();
+          await v2.customSelect("PRAGMA table_info('settings_rows');").get();
       expect(
         columns.map((c) => c.read<String>('name')),
-        contains('migration_probe'),
+        contains('metronome_bpm'),
       );
 
       await v2.close();
@@ -177,13 +202,13 @@ void main() {
       final sizeBefore = await file.length();
       expect(sizeBefore, greaterThan(0));
 
-      final v2 = _V2Database(NativeDatabase(file));
+      final v2 = _V3Database(NativeDatabase(file));
       await v2.customSelect('SELECT 1;').get();
       await v2.close();
 
       expect(await file.exists(), isTrue);
       final rows = await () async {
-        final reopened = _V2Database(NativeDatabase(file));
+        final reopened = _V3Database(NativeDatabase(file));
         final result = await reopened
             .customSelect('SELECT COUNT(*) AS c FROM exercises;')
             .getSingle();

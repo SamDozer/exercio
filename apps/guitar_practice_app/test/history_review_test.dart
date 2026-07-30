@@ -63,6 +63,10 @@ class _NoAttemptLoadingHistory implements HistoryRepository {
   }
 
   @override
+  Future<void> persistCompletedSession(CompletedSession session) =>
+      _inner.persistCompletedSession(session);
+
+  @override
   Future<void> appendSessionRun(
     SessionRun run,
     List<SectionRun> sections,

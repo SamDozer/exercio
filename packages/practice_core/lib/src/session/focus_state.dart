@@ -27,6 +27,7 @@ class FocusState {
     this.startedAtMonotonic,
     this.startedAtUtc,
     this.pauseStartedAt,
+    this.attemptId,
   });
 
   const FocusState.idle()
@@ -44,9 +45,14 @@ class FocusState {
         progression = null,
         startedAtMonotonic = null,
         startedAtUtc = null,
-        pauseStartedAt = null;
+        pauseStartedAt = null,
+        attemptId = null;
 
   final FocusStatus status;
+
+  /// Set for the duration of one attempt, cleared when it finishes.
+  final String? attemptId;
+
   final String? selectedSlotId;
   final String? selectedExerciseId;
   final String? selectedExerciseName;
@@ -78,9 +84,12 @@ class FocusState {
   bool get isActive =>
       status == FocusStatus.running || status == FocusStatus.paused;
 
-  /// The deadline identity for this selection, stable across the attempt.
-  String? get deadlineId =>
-      selectedSlotId == null ? null : 'focus:$selectedSlotId';
+  /// The deadline identity for the ACTIVE attempt.
+  ///
+  /// Derived from the attempt, never from the slot: the same slot is practised
+  /// repeatedly, and a slot-derived id would let a background cue delivered
+  /// during one attempt silence the next attempt's target.
+  String? get deadlineId => attemptId == null ? null : 'focus:$attemptId';
 
   Duration activeAt(Duration now) {
     final started = startedAtMonotonic;
@@ -123,9 +132,12 @@ class FocusState {
     bool clearPauseStartedAt = false,
     bool clearDetailDraft = false,
     bool clearStagedBpm = false,
+    String? attemptId,
+    bool clearAttemptId = false,
   }) {
     return FocusState(
       status: status ?? this.status,
+      attemptId: clearAttemptId ? null : (attemptId ?? this.attemptId),
       selectedSlotId: selectedSlotId ?? this.selectedSlotId,
       selectedExerciseId: selectedExerciseId ?? this.selectedExerciseId,
       selectedExerciseName: selectedExerciseName ?? this.selectedExerciseName,

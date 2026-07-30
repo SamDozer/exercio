@@ -1,3 +1,4 @@
+import '../session/metronome_bpm.dart';
 import '../session/session_state.dart';
 
 /// User preferences. Manual control is the default everywhere.
@@ -13,6 +14,7 @@ class AppSettings {
     this.sectionCompletionMode = SectionCompletionMode.manual,
     this.themeId = 'default',
     this.keepScreenOn = true,
+    this.metronomeBpm = MetronomeBpm.defaultBpm,
   });
 
   /// Manual by default: the application assists practice, it does not dictate.
@@ -24,16 +26,26 @@ class AppSettings {
   /// On by default — the timer should be readable with a guitar in both hands.
   final bool keepScreenOn;
 
+  /// The metronome's own tempo, remembered between sessions.
+  ///
+  /// The metronome is not owned by an exercise: it must work with nothing
+  /// selected, in a section with no exercises, and for an exercise carrying no
+  /// BPM of its own. An exercise's BPM is a *recommendation*; this is the
+  /// tempo actually chosen.
+  final int metronomeBpm;
+
   AppSettings copyWith({
     SectionCompletionMode? sectionCompletionMode,
     String? themeId,
     bool? keepScreenOn,
+    int? metronomeBpm,
   }) {
     return AppSettings(
       sectionCompletionMode:
           sectionCompletionMode ?? this.sectionCompletionMode,
       themeId: themeId ?? this.themeId,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+      metronomeBpm: metronomeBpm ?? this.metronomeBpm,
     );
   }
 
@@ -42,8 +54,10 @@ class AppSettings {
       other is AppSettings &&
       other.sectionCompletionMode == sectionCompletionMode &&
       other.themeId == themeId &&
-      other.keepScreenOn == keepScreenOn;
+      other.keepScreenOn == keepScreenOn &&
+      other.metronomeBpm == metronomeBpm;
 
   @override
-  int get hashCode => Object.hash(sectionCompletionMode, themeId, keepScreenOn);
+  int get hashCode =>
+      Object.hash(sectionCompletionMode, themeId, keepScreenOn, metronomeBpm);
 }

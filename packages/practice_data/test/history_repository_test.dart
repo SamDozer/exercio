@@ -111,6 +111,111 @@ void main() {
     expect(await history.listSectionRuns('run-1'), hasLength(1));
   });
 
+  group('completed session', () {
+    CompletedSession bundle({
+      List<AttemptAssessment> assessments = const [],
+      List<PracticeDetail> details = const [],
+    }) =>
+        CompletedSession(
+          run: testRun(),
+          sectionRuns: [testSectionRun()],
+          attempts: [testAttempt(id: 'att-1')],
+          assessments: assessments,
+          details: details,
+        );
+
+    test('writes machine history and initial ratings together', () async {
+      await history.persistCompletedSession(
+        bundle(
+          assessments: [
+            AttemptAssessment(
+              id: 'as-1',
+              exerciseAttemptId: 'att-1',
+              outcome: AttemptOutcome.clean,
+              lifecycle: testLifecycle(),
+            ),
+          ],
+          details: [
+            PracticeDetail(
+              id: 'pd-1',
+              exerciseAttemptId: 'att-1',
+              text: 'Bars 9-16',
+              lifecycle: testLifecycle(),
+            ),
+          ],
+        ),
+      );
+
+      expect((await history.findSessionRun('run-1'))!.templateNameSnapshot,
+          'Normal Practice');
+      expect(await history.listSectionRuns('run-1'), hasLength(1));
+      expect(await history.listAttemptsForRun('run-1'), hasLength(1));
+
+      final notes = DriftNotesRepository(db);
+      expect((await notes.findAssessment('att-1'))!.outcome,
+          AttemptOutcome.clean);
+      expect((await notes.findPracticeDetail('att-1'))!.text, 'Bars 9-16');
+    });
+
+    test('a failure part-way through leaves nothing behind', () async {
+      // Two attempts sharing one id: the second insert violates the primary
+      // key, so the whole completion must roll back.
+      final broken = CompletedSession(
+        run: testRun(),
+        sectionRuns: [testSectionRun()],
+        attempts: [testAttempt(id: 'dup'), testAttempt(id: 'dup')],
+      );
+
+      await expectLater(
+        history.persistCompletedSession(broken),
+        throwsA(anything),
+      );
+
+      // The alternative — history written, ratings missing — is exactly what
+      // one transaction exists to prevent.
+      expect(await history.findSessionRun('run-1'), isNull);
+      expect(await history.listSectionRuns('run-1'), isEmpty);
+      expect(await history.listAttemptsForRun('run-1'), isEmpty);
+    });
+
+    test('a session with no ratings is valid', () async {
+      await history.persistCompletedSession(bundle());
+
+      expect(await history.listAttemptsForRun('run-1'), hasLength(1));
+      expect(
+        await DriftNotesRepository(db).findAssessment('att-1'),
+        isNull,
+      );
+    });
+
+    test('ratings saved with the session are still editable afterwards',
+        () async {
+      await history.persistCompletedSession(
+        bundle(
+          assessments: [
+            AttemptAssessment(
+              id: 'as-1',
+              exerciseAttemptId: 'att-1',
+              outcome: AttemptOutcome.shaky,
+              lifecycle: testLifecycle(),
+            ),
+          ],
+        ),
+      );
+
+      final notes = DriftNotesRepository(db);
+      await notes.rateAttempt(
+        exerciseAttemptId: 'att-1',
+        outcome: AttemptOutcome.clean,
+        nowUtc: testNow,
+      );
+
+      // The bundle is only the initial save; review still owns the edit.
+      expect((await notes.findAssessment('att-1'))!.outcome,
+          AttemptOutcome.clean);
+    });
+  });
+
   group('summaries', () {
     test('count sections and attempts in SQL, newest first', () async {
       await history.appendSessionRun(

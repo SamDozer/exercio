@@ -10,6 +10,24 @@ class HistoryController extends ChangeNotifier {
 
   final HistoryRepository _history;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// notifyListeners, but never after disposal.
+  ///
+  /// Loads are triggered after awaits that can outlive the screen — a pop that
+  /// races a reload, a lifecycle teardown — and notifying a disposed
+  /// ChangeNotifier throws.
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   List<SessionRunSummary> _sessions = const [];
   PracticeTotals _totals = PracticeTotals.empty;
   bool _isLoading = false;
@@ -24,7 +42,7 @@ class HistoryController extends ChangeNotifier {
   Future<void> load() async {
     _isLoading = true;
     _error = null;
-    notifyListeners();
+    _notify();
 
     try {
       _sessions = await _history.listSessionSummaries();
@@ -35,7 +53,7 @@ class HistoryController extends ChangeNotifier {
       _totals = PracticeTotals.empty;
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 }

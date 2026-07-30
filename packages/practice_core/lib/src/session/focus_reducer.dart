@@ -82,6 +82,7 @@ FocusTransition _start(
 
   final next = state.copyWith(
     status: FocusStatus.running,
+    attemptId: event.attemptId,
     startedAtMonotonic: monotonicNow,
     startedAtUtc: event.startedAtUtc,
     pausedTotal: Duration.zero,
@@ -90,7 +91,8 @@ FocusTransition _start(
   );
 
   final target = state.targetDuration;
-  final deadlineId = state.deadlineId;
+  // The id of the attempt just started, not of the selection.
+  final deadlineId = next.deadlineId;
   if (target == null || deadlineId == null) return FocusTransition(next);
 
   return FocusTransition(next, [
@@ -153,6 +155,7 @@ List<SessionEffect> _finishEffects(
 /// creates a fresh attempt.
 FocusState _toSelected(FocusState state) => FocusState(
       status: FocusStatus.selected,
+      // The attempt is over: its identity must not leak into the next one.
       selectedSlotId: state.selectedSlotId,
       selectedExerciseId: state.selectedExerciseId,
       selectedExerciseName: state.selectedExerciseName,

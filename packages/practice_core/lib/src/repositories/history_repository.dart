@@ -1,3 +1,4 @@
+import '../history/completed_session.dart';
 import '../history/exercise_attempt.dart';
 import '../history/section_run.dart';
 import '../history/session_run.dart';
@@ -9,6 +10,14 @@ import '../history/session_run_summary.dart';
 /// User-authored text about them lives behind [NotesRepository] and can be
 /// edited freely without touching these rows.
 abstract interface class HistoryRepository {
+  /// Saves a finished session in ONE transaction.
+  ///
+  /// The only write End Session performs. Atomic for two reasons: every extra
+  /// statement is another commit on a path the user is waiting on, and a
+  /// process death between statements would otherwise leave attempts recorded
+  /// with their ratings missing.
+  Future<void> persistCompletedSession(CompletedSession session);
+
   Future<void> appendSessionRun(
     SessionRun run,
     List<SectionRun> sections,

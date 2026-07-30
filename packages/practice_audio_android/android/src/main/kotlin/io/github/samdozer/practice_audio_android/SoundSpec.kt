@@ -15,6 +15,15 @@ sealed class SoundSpec {
     /** Renders the sound to mono PCM16 at [sampleRate]. */
     abstract fun render(sampleRate: Int): ShortArray
 
+    /**
+     * A stable identity for this exact configuration.
+     *
+     * Used as part of a cache key so two different sounds can never collide on
+     * one cached buffer. Configuration only — no theme id, because the engine
+     * knows nothing about themes.
+     */
+    abstract fun fingerprint(): String
+
     companion object {
         /**
          * Decodes a wire map. Returns null for anything unrecognised or
@@ -46,6 +55,10 @@ sealed class SoundSpec {
         val decay: Double = 45.0,
         val character: String = "percussive"
     ) : SoundSpec() {
+
+        override fun fingerprint(): String =
+            "synth:$frequencyHz:$durationMs:$secondFrequencyHz:$gapMs:" +
+                "$gain:$decay:$character"
 
         override fun render(sampleRate: Int): ShortArray {
             val firstFrames = (sampleRate * durationMs / 1000.0).toInt()

@@ -17,7 +17,7 @@ FocusState _selected() =>
     focusReduce(const FocusState.idle(), _select, Duration.zero).next;
 
 FocusState _running(Duration at) =>
-    focusReduce(_selected(), StartFocus(startedAtUtc: _utc), at).next;
+    focusReduce(_selected(), StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), at).next;
 
 void main() {
   group('selection is inert', () {
@@ -83,7 +83,7 @@ void main() {
     test('begins at 00:00 and schedules the target deadline', () {
       final transition = focusReduce(
         _selected(),
-        StartFocus(startedAtUtc: _utc),
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'),
         const Duration(minutes: 3),
       );
 
@@ -93,7 +93,7 @@ void main() {
       expect(
         transition.effects,
         contains(const SchedulePracticeDeadline(PracticeDeadline(
-          id: 'focus:slot-1',
+          id: 'focus:attempt-1',
           type: PracticeDeadlineType.exerciseTarget,
           atMonotonic: Duration(minutes: 13),
         ))),
@@ -104,7 +104,7 @@ void main() {
       final running = _running(Duration.zero);
       final transition = focusReduce(
         running,
-        StartFocus(startedAtUtc: _utc),
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'),
         const Duration(minutes: 2),
       );
 
@@ -125,11 +125,59 @@ void main() {
 
       final transition = focusReduce(
         noTarget,
-        StartFocus(startedAtUtc: _utc),
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'),
         Duration.zero,
       );
 
       expect(transition.effects, isEmpty);
+    });
+  });
+
+  group('deadline identity', () {
+    test('two attempts on the same slot get different deadline ids', () {
+      final first = focusReduce(
+        _selected(),
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-A'),
+        Duration.zero,
+      );
+      final finished = focusReduce(
+        first.next,
+        FinishFocus(endedAtUtc: _utc),
+        const Duration(minutes: 3),
+      ).next;
+      final second = focusReduce(
+        finished,
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-B'),
+        const Duration(minutes: 3),
+      );
+
+      // Derived from the attempt, never the slot. A background cue delivered
+      // during attempt A must not be able to silence attempt B.
+      expect(first.next.deadlineId, 'focus:attempt-A');
+      expect(second.next.deadlineId, 'focus:attempt-B');
+      expect(
+        second.effects.whereType<SchedulePracticeDeadline>().single.deadline.id,
+        'focus:attempt-B',
+      );
+    });
+
+    test('finishing clears the attempt identity', () {
+      final running = focusReduce(
+        _selected(),
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-A'),
+        Duration.zero,
+      ).next;
+
+      final selected = focusReduce(
+        running,
+        FinishFocus(endedAtUtc: _utc),
+        const Duration(minutes: 3),
+      ).next;
+
+      // Still selected, but no attempt — so no deadline belongs to it.
+      expect(selected.status, FocusStatus.selected);
+      expect(selected.attemptId, isNull);
+      expect(selected.deadlineId, isNull);
     });
   });
 
@@ -205,7 +253,7 @@ void main() {
       );
 
       expect(transition.effects,
-          contains(const CancelPracticeDeadline('focus:slot-1')));
+          contains(const CancelPracticeDeadline('focus:attempt-1')));
     });
 
     test('the next start is a fresh attempt from 00:00, never a resume', () {
@@ -217,7 +265,10 @@ void main() {
 
       final restarted = focusReduce(
         finished,
-        StartFocus(startedAtUtc: _utc.add(const Duration(minutes: 20))),
+        StartFocus(
+          startedAtUtc: _utc.add(const Duration(minutes: 20)),
+          attemptId: 'attempt-2',
+        ),
         const Duration(minutes: 20),
       ).next;
 
@@ -255,7 +306,7 @@ void main() {
       // Left armed, an alarm would sound partway through a paused attempt.
       expect(
         transition.effects,
-        contains(const CancelPracticeDeadline('focus:slot-1')),
+        contains(const CancelPracticeDeadline('focus:attempt-1')),
       );
     });
 
@@ -277,7 +328,7 @@ void main() {
       expect(
         resumed.effects,
         contains(const SchedulePracticeDeadline(PracticeDeadline(
-          id: 'focus:slot-1',
+          id: 'focus:attempt-1',
           type: PracticeDeadlineType.exerciseTarget,
           atMonotonic: Duration(minutes: 27),
         ))),
@@ -312,7 +363,7 @@ void main() {
         Duration.zero,
       ).next;
       final noTarget =
-          focusReduce(selected, StartFocus(startedAtUtc: _utc), Duration.zero)
+          focusReduce(selected, StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'), Duration.zero)
               .next;
 
       final paused =

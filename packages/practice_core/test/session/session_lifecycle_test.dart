@@ -72,7 +72,10 @@ void main() {
     expect(recorded, isEmpty, reason: 'selection records nothing');
 
     dispatch(
-      StartFocus(startedAtUtc: _start.add(const Duration(minutes: 11))),
+      StartFocus(
+        startedAtUtc: _start.add(const Duration(minutes: 11)),
+        attemptId: 'attempt-1',
+      ),
       const Duration(minutes: 11),
     );
     dispatch(const Tick(), const Duration(minutes: 21));
@@ -94,7 +97,10 @@ void main() {
 
     // A second attempt on the same exercise starts fresh at 00:00.
     dispatch(
-      StartFocus(startedAtUtc: _start.add(const Duration(minutes: 23))),
+      StartFocus(
+        startedAtUtc: _start.add(const Duration(minutes: 23)),
+        attemptId: 'attempt-2',
+      ),
       const Duration(minutes: 23),
     );
     dispatch(
