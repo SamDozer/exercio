@@ -39,6 +39,7 @@ class RoutineEditorViewModel extends ChangeNotifier {
   final String routineId;
 
   ContentRepository get _content => _repositories.content;
+  CatalogRepository get _catalog => _repositories.catalog;
 
   SessionTemplate? _routine;
   List<SectionWithSlots> _sections = const [];
@@ -99,12 +100,14 @@ class RoutineEditorViewModel extends ChangeNotifier {
 
   // --- sections ------------------------------------------------------------
 
-  Future<void> addSection({
+  Future<SectionTemplate> addSection({
     required String name,
     required Duration plannedDuration,
     required DateTime nowUtc,
+    String? catalogCategoryId,
+    String? catalogTopicId,
   }) async {
-    await _content.saveSection(
+    final section = await _content.saveSection(
       SectionTemplate(
         id: '',
         sessionTemplateId: routineId,
@@ -112,10 +115,46 @@ class RoutineEditorViewModel extends ChangeNotifier {
         plannedDuration: plannedDuration,
         // Appended at the end; explicit position, never creation order.
         position: _sections.length,
+        // Provenance only — where the suggestion came from. Nothing branches
+        // on it, and null is perfectly normal.
+        catalogCategoryId: catalogCategoryId,
+        catalogTopicId: catalogTopicId,
         lifecycle: Lifecycle.initial(nowUtc),
       ),
     );
     await load();
+    return section;
+  }
+
+  /// Sections already classified under [categoryId].
+  ///
+  /// Offered to the user as a choice; adding a Picking topic never silently
+  /// merges into an existing Picking section.
+  List<SectionWithSlots> sectionsInCategory(String categoryId) => [
+        for (final section in _sections)
+          if (section.section.catalogCategoryId == categoryId) section,
+      ];
+
+  /// Finds or creates the exercise for a catalog topic.
+  ///
+  /// Reuses an exercise already linked to the same topic rather than creating
+  /// endless duplicates of "Alternate Picking" — but only ever within the
+  /// user's own library, and the user may still create another explicitly.
+  Future<Exercise?> exerciseForTopic({
+    required String topicId,
+    required String name,
+    required DateTime nowUtc,
+  }) async {
+    final linked = await _catalog.exerciseIdsForTopic(topicId);
+    for (final id in linked) {
+      final existing = await _content.findExercise(id);
+      if (existing != null) return existing;
+    }
+
+    final created = await createExercise(name: name, nowUtc: nowUtc);
+    if (created == null) return null;
+    await _catalog.setTopicsFor(created.id, [topicId]);
+    return created;
   }
 
   Future<void> renameSection(

@@ -21,10 +21,20 @@ abstract interface class NotesRepository {
 
   /// Records a judgement. Setting [AttemptOutcome.unrated] soft-deletes any
   /// existing assessment, because absence and `unrated` are equivalent.
+  /// Records or updates the user's judgement of one attempt.
+  ///
+  /// [fatigueRating] and [qualityScore] are optional and independent of the
+  /// outcome: a Clean attempt may still have been rough, and quality 5 is not
+  /// the same claim as Clean. Passing null leaves the stored value alone unless
+  /// [clearRatings] is set, so rating an attempt again never silently discards
+  /// a quality score recorded earlier.
   Future<void> rateAttempt({
     required String exerciseAttemptId,
     required AttemptOutcome outcome,
     required DateTime nowUtc,
+    int? fatigueRating,
+    int? qualityScore,
+    bool clearRatings = false,
   });
 
   Future<List<Observation>> listObservationsForExercise(String exerciseId);

@@ -55,6 +55,11 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 SizedBox(height: v.spacing.lg),
                 _SettingsSection(
+                  title: 'Practice fields',
+                  child: _PracticeFieldsPicker(controller: controller),
+                ),
+                SizedBox(height: v.spacing.lg),
+                _SettingsSection(
                   title: 'Metronome sound',
                   child: _SoundPackPicker(controller: controller),
                 ),
@@ -250,6 +255,107 @@ class _ThemeSwatch extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Which optional fields appear during and after practice.
+///
+/// Visibility only. Every toggle is safe to flip at any time: nothing recorded
+/// while a field was on is removed by turning it off.
+class _PracticeFieldsPicker extends StatelessWidget {
+  const _PracticeFieldsPicker({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final fields = controller.fields;
+
+    Widget toggle(String key, String label, bool value,
+        PracticeFields Function(bool) apply) {
+      return Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          key: Key('settings.field.$key'),
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: value,
+          onChanged: (next) => controller.setFields(apply(next)),
+          title: Text(label, style: v.typography.bodyMedium),
+        ),
+      );
+    }
+
+    Widget group(String title, List<Widget> children) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: v.spacing.sm),
+            Text(title, style: v.typography.labelLarge),
+            ...children,
+          ],
+        );
+
+    return Container(
+      key: const Key('settings.practiceFields'),
+      padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+      decoration: v.components.card.toDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          group('Tempo', [
+            toggle('targetBpm', 'Target BPM', fields.targetBpm,
+                (x) => fields.copyWith(targetBpm: x)),
+            toggle('currentBpm', 'Current BPM', fields.currentBpm,
+                (x) => fields.copyWith(currentBpm: x)),
+            toggle('progressGraph', 'Progress graph', fields.progressGraph,
+                (x) => fields.copyWith(progressGraph: x)),
+            toggle('streak', 'Streak', fields.streak,
+                (x) => fields.copyWith(streak: x)),
+          ]),
+          group('Exercise info', [
+            toggle('difficulty', 'Difficulty', fields.difficulty,
+                (x) => fields.copyWith(difficulty: x)),
+            toggle('tags', 'Tags', fields.tags,
+                (x) => fields.copyWith(tags: x)),
+            toggle('videoReference', 'Video reference', fields.videoReference,
+                (x) => fields.copyWith(videoReference: x)),
+            toggle('techniquesTrained', 'Techniques trained',
+                fields.techniquesTrained,
+                (x) => fields.copyWith(techniquesTrained: x)),
+          ]),
+          group('After practice', [
+            toggle('fatigueRating', 'Fatigue rating', fields.fatigueRating,
+                (x) => fields.copyWith(fatigueRating: x)),
+            toggle('qualityScore', 'Quality score', fields.qualityScore,
+                (x) => fields.copyWith(qualityScore: x)),
+            toggle('outcomeRating', 'Clean / Shaky / Failed',
+                fields.outcomeRating,
+                (x) => fields.copyWith(outcomeRating: x)),
+          ]),
+          if (!fields.outcomeRating)
+            Padding(
+              padding: EdgeInsets.only(bottom: v.spacing.sm),
+              child: Text(
+                // Stated, not prevented: the user may switch it off knowing
+                // what it costs.
+                'Tempo progression uses Clean / Shaky / Failed ratings. With '
+                'this off, attempts stay unrated and tempo will not advance.',
+                key: const Key('settings.outcomeNote'),
+                style: v.typography.bodySmall.copyWith(
+                  color: v.colors.warning,
+                ),
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.only(bottom: v.spacing.sm),
+            child: Text(
+              'Hiding a field never deletes what you have already recorded.',
+              style: v.typography.bodySmall,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -25,6 +25,8 @@ class AppDependencies {
     required this.routines,
     required this.settings,
     required this.content,
+    required this.catalog,
+    required this.progress,
     required this.history,
     required this.notes,
     required this.progression,
@@ -42,6 +44,10 @@ class AppDependencies {
   // Practice runtime collaborators. Contracts only — no drift, no platform
   // type leaks past this object.
   final ContentRepository content;
+
+  /// Tags and catalog links, and the derived-statistics query beside them.
+  final CatalogRepository catalog;
+  final DriftProgressQuery progress;
   final HistoryRepository history;
   final NotesRepository notes;
   final ProgressionQuery progression;
@@ -75,9 +81,14 @@ class AppDependencies {
     final content = DriftContentRepository(database);
     final dependencies = AppDependencies._(
       database: database,
-      routines: RoutineRepositories(content: content),
+      routines: RoutineRepositories(
+        content: content,
+        catalog: DriftCatalogRepository(database),
+      ),
       settings: DriftSettingsRepository(database),
       content: content,
+      catalog: DriftCatalogRepository(database),
+      progress: DriftProgressQuery(database),
       history: DriftHistoryRepository(database),
       notes: DriftNotesRepository(database),
       progression: DriftProgressionQuery(database),

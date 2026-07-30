@@ -61,6 +61,14 @@ class SectionTemplates extends Table with LifecycleColumns {
   TextColumn get description => text().nullable()();
   TextColumn get notes => text().nullable()();
 
+  /// Which catalog entry suggested this section, if any.
+  ///
+  /// Recommendation provenance, not behaviour: nothing in the app branches on
+  /// it. Null is entirely normal — a custom-named section has no catalog
+  /// association and never needs one. Added in v4.
+  TextColumn get catalogCategoryId => text().nullable()();
+  TextColumn get catalogTopicId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -77,6 +85,14 @@ class Exercises extends Table with LifecycleColumns, ProgressionColumns {
 
   /// Opaque free text: 'Standard', 'Drop D', 'D A D G A D'. Never parsed.
   TextColumn get defaultTuningLabel => text().nullable()();
+
+  /// 1..5, descriptive only. Never an input to progression. Added in v4.
+  IntColumn get difficulty => integer().nullable()();
+
+  /// An external reference, opened in the browser. Nothing is downloaded,
+  /// embedded or cached. Added in v4.
+  TextColumn get videoUrl => text().nullable()();
+  TextColumn get videoLabel => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -228,6 +244,11 @@ class AttemptAssessments extends Table with LifecycleColumns {
   /// Stored as the enum's `name`.
   TextColumn get outcome => text()();
 
+  /// Optional per-attempt ratings, 1..5. Null is normal and always allowed:
+  /// an attempt recorded before these existed simply has neither. Added in v4.
+  IntColumn get fatigueRating => integer().nullable()();
+  IntColumn get qualityScore => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -257,6 +278,49 @@ class Observations extends Table with LifecycleColumns {
 /// Exactly one row, id 1. A typed row rather than a key-value bag, so a typo
 /// is a compile error rather than a silent default.
 @DataClassName('SettingsRow')
+/// Tags the user has invented, e.g. 'Fusion', 'Metal', 'Tuesday'.
+///
+/// [normalizedName] is unique, so 'Metal' and 'metal' are one tag rather than
+/// two. Added in schema v4.
+@DataClassName('PracticeTagRow')
+class PracticeTags extends Table {
+  TextColumn get id => text()();
+  TextColumn get displayName => text()();
+  TextColumn get normalizedName => text().unique()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Which exercises carry which tags.
+@DataClassName('ExerciseTagRow')
+class ExerciseTags extends Table {
+  TextColumn get exerciseId =>
+      text().references(Exercises, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tagId =>
+      text().references(PracticeTags, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {exerciseId, tagId};
+}
+
+/// Which catalog topics an exercise trains — "techniques trained".
+///
+/// [topicId] names a `PracticeCatalog` topic by its stable id, so the link
+/// survives renaming either the exercise or the topic's display name. The
+/// catalog itself is bundled code rather than rows, so there is no foreign key
+/// here and none is wanted: a topic retired in a future version leaves a
+/// harmless dangling id rather than deleting the user's exercise.
+@DataClassName('ExerciseTopicRow')
+class ExerciseTopics extends Table {
+  TextColumn get exerciseId =>
+      text().references(Exercises, #id, onDelete: KeyAction.cascade)();
+  TextColumn get topicId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {exerciseId, topicId};
+}
+
 class SettingsRows extends Table {
   IntColumn get id => integer()();
   TextColumn get sectionCompletionMode => text()();
@@ -275,6 +339,11 @@ class SettingsRows extends Table {
   /// and a click sound are separate choices. Added in schema v3.
   TextColumn get metronomeSoundPackId =>
       text().withDefault(const Constant('studio_click'))();
+
+  /// Which optional practice fields are visible, as a comma-separated flag
+  /// list. Null means never saved, which takes the shipped defaults. Added in
+  /// schema v4.
+  TextColumn get practiceFields => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

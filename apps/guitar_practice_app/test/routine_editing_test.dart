@@ -16,7 +16,10 @@ void main() {
 
   setUp(() {
     db = PracticeDatabase(NativeDatabase.memory());
-    repositories = RoutineRepositories(content: DriftContentRepository(db));
+    repositories = RoutineRepositories(
+      content: DriftContentRepository(db),
+      catalog: DriftCatalogRepository(db),
+    );
     list = RoutineListViewModel(repositories);
   });
 

@@ -3,6 +3,1631 @@
 part of 'practice_database.dart';
 
 // ignore_for_file: type=lint
+class $PracticeTagsTable extends PracticeTags
+    with TableInfo<$PracticeTagsTable, PracticeTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PracticeTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _displayNameMeta =
+      const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+      'display_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _normalizedNameMeta =
+      const VerificationMeta('normalizedName');
+  @override
+  late final GeneratedColumn<String> normalizedName = GeneratedColumn<String>(
+      'normalized_name', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  @override
+  List<GeneratedColumn> get $columns => [id, displayName, normalizedName];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'practice_tags';
+  @override
+  VerificationContext validateIntegrity(Insertable<PracticeTagRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+          _displayNameMeta,
+          displayName.isAcceptableOrUnknown(
+              data['display_name']!, _displayNameMeta));
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('normalized_name')) {
+      context.handle(
+          _normalizedNameMeta,
+          normalizedName.isAcceptableOrUnknown(
+              data['normalized_name']!, _normalizedNameMeta));
+    } else if (isInserting) {
+      context.missing(_normalizedNameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PracticeTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PracticeTagRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      displayName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
+      normalizedName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}normalized_name'])!,
+    );
+  }
+
+  @override
+  $PracticeTagsTable createAlias(String alias) {
+    return $PracticeTagsTable(attachedDatabase, alias);
+  }
+}
+
+class PracticeTagRow extends DataClass implements Insertable<PracticeTagRow> {
+  final String id;
+  final String displayName;
+  final String normalizedName;
+  const PracticeTagRow(
+      {required this.id,
+      required this.displayName,
+      required this.normalizedName});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['display_name'] = Variable<String>(displayName);
+    map['normalized_name'] = Variable<String>(normalizedName);
+    return map;
+  }
+
+  PracticeTagsCompanion toCompanion(bool nullToAbsent) {
+    return PracticeTagsCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      normalizedName: Value(normalizedName),
+    );
+  }
+
+  factory PracticeTagRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PracticeTagRow(
+      id: serializer.fromJson<String>(json['id']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      normalizedName: serializer.fromJson<String>(json['normalizedName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'displayName': serializer.toJson<String>(displayName),
+      'normalizedName': serializer.toJson<String>(normalizedName),
+    };
+  }
+
+  PracticeTagRow copyWith(
+          {String? id, String? displayName, String? normalizedName}) =>
+      PracticeTagRow(
+        id: id ?? this.id,
+        displayName: displayName ?? this.displayName,
+        normalizedName: normalizedName ?? this.normalizedName,
+      );
+  PracticeTagRow copyWithCompanion(PracticeTagsCompanion data) {
+    return PracticeTagRow(
+      id: data.id.present ? data.id.value : this.id,
+      displayName:
+          data.displayName.present ? data.displayName.value : this.displayName,
+      normalizedName: data.normalizedName.present
+          ? data.normalizedName.value
+          : this.normalizedName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PracticeTagRow(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('normalizedName: $normalizedName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, displayName, normalizedName);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PracticeTagRow &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.normalizedName == this.normalizedName);
+}
+
+class PracticeTagsCompanion extends UpdateCompanion<PracticeTagRow> {
+  final Value<String> id;
+  final Value<String> displayName;
+  final Value<String> normalizedName;
+  final Value<int> rowid;
+  const PracticeTagsCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.normalizedName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PracticeTagsCompanion.insert({
+    required String id,
+    required String displayName,
+    required String normalizedName,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        displayName = Value(displayName),
+        normalizedName = Value(normalizedName);
+  static Insertable<PracticeTagRow> custom({
+    Expression<String>? id,
+    Expression<String>? displayName,
+    Expression<String>? normalizedName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (normalizedName != null) 'normalized_name': normalizedName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PracticeTagsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? displayName,
+      Value<String>? normalizedName,
+      Value<int>? rowid}) {
+    return PracticeTagsCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      normalizedName: normalizedName ?? this.normalizedName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (normalizedName.present) {
+      map['normalized_name'] = Variable<String>(normalizedName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PracticeTagsCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('normalizedName: $normalizedName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExercisesTable extends Exercises
+    with TableInfo<$ExercisesTable, ExerciseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExercisesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtUtcMeta =
+      const VerificationMeta('createdAtUtc');
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+      'created_at_utc', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtUtcMeta =
+      const VerificationMeta('updatedAtUtc');
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+      'updated_at_utc', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtUtcMeta =
+      const VerificationMeta('deletedAtUtc');
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+      'deleted_at_utc', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _revisionMeta =
+      const VerificationMeta('revision');
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+      'revision', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _progressionStartBpmMeta =
+      const VerificationMeta('progressionStartBpm');
+  @override
+  late final GeneratedColumn<int> progressionStartBpm = GeneratedColumn<int>(
+      'progression_start_bpm', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _progressionTargetBpmMeta =
+      const VerificationMeta('progressionTargetBpm');
+  @override
+  late final GeneratedColumn<int> progressionTargetBpm = GeneratedColumn<int>(
+      'progression_target_bpm', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _progressionIncrementBpmMeta =
+      const VerificationMeta('progressionIncrementBpm');
+  @override
+  late final GeneratedColumn<int> progressionIncrementBpm =
+      GeneratedColumn<int>('progression_increment_bpm', aliasedName, true,
+          type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _progressionCleanAttemptsRequiredMeta =
+      const VerificationMeta('progressionCleanAttemptsRequired');
+  @override
+  late final GeneratedColumn<int> progressionCleanAttemptsRequired =
+      GeneratedColumn<int>(
+          'progression_clean_attempts_required', aliasedName, true,
+          type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _instructionsMeta =
+      const VerificationMeta('instructions');
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+      'instructions', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _defaultBpmMeta =
+      const VerificationMeta('defaultBpm');
+  @override
+  late final GeneratedColumn<int> defaultBpm = GeneratedColumn<int>(
+      'default_bpm', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _targetBpmMeta =
+      const VerificationMeta('targetBpm');
+  @override
+  late final GeneratedColumn<int> targetBpm = GeneratedColumn<int>(
+      'target_bpm', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _defaultFocusDurationUsMeta =
+      const VerificationMeta('defaultFocusDurationUs');
+  @override
+  late final GeneratedColumn<int> defaultFocusDurationUs = GeneratedColumn<int>(
+      'default_focus_duration_us', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _defaultTuningLabelMeta =
+      const VerificationMeta('defaultTuningLabel');
+  @override
+  late final GeneratedColumn<String> defaultTuningLabel =
+      GeneratedColumn<String>('default_tuning_label', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _difficultyMeta =
+      const VerificationMeta('difficulty');
+  @override
+  late final GeneratedColumn<int> difficulty = GeneratedColumn<int>(
+      'difficulty', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _videoUrlMeta =
+      const VerificationMeta('videoUrl');
+  @override
+  late final GeneratedColumn<String> videoUrl = GeneratedColumn<String>(
+      'video_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _videoLabelMeta =
+      const VerificationMeta('videoLabel');
+  @override
+  late final GeneratedColumn<String> videoLabel = GeneratedColumn<String>(
+      'video_label', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        createdAtUtc,
+        updatedAtUtc,
+        deletedAtUtc,
+        revision,
+        progressionStartBpm,
+        progressionTargetBpm,
+        progressionIncrementBpm,
+        progressionCleanAttemptsRequired,
+        id,
+        name,
+        description,
+        instructions,
+        defaultBpm,
+        targetBpm,
+        defaultFocusDurationUs,
+        defaultTuningLabel,
+        difficulty,
+        videoUrl,
+        videoLabel
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercises';
+  @override
+  VerificationContext validateIntegrity(Insertable<ExerciseRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+          _createdAtUtcMeta,
+          createdAtUtc.isAcceptableOrUnknown(
+              data['created_at_utc']!, _createdAtUtcMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+          _updatedAtUtcMeta,
+          updatedAtUtc.isAcceptableOrUnknown(
+              data['updated_at_utc']!, _updatedAtUtcMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+          _deletedAtUtcMeta,
+          deletedAtUtc.isAcceptableOrUnknown(
+              data['deleted_at_utc']!, _deletedAtUtcMeta));
+    }
+    if (data.containsKey('revision')) {
+      context.handle(_revisionMeta,
+          revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
+    }
+    if (data.containsKey('progression_start_bpm')) {
+      context.handle(
+          _progressionStartBpmMeta,
+          progressionStartBpm.isAcceptableOrUnknown(
+              data['progression_start_bpm']!, _progressionStartBpmMeta));
+    }
+    if (data.containsKey('progression_target_bpm')) {
+      context.handle(
+          _progressionTargetBpmMeta,
+          progressionTargetBpm.isAcceptableOrUnknown(
+              data['progression_target_bpm']!, _progressionTargetBpmMeta));
+    }
+    if (data.containsKey('progression_increment_bpm')) {
+      context.handle(
+          _progressionIncrementBpmMeta,
+          progressionIncrementBpm.isAcceptableOrUnknown(
+              data['progression_increment_bpm']!,
+              _progressionIncrementBpmMeta));
+    }
+    if (data.containsKey('progression_clean_attempts_required')) {
+      context.handle(
+          _progressionCleanAttemptsRequiredMeta,
+          progressionCleanAttemptsRequired.isAcceptableOrUnknown(
+              data['progression_clean_attempts_required']!,
+              _progressionCleanAttemptsRequiredMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+          _instructionsMeta,
+          instructions.isAcceptableOrUnknown(
+              data['instructions']!, _instructionsMeta));
+    }
+    if (data.containsKey('default_bpm')) {
+      context.handle(
+          _defaultBpmMeta,
+          defaultBpm.isAcceptableOrUnknown(
+              data['default_bpm']!, _defaultBpmMeta));
+    }
+    if (data.containsKey('target_bpm')) {
+      context.handle(_targetBpmMeta,
+          targetBpm.isAcceptableOrUnknown(data['target_bpm']!, _targetBpmMeta));
+    }
+    if (data.containsKey('default_focus_duration_us')) {
+      context.handle(
+          _defaultFocusDurationUsMeta,
+          defaultFocusDurationUs.isAcceptableOrUnknown(
+              data['default_focus_duration_us']!, _defaultFocusDurationUsMeta));
+    }
+    if (data.containsKey('default_tuning_label')) {
+      context.handle(
+          _defaultTuningLabelMeta,
+          defaultTuningLabel.isAcceptableOrUnknown(
+              data['default_tuning_label']!, _defaultTuningLabelMeta));
+    }
+    if (data.containsKey('difficulty')) {
+      context.handle(
+          _difficultyMeta,
+          difficulty.isAcceptableOrUnknown(
+              data['difficulty']!, _difficultyMeta));
+    }
+    if (data.containsKey('video_url')) {
+      context.handle(_videoUrlMeta,
+          videoUrl.isAcceptableOrUnknown(data['video_url']!, _videoUrlMeta));
+    }
+    if (data.containsKey('video_label')) {
+      context.handle(
+          _videoLabelMeta,
+          videoLabel.isAcceptableOrUnknown(
+              data['video_label']!, _videoLabelMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExerciseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseRow(
+      createdAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}created_at_utc'])!,
+      updatedAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_utc'])!,
+      deletedAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at_utc']),
+      revision: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
+      progressionStartBpm: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}progression_start_bpm']),
+      progressionTargetBpm: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}progression_target_bpm']),
+      progressionIncrementBpm: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}progression_increment_bpm']),
+      progressionCleanAttemptsRequired: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}progression_clean_attempts_required']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description']),
+      instructions: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}instructions']),
+      defaultBpm: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}default_bpm']),
+      targetBpm: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}target_bpm']),
+      defaultFocusDurationUs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}default_focus_duration_us']),
+      defaultTuningLabel: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}default_tuning_label']),
+      difficulty: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}difficulty']),
+      videoUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}video_url']),
+      videoLabel: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}video_label']),
+    );
+  }
+
+  @override
+  $ExercisesTable createAlias(String alias) {
+    return $ExercisesTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseRow extends DataClass implements Insertable<ExerciseRow> {
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int? deletedAtUtc;
+  final int revision;
+  final int? progressionStartBpm;
+  final int? progressionTargetBpm;
+  final int? progressionIncrementBpm;
+  final int? progressionCleanAttemptsRequired;
+  final String id;
+  final String name;
+  final String? description;
+  final String? instructions;
+  final int? defaultBpm;
+  final int? targetBpm;
+  final int? defaultFocusDurationUs;
+
+  /// Opaque free text: 'Standard', 'Drop D', 'D A D G A D'. Never parsed.
+  final String? defaultTuningLabel;
+
+  /// 1..5, descriptive only. Never an input to progression. Added in v4.
+  final int? difficulty;
+
+  /// An external reference, opened in the browser. Nothing is downloaded,
+  /// embedded or cached. Added in v4.
+  final String? videoUrl;
+  final String? videoLabel;
+  const ExerciseRow(
+      {required this.createdAtUtc,
+      required this.updatedAtUtc,
+      this.deletedAtUtc,
+      required this.revision,
+      this.progressionStartBpm,
+      this.progressionTargetBpm,
+      this.progressionIncrementBpm,
+      this.progressionCleanAttemptsRequired,
+      required this.id,
+      required this.name,
+      this.description,
+      this.instructions,
+      this.defaultBpm,
+      this.targetBpm,
+      this.defaultFocusDurationUs,
+      this.defaultTuningLabel,
+      this.difficulty,
+      this.videoUrl,
+      this.videoLabel});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || progressionStartBpm != null) {
+      map['progression_start_bpm'] = Variable<int>(progressionStartBpm);
+    }
+    if (!nullToAbsent || progressionTargetBpm != null) {
+      map['progression_target_bpm'] = Variable<int>(progressionTargetBpm);
+    }
+    if (!nullToAbsent || progressionIncrementBpm != null) {
+      map['progression_increment_bpm'] = Variable<int>(progressionIncrementBpm);
+    }
+    if (!nullToAbsent || progressionCleanAttemptsRequired != null) {
+      map['progression_clean_attempts_required'] =
+          Variable<int>(progressionCleanAttemptsRequired);
+    }
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || instructions != null) {
+      map['instructions'] = Variable<String>(instructions);
+    }
+    if (!nullToAbsent || defaultBpm != null) {
+      map['default_bpm'] = Variable<int>(defaultBpm);
+    }
+    if (!nullToAbsent || targetBpm != null) {
+      map['target_bpm'] = Variable<int>(targetBpm);
+    }
+    if (!nullToAbsent || defaultFocusDurationUs != null) {
+      map['default_focus_duration_us'] = Variable<int>(defaultFocusDurationUs);
+    }
+    if (!nullToAbsent || defaultTuningLabel != null) {
+      map['default_tuning_label'] = Variable<String>(defaultTuningLabel);
+    }
+    if (!nullToAbsent || difficulty != null) {
+      map['difficulty'] = Variable<int>(difficulty);
+    }
+    if (!nullToAbsent || videoUrl != null) {
+      map['video_url'] = Variable<String>(videoUrl);
+    }
+    if (!nullToAbsent || videoLabel != null) {
+      map['video_label'] = Variable<String>(videoLabel);
+    }
+    return map;
+  }
+
+  ExercisesCompanion toCompanion(bool nullToAbsent) {
+    return ExercisesCompanion(
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      revision: Value(revision),
+      progressionStartBpm: progressionStartBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(progressionStartBpm),
+      progressionTargetBpm: progressionTargetBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(progressionTargetBpm),
+      progressionIncrementBpm: progressionIncrementBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(progressionIncrementBpm),
+      progressionCleanAttemptsRequired:
+          progressionCleanAttemptsRequired == null && nullToAbsent
+              ? const Value.absent()
+              : Value(progressionCleanAttemptsRequired),
+      id: Value(id),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      instructions: instructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(instructions),
+      defaultBpm: defaultBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultBpm),
+      targetBpm: targetBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetBpm),
+      defaultFocusDurationUs: defaultFocusDurationUs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultFocusDurationUs),
+      defaultTuningLabel: defaultTuningLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultTuningLabel),
+      difficulty: difficulty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficulty),
+      videoUrl: videoUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(videoUrl),
+      videoLabel: videoLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(videoLabel),
+    );
+  }
+
+  factory ExerciseRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseRow(
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+      revision: serializer.fromJson<int>(json['revision']),
+      progressionStartBpm:
+          serializer.fromJson<int?>(json['progressionStartBpm']),
+      progressionTargetBpm:
+          serializer.fromJson<int?>(json['progressionTargetBpm']),
+      progressionIncrementBpm:
+          serializer.fromJson<int?>(json['progressionIncrementBpm']),
+      progressionCleanAttemptsRequired:
+          serializer.fromJson<int?>(json['progressionCleanAttemptsRequired']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      instructions: serializer.fromJson<String?>(json['instructions']),
+      defaultBpm: serializer.fromJson<int?>(json['defaultBpm']),
+      targetBpm: serializer.fromJson<int?>(json['targetBpm']),
+      defaultFocusDurationUs:
+          serializer.fromJson<int?>(json['defaultFocusDurationUs']),
+      defaultTuningLabel:
+          serializer.fromJson<String?>(json['defaultTuningLabel']),
+      difficulty: serializer.fromJson<int?>(json['difficulty']),
+      videoUrl: serializer.fromJson<String?>(json['videoUrl']),
+      videoLabel: serializer.fromJson<String?>(json['videoLabel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+      'revision': serializer.toJson<int>(revision),
+      'progressionStartBpm': serializer.toJson<int?>(progressionStartBpm),
+      'progressionTargetBpm': serializer.toJson<int?>(progressionTargetBpm),
+      'progressionIncrementBpm':
+          serializer.toJson<int?>(progressionIncrementBpm),
+      'progressionCleanAttemptsRequired':
+          serializer.toJson<int?>(progressionCleanAttemptsRequired),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'instructions': serializer.toJson<String?>(instructions),
+      'defaultBpm': serializer.toJson<int?>(defaultBpm),
+      'targetBpm': serializer.toJson<int?>(targetBpm),
+      'defaultFocusDurationUs': serializer.toJson<int?>(defaultFocusDurationUs),
+      'defaultTuningLabel': serializer.toJson<String?>(defaultTuningLabel),
+      'difficulty': serializer.toJson<int?>(difficulty),
+      'videoUrl': serializer.toJson<String?>(videoUrl),
+      'videoLabel': serializer.toJson<String?>(videoLabel),
+    };
+  }
+
+  ExerciseRow copyWith(
+          {int? createdAtUtc,
+          int? updatedAtUtc,
+          Value<int?> deletedAtUtc = const Value.absent(),
+          int? revision,
+          Value<int?> progressionStartBpm = const Value.absent(),
+          Value<int?> progressionTargetBpm = const Value.absent(),
+          Value<int?> progressionIncrementBpm = const Value.absent(),
+          Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
+          String? id,
+          String? name,
+          Value<String?> description = const Value.absent(),
+          Value<String?> instructions = const Value.absent(),
+          Value<int?> defaultBpm = const Value.absent(),
+          Value<int?> targetBpm = const Value.absent(),
+          Value<int?> defaultFocusDurationUs = const Value.absent(),
+          Value<String?> defaultTuningLabel = const Value.absent(),
+          Value<int?> difficulty = const Value.absent(),
+          Value<String?> videoUrl = const Value.absent(),
+          Value<String?> videoLabel = const Value.absent()}) =>
+      ExerciseRow(
+        createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+        updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+        deletedAtUtc:
+            deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+        revision: revision ?? this.revision,
+        progressionStartBpm: progressionStartBpm.present
+            ? progressionStartBpm.value
+            : this.progressionStartBpm,
+        progressionTargetBpm: progressionTargetBpm.present
+            ? progressionTargetBpm.value
+            : this.progressionTargetBpm,
+        progressionIncrementBpm: progressionIncrementBpm.present
+            ? progressionIncrementBpm.value
+            : this.progressionIncrementBpm,
+        progressionCleanAttemptsRequired:
+            progressionCleanAttemptsRequired.present
+                ? progressionCleanAttemptsRequired.value
+                : this.progressionCleanAttemptsRequired,
+        id: id ?? this.id,
+        name: name ?? this.name,
+        description: description.present ? description.value : this.description,
+        instructions:
+            instructions.present ? instructions.value : this.instructions,
+        defaultBpm: defaultBpm.present ? defaultBpm.value : this.defaultBpm,
+        targetBpm: targetBpm.present ? targetBpm.value : this.targetBpm,
+        defaultFocusDurationUs: defaultFocusDurationUs.present
+            ? defaultFocusDurationUs.value
+            : this.defaultFocusDurationUs,
+        defaultTuningLabel: defaultTuningLabel.present
+            ? defaultTuningLabel.value
+            : this.defaultTuningLabel,
+        difficulty: difficulty.present ? difficulty.value : this.difficulty,
+        videoUrl: videoUrl.present ? videoUrl.value : this.videoUrl,
+        videoLabel: videoLabel.present ? videoLabel.value : this.videoLabel,
+      );
+  ExerciseRow copyWithCompanion(ExercisesCompanion data) {
+    return ExerciseRow(
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      progressionStartBpm: data.progressionStartBpm.present
+          ? data.progressionStartBpm.value
+          : this.progressionStartBpm,
+      progressionTargetBpm: data.progressionTargetBpm.present
+          ? data.progressionTargetBpm.value
+          : this.progressionTargetBpm,
+      progressionIncrementBpm: data.progressionIncrementBpm.present
+          ? data.progressionIncrementBpm.value
+          : this.progressionIncrementBpm,
+      progressionCleanAttemptsRequired:
+          data.progressionCleanAttemptsRequired.present
+              ? data.progressionCleanAttemptsRequired.value
+              : this.progressionCleanAttemptsRequired,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description:
+          data.description.present ? data.description.value : this.description,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+      defaultBpm:
+          data.defaultBpm.present ? data.defaultBpm.value : this.defaultBpm,
+      targetBpm: data.targetBpm.present ? data.targetBpm.value : this.targetBpm,
+      defaultFocusDurationUs: data.defaultFocusDurationUs.present
+          ? data.defaultFocusDurationUs.value
+          : this.defaultFocusDurationUs,
+      defaultTuningLabel: data.defaultTuningLabel.present
+          ? data.defaultTuningLabel.value
+          : this.defaultTuningLabel,
+      difficulty:
+          data.difficulty.present ? data.difficulty.value : this.difficulty,
+      videoUrl: data.videoUrl.present ? data.videoUrl.value : this.videoUrl,
+      videoLabel:
+          data.videoLabel.present ? data.videoLabel.value : this.videoLabel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseRow(')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('revision: $revision, ')
+          ..write('progressionStartBpm: $progressionStartBpm, ')
+          ..write('progressionTargetBpm: $progressionTargetBpm, ')
+          ..write('progressionIncrementBpm: $progressionIncrementBpm, ')
+          ..write(
+              'progressionCleanAttemptsRequired: $progressionCleanAttemptsRequired, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('instructions: $instructions, ')
+          ..write('defaultBpm: $defaultBpm, ')
+          ..write('targetBpm: $targetBpm, ')
+          ..write('defaultFocusDurationUs: $defaultFocusDurationUs, ')
+          ..write('defaultTuningLabel: $defaultTuningLabel, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('videoUrl: $videoUrl, ')
+          ..write('videoLabel: $videoLabel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      createdAtUtc,
+      updatedAtUtc,
+      deletedAtUtc,
+      revision,
+      progressionStartBpm,
+      progressionTargetBpm,
+      progressionIncrementBpm,
+      progressionCleanAttemptsRequired,
+      id,
+      name,
+      description,
+      instructions,
+      defaultBpm,
+      targetBpm,
+      defaultFocusDurationUs,
+      defaultTuningLabel,
+      difficulty,
+      videoUrl,
+      videoLabel);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseRow &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.revision == this.revision &&
+          other.progressionStartBpm == this.progressionStartBpm &&
+          other.progressionTargetBpm == this.progressionTargetBpm &&
+          other.progressionIncrementBpm == this.progressionIncrementBpm &&
+          other.progressionCleanAttemptsRequired ==
+              this.progressionCleanAttemptsRequired &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.instructions == this.instructions &&
+          other.defaultBpm == this.defaultBpm &&
+          other.targetBpm == this.targetBpm &&
+          other.defaultFocusDurationUs == this.defaultFocusDurationUs &&
+          other.defaultTuningLabel == this.defaultTuningLabel &&
+          other.difficulty == this.difficulty &&
+          other.videoUrl == this.videoUrl &&
+          other.videoLabel == this.videoLabel);
+}
+
+class ExercisesCompanion extends UpdateCompanion<ExerciseRow> {
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int?> deletedAtUtc;
+  final Value<int> revision;
+  final Value<int?> progressionStartBpm;
+  final Value<int?> progressionTargetBpm;
+  final Value<int?> progressionIncrementBpm;
+  final Value<int?> progressionCleanAttemptsRequired;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String?> instructions;
+  final Value<int?> defaultBpm;
+  final Value<int?> targetBpm;
+  final Value<int?> defaultFocusDurationUs;
+  final Value<String?> defaultTuningLabel;
+  final Value<int?> difficulty;
+  final Value<String?> videoUrl;
+  final Value<String?> videoLabel;
+  final Value<int> rowid;
+  const ExercisesCompanion({
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.progressionStartBpm = const Value.absent(),
+    this.progressionTargetBpm = const Value.absent(),
+    this.progressionIncrementBpm = const Value.absent(),
+    this.progressionCleanAttemptsRequired = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.defaultBpm = const Value.absent(),
+    this.targetBpm = const Value.absent(),
+    this.defaultFocusDurationUs = const Value.absent(),
+    this.defaultTuningLabel = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.videoUrl = const Value.absent(),
+    this.videoLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExercisesCompanion.insert({
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.progressionStartBpm = const Value.absent(),
+    this.progressionTargetBpm = const Value.absent(),
+    this.progressionIncrementBpm = const Value.absent(),
+    this.progressionCleanAttemptsRequired = const Value.absent(),
+    required String id,
+    required String name,
+    this.description = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.defaultBpm = const Value.absent(),
+    this.targetBpm = const Value.absent(),
+    this.defaultFocusDurationUs = const Value.absent(),
+    this.defaultTuningLabel = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.videoUrl = const Value.absent(),
+    this.videoLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : createdAtUtc = Value(createdAtUtc),
+        updatedAtUtc = Value(updatedAtUtc),
+        id = Value(id),
+        name = Value(name);
+  static Insertable<ExerciseRow> custom({
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? revision,
+    Expression<int>? progressionStartBpm,
+    Expression<int>? progressionTargetBpm,
+    Expression<int>? progressionIncrementBpm,
+    Expression<int>? progressionCleanAttemptsRequired,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? instructions,
+    Expression<int>? defaultBpm,
+    Expression<int>? targetBpm,
+    Expression<int>? defaultFocusDurationUs,
+    Expression<String>? defaultTuningLabel,
+    Expression<int>? difficulty,
+    Expression<String>? videoUrl,
+    Expression<String>? videoLabel,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (revision != null) 'revision': revision,
+      if (progressionStartBpm != null)
+        'progression_start_bpm': progressionStartBpm,
+      if (progressionTargetBpm != null)
+        'progression_target_bpm': progressionTargetBpm,
+      if (progressionIncrementBpm != null)
+        'progression_increment_bpm': progressionIncrementBpm,
+      if (progressionCleanAttemptsRequired != null)
+        'progression_clean_attempts_required': progressionCleanAttemptsRequired,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (instructions != null) 'instructions': instructions,
+      if (defaultBpm != null) 'default_bpm': defaultBpm,
+      if (targetBpm != null) 'target_bpm': targetBpm,
+      if (defaultFocusDurationUs != null)
+        'default_focus_duration_us': defaultFocusDurationUs,
+      if (defaultTuningLabel != null)
+        'default_tuning_label': defaultTuningLabel,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (videoUrl != null) 'video_url': videoUrl,
+      if (videoLabel != null) 'video_label': videoLabel,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExercisesCompanion copyWith(
+      {Value<int>? createdAtUtc,
+      Value<int>? updatedAtUtc,
+      Value<int?>? deletedAtUtc,
+      Value<int>? revision,
+      Value<int?>? progressionStartBpm,
+      Value<int?>? progressionTargetBpm,
+      Value<int?>? progressionIncrementBpm,
+      Value<int?>? progressionCleanAttemptsRequired,
+      Value<String>? id,
+      Value<String>? name,
+      Value<String?>? description,
+      Value<String?>? instructions,
+      Value<int?>? defaultBpm,
+      Value<int?>? targetBpm,
+      Value<int?>? defaultFocusDurationUs,
+      Value<String?>? defaultTuningLabel,
+      Value<int?>? difficulty,
+      Value<String?>? videoUrl,
+      Value<String?>? videoLabel,
+      Value<int>? rowid}) {
+    return ExercisesCompanion(
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      revision: revision ?? this.revision,
+      progressionStartBpm: progressionStartBpm ?? this.progressionStartBpm,
+      progressionTargetBpm: progressionTargetBpm ?? this.progressionTargetBpm,
+      progressionIncrementBpm:
+          progressionIncrementBpm ?? this.progressionIncrementBpm,
+      progressionCleanAttemptsRequired: progressionCleanAttemptsRequired ??
+          this.progressionCleanAttemptsRequired,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      instructions: instructions ?? this.instructions,
+      defaultBpm: defaultBpm ?? this.defaultBpm,
+      targetBpm: targetBpm ?? this.targetBpm,
+      defaultFocusDurationUs:
+          defaultFocusDurationUs ?? this.defaultFocusDurationUs,
+      defaultTuningLabel: defaultTuningLabel ?? this.defaultTuningLabel,
+      difficulty: difficulty ?? this.difficulty,
+      videoUrl: videoUrl ?? this.videoUrl,
+      videoLabel: videoLabel ?? this.videoLabel,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (progressionStartBpm.present) {
+      map['progression_start_bpm'] = Variable<int>(progressionStartBpm.value);
+    }
+    if (progressionTargetBpm.present) {
+      map['progression_target_bpm'] = Variable<int>(progressionTargetBpm.value);
+    }
+    if (progressionIncrementBpm.present) {
+      map['progression_increment_bpm'] =
+          Variable<int>(progressionIncrementBpm.value);
+    }
+    if (progressionCleanAttemptsRequired.present) {
+      map['progression_clean_attempts_required'] =
+          Variable<int>(progressionCleanAttemptsRequired.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (defaultBpm.present) {
+      map['default_bpm'] = Variable<int>(defaultBpm.value);
+    }
+    if (targetBpm.present) {
+      map['target_bpm'] = Variable<int>(targetBpm.value);
+    }
+    if (defaultFocusDurationUs.present) {
+      map['default_focus_duration_us'] =
+          Variable<int>(defaultFocusDurationUs.value);
+    }
+    if (defaultTuningLabel.present) {
+      map['default_tuning_label'] = Variable<String>(defaultTuningLabel.value);
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<int>(difficulty.value);
+    }
+    if (videoUrl.present) {
+      map['video_url'] = Variable<String>(videoUrl.value);
+    }
+    if (videoLabel.present) {
+      map['video_label'] = Variable<String>(videoLabel.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExercisesCompanion(')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('revision: $revision, ')
+          ..write('progressionStartBpm: $progressionStartBpm, ')
+          ..write('progressionTargetBpm: $progressionTargetBpm, ')
+          ..write('progressionIncrementBpm: $progressionIncrementBpm, ')
+          ..write(
+              'progressionCleanAttemptsRequired: $progressionCleanAttemptsRequired, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('instructions: $instructions, ')
+          ..write('defaultBpm: $defaultBpm, ')
+          ..write('targetBpm: $targetBpm, ')
+          ..write('defaultFocusDurationUs: $defaultFocusDurationUs, ')
+          ..write('defaultTuningLabel: $defaultTuningLabel, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('videoUrl: $videoUrl, ')
+          ..write('videoLabel: $videoLabel, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExerciseTagsTable extends ExerciseTags
+    with TableInfo<$ExerciseTagsTable, ExerciseTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _exerciseIdMeta =
+      const VerificationMeta('exerciseId');
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+      'exercise_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES exercises (id) ON DELETE CASCADE'));
+  static const VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
+  @override
+  late final GeneratedColumn<String> tagId = GeneratedColumn<String>(
+      'tag_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES practice_tags (id) ON DELETE CASCADE'));
+  @override
+  List<GeneratedColumn> get $columns => [exerciseId, tagId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_tags';
+  @override
+  VerificationContext validateIntegrity(Insertable<ExerciseTagRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+          _exerciseIdMeta,
+          exerciseId.isAcceptableOrUnknown(
+              data['exercise_id']!, _exerciseIdMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('tag_id')) {
+      context.handle(
+          _tagIdMeta, tagId.isAcceptableOrUnknown(data['tag_id']!, _tagIdMeta));
+    } else if (isInserting) {
+      context.missing(_tagIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {exerciseId, tagId};
+  @override
+  ExerciseTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseTagRow(
+      exerciseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exercise_id'])!,
+      tagId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tag_id'])!,
+    );
+  }
+
+  @override
+  $ExerciseTagsTable createAlias(String alias) {
+    return $ExerciseTagsTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseTagRow extends DataClass implements Insertable<ExerciseTagRow> {
+  final String exerciseId;
+  final String tagId;
+  const ExerciseTagRow({required this.exerciseId, required this.tagId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  ExerciseTagsCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseTagsCompanion(
+      exerciseId: Value(exerciseId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory ExerciseTagRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseTagRow(
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  ExerciseTagRow copyWith({String? exerciseId, String? tagId}) =>
+      ExerciseTagRow(
+        exerciseId: exerciseId ?? this.exerciseId,
+        tagId: tagId ?? this.tagId,
+      );
+  ExerciseTagRow copyWithCompanion(ExerciseTagsCompanion data) {
+    return ExerciseTagRow(
+      exerciseId:
+          data.exerciseId.present ? data.exerciseId.value : this.exerciseId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseTagRow(')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(exerciseId, tagId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseTagRow &&
+          other.exerciseId == this.exerciseId &&
+          other.tagId == this.tagId);
+}
+
+class ExerciseTagsCompanion extends UpdateCompanion<ExerciseTagRow> {
+  final Value<String> exerciseId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const ExerciseTagsCompanion({
+    this.exerciseId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseTagsCompanion.insert({
+    required String exerciseId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  })  : exerciseId = Value(exerciseId),
+        tagId = Value(tagId);
+  static Insertable<ExerciseTagRow> custom({
+    Expression<String>? exerciseId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseTagsCompanion copyWith(
+      {Value<String>? exerciseId, Value<String>? tagId, Value<int>? rowid}) {
+    return ExerciseTagsCompanion(
+      exerciseId: exerciseId ?? this.exerciseId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseTagsCompanion(')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExerciseTopicsTable extends ExerciseTopics
+    with TableInfo<$ExerciseTopicsTable, ExerciseTopicRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseTopicsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _exerciseIdMeta =
+      const VerificationMeta('exerciseId');
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+      'exercise_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES exercises (id) ON DELETE CASCADE'));
+  static const VerificationMeta _topicIdMeta =
+      const VerificationMeta('topicId');
+  @override
+  late final GeneratedColumn<String> topicId = GeneratedColumn<String>(
+      'topic_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [exerciseId, topicId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_topics';
+  @override
+  VerificationContext validateIntegrity(Insertable<ExerciseTopicRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+          _exerciseIdMeta,
+          exerciseId.isAcceptableOrUnknown(
+              data['exercise_id']!, _exerciseIdMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(_topicIdMeta,
+          topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta));
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {exerciseId, topicId};
+  @override
+  ExerciseTopicRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseTopicRow(
+      exerciseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exercise_id'])!,
+      topicId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}topic_id'])!,
+    );
+  }
+
+  @override
+  $ExerciseTopicsTable createAlias(String alias) {
+    return $ExerciseTopicsTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseTopicRow extends DataClass
+    implements Insertable<ExerciseTopicRow> {
+  final String exerciseId;
+  final String topicId;
+  const ExerciseTopicRow({required this.exerciseId, required this.topicId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['topic_id'] = Variable<String>(topicId);
+    return map;
+  }
+
+  ExerciseTopicsCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseTopicsCompanion(
+      exerciseId: Value(exerciseId),
+      topicId: Value(topicId),
+    );
+  }
+
+  factory ExerciseTopicRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseTopicRow(
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      topicId: serializer.fromJson<String>(json['topicId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'topicId': serializer.toJson<String>(topicId),
+    };
+  }
+
+  ExerciseTopicRow copyWith({String? exerciseId, String? topicId}) =>
+      ExerciseTopicRow(
+        exerciseId: exerciseId ?? this.exerciseId,
+        topicId: topicId ?? this.topicId,
+      );
+  ExerciseTopicRow copyWithCompanion(ExerciseTopicsCompanion data) {
+    return ExerciseTopicRow(
+      exerciseId:
+          data.exerciseId.present ? data.exerciseId.value : this.exerciseId,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseTopicRow(')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('topicId: $topicId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(exerciseId, topicId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseTopicRow &&
+          other.exerciseId == this.exerciseId &&
+          other.topicId == this.topicId);
+}
+
+class ExerciseTopicsCompanion extends UpdateCompanion<ExerciseTopicRow> {
+  final Value<String> exerciseId;
+  final Value<String> topicId;
+  final Value<int> rowid;
+  const ExerciseTopicsCompanion({
+    this.exerciseId = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseTopicsCompanion.insert({
+    required String exerciseId,
+    required String topicId,
+    this.rowid = const Value.absent(),
+  })  : exerciseId = Value(exerciseId),
+        topicId = Value(topicId);
+  static Insertable<ExerciseTopicRow> custom({
+    Expression<String>? exerciseId,
+    Expression<String>? topicId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (topicId != null) 'topic_id': topicId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseTopicsCompanion copyWith(
+      {Value<String>? exerciseId, Value<String>? topicId, Value<int>? rowid}) {
+    return ExerciseTopicsCompanion(
+      exerciseId: exerciseId ?? this.exerciseId,
+      topicId: topicId ?? this.topicId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<String>(topicId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseTopicsCompanion(')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('topicId: $topicId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SessionTemplatesTable extends SessionTemplates
     with TableInfo<$SessionTemplatesTable, SessionTemplateRow> {
   @override
@@ -482,6 +2107,18 @@ class $SectionTemplatesTable extends SectionTemplates
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
       'notes', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _catalogCategoryIdMeta =
+      const VerificationMeta('catalogCategoryId');
+  @override
+  late final GeneratedColumn<String> catalogCategoryId =
+      GeneratedColumn<String>('catalog_category_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _catalogTopicIdMeta =
+      const VerificationMeta('catalogTopicId');
+  @override
+  late final GeneratedColumn<String> catalogTopicId = GeneratedColumn<String>(
+      'catalog_topic_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         createdAtUtc,
@@ -494,7 +2131,9 @@ class $SectionTemplatesTable extends SectionTemplates
         plannedDurationUs,
         position,
         description,
-        notes
+        notes,
+        catalogCategoryId,
+        catalogTopicId
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -575,6 +2214,18 @@ class $SectionTemplatesTable extends SectionTemplates
       context.handle(
           _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
+    if (data.containsKey('catalog_category_id')) {
+      context.handle(
+          _catalogCategoryIdMeta,
+          catalogCategoryId.isAcceptableOrUnknown(
+              data['catalog_category_id']!, _catalogCategoryIdMeta));
+    }
+    if (data.containsKey('catalog_topic_id')) {
+      context.handle(
+          _catalogTopicIdMeta,
+          catalogTopicId.isAcceptableOrUnknown(
+              data['catalog_topic_id']!, _catalogTopicIdMeta));
+    }
     return context;
   }
 
@@ -606,6 +2257,10 @@ class $SectionTemplatesTable extends SectionTemplates
           .read(DriftSqlType.string, data['${effectivePrefix}description']),
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      catalogCategoryId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}catalog_category_id']),
+      catalogTopicId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}catalog_topic_id']),
     );
   }
 
@@ -633,6 +2288,14 @@ class SectionTemplateRow extends DataClass
   final int position;
   final String? description;
   final String? notes;
+
+  /// Which catalog entry suggested this section, if any.
+  ///
+  /// Recommendation provenance, not behaviour: nothing in the app branches on
+  /// it. Null is entirely normal — a custom-named section has no catalog
+  /// association and never needs one. Added in v4.
+  final String? catalogCategoryId;
+  final String? catalogTopicId;
   const SectionTemplateRow(
       {required this.createdAtUtc,
       required this.updatedAtUtc,
@@ -644,7 +2307,9 @@ class SectionTemplateRow extends DataClass
       required this.plannedDurationUs,
       required this.position,
       this.description,
-      this.notes});
+      this.notes,
+      this.catalogCategoryId,
+      this.catalogTopicId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -664,6 +2329,12 @@ class SectionTemplateRow extends DataClass
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || catalogCategoryId != null) {
+      map['catalog_category_id'] = Variable<String>(catalogCategoryId);
+    }
+    if (!nullToAbsent || catalogTopicId != null) {
+      map['catalog_topic_id'] = Variable<String>(catalogTopicId);
     }
     return map;
   }
@@ -686,6 +2357,12 @@ class SectionTemplateRow extends DataClass
           : Value(description),
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      catalogCategoryId: catalogCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catalogCategoryId),
+      catalogTopicId: catalogTopicId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catalogTopicId),
     );
   }
 
@@ -704,6 +2381,9 @@ class SectionTemplateRow extends DataClass
       position: serializer.fromJson<int>(json['position']),
       description: serializer.fromJson<String?>(json['description']),
       notes: serializer.fromJson<String?>(json['notes']),
+      catalogCategoryId:
+          serializer.fromJson<String?>(json['catalogCategoryId']),
+      catalogTopicId: serializer.fromJson<String?>(json['catalogTopicId']),
     );
   }
   @override
@@ -721,6 +2401,8 @@ class SectionTemplateRow extends DataClass
       'position': serializer.toJson<int>(position),
       'description': serializer.toJson<String?>(description),
       'notes': serializer.toJson<String?>(notes),
+      'catalogCategoryId': serializer.toJson<String?>(catalogCategoryId),
+      'catalogTopicId': serializer.toJson<String?>(catalogTopicId),
     };
   }
 
@@ -735,7 +2417,9 @@ class SectionTemplateRow extends DataClass
           int? plannedDurationUs,
           int? position,
           Value<String?> description = const Value.absent(),
-          Value<String?> notes = const Value.absent()}) =>
+          Value<String?> notes = const Value.absent(),
+          Value<String?> catalogCategoryId = const Value.absent(),
+          Value<String?> catalogTopicId = const Value.absent()}) =>
       SectionTemplateRow(
         createdAtUtc: createdAtUtc ?? this.createdAtUtc,
         updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
@@ -749,6 +2433,11 @@ class SectionTemplateRow extends DataClass
         position: position ?? this.position,
         description: description.present ? description.value : this.description,
         notes: notes.present ? notes.value : this.notes,
+        catalogCategoryId: catalogCategoryId.present
+            ? catalogCategoryId.value
+            : this.catalogCategoryId,
+        catalogTopicId:
+            catalogTopicId.present ? catalogTopicId.value : this.catalogTopicId,
       );
   SectionTemplateRow copyWithCompanion(SectionTemplatesCompanion data) {
     return SectionTemplateRow(
@@ -774,6 +2463,12 @@ class SectionTemplateRow extends DataClass
       description:
           data.description.present ? data.description.value : this.description,
       notes: data.notes.present ? data.notes.value : this.notes,
+      catalogCategoryId: data.catalogCategoryId.present
+          ? data.catalogCategoryId.value
+          : this.catalogCategoryId,
+      catalogTopicId: data.catalogTopicId.present
+          ? data.catalogTopicId.value
+          : this.catalogTopicId,
     );
   }
 
@@ -790,7 +2485,9 @@ class SectionTemplateRow extends DataClass
           ..write('plannedDurationUs: $plannedDurationUs, ')
           ..write('position: $position, ')
           ..write('description: $description, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('catalogCategoryId: $catalogCategoryId, ')
+          ..write('catalogTopicId: $catalogTopicId')
           ..write(')'))
         .toString();
   }
@@ -807,7 +2504,9 @@ class SectionTemplateRow extends DataClass
       plannedDurationUs,
       position,
       description,
-      notes);
+      notes,
+      catalogCategoryId,
+      catalogTopicId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -822,7 +2521,9 @@ class SectionTemplateRow extends DataClass
           other.plannedDurationUs == this.plannedDurationUs &&
           other.position == this.position &&
           other.description == this.description &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.catalogCategoryId == this.catalogCategoryId &&
+          other.catalogTopicId == this.catalogTopicId);
 }
 
 class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
@@ -837,6 +2538,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
   final Value<int> position;
   final Value<String?> description;
   final Value<String?> notes;
+  final Value<String?> catalogCategoryId;
+  final Value<String?> catalogTopicId;
   final Value<int> rowid;
   const SectionTemplatesCompanion({
     this.createdAtUtc = const Value.absent(),
@@ -850,6 +2553,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
     this.position = const Value.absent(),
     this.description = const Value.absent(),
     this.notes = const Value.absent(),
+    this.catalogCategoryId = const Value.absent(),
+    this.catalogTopicId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SectionTemplatesCompanion.insert({
@@ -864,6 +2569,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
     required int position,
     this.description = const Value.absent(),
     this.notes = const Value.absent(),
+    this.catalogCategoryId = const Value.absent(),
+    this.catalogTopicId = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : createdAtUtc = Value(createdAtUtc),
         updatedAtUtc = Value(updatedAtUtc),
@@ -884,6 +2591,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
     Expression<int>? position,
     Expression<String>? description,
     Expression<String>? notes,
+    Expression<String>? catalogCategoryId,
+    Expression<String>? catalogTopicId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -898,6 +2607,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
       if (position != null) 'position': position,
       if (description != null) 'description': description,
       if (notes != null) 'notes': notes,
+      if (catalogCategoryId != null) 'catalog_category_id': catalogCategoryId,
+      if (catalogTopicId != null) 'catalog_topic_id': catalogTopicId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -914,6 +2625,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
       Value<int>? position,
       Value<String?>? description,
       Value<String?>? notes,
+      Value<String?>? catalogCategoryId,
+      Value<String?>? catalogTopicId,
       Value<int>? rowid}) {
     return SectionTemplatesCompanion(
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
@@ -927,6 +2640,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
       position: position ?? this.position,
       description: description ?? this.description,
       notes: notes ?? this.notes,
+      catalogCategoryId: catalogCategoryId ?? this.catalogCategoryId,
+      catalogTopicId: catalogTopicId ?? this.catalogTopicId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -967,6 +2682,12 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (catalogCategoryId.present) {
+      map['catalog_category_id'] = Variable<String>(catalogCategoryId.value);
+    }
+    if (catalogTopicId.present) {
+      map['catalog_topic_id'] = Variable<String>(catalogTopicId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -987,858 +2708,8 @@ class SectionTemplatesCompanion extends UpdateCompanion<SectionTemplateRow> {
           ..write('position: $position, ')
           ..write('description: $description, ')
           ..write('notes: $notes, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $ExercisesTable extends Exercises
-    with TableInfo<$ExercisesTable, ExerciseRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ExercisesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _createdAtUtcMeta =
-      const VerificationMeta('createdAtUtc');
-  @override
-  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
-      'created_at_utc', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _updatedAtUtcMeta =
-      const VerificationMeta('updatedAtUtc');
-  @override
-  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
-      'updated_at_utc', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _deletedAtUtcMeta =
-      const VerificationMeta('deletedAtUtc');
-  @override
-  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
-      'deleted_at_utc', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _revisionMeta =
-      const VerificationMeta('revision');
-  @override
-  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
-      'revision', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _progressionStartBpmMeta =
-      const VerificationMeta('progressionStartBpm');
-  @override
-  late final GeneratedColumn<int> progressionStartBpm = GeneratedColumn<int>(
-      'progression_start_bpm', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _progressionTargetBpmMeta =
-      const VerificationMeta('progressionTargetBpm');
-  @override
-  late final GeneratedColumn<int> progressionTargetBpm = GeneratedColumn<int>(
-      'progression_target_bpm', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _progressionIncrementBpmMeta =
-      const VerificationMeta('progressionIncrementBpm');
-  @override
-  late final GeneratedColumn<int> progressionIncrementBpm =
-      GeneratedColumn<int>('progression_increment_bpm', aliasedName, true,
-          type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _progressionCleanAttemptsRequiredMeta =
-      const VerificationMeta('progressionCleanAttemptsRequired');
-  @override
-  late final GeneratedColumn<int> progressionCleanAttemptsRequired =
-      GeneratedColumn<int>(
-          'progression_clean_attempts_required', aliasedName, true,
-          type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-      'name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _descriptionMeta =
-      const VerificationMeta('description');
-  @override
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-      'description', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _instructionsMeta =
-      const VerificationMeta('instructions');
-  @override
-  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
-      'instructions', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _defaultBpmMeta =
-      const VerificationMeta('defaultBpm');
-  @override
-  late final GeneratedColumn<int> defaultBpm = GeneratedColumn<int>(
-      'default_bpm', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _targetBpmMeta =
-      const VerificationMeta('targetBpm');
-  @override
-  late final GeneratedColumn<int> targetBpm = GeneratedColumn<int>(
-      'target_bpm', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _defaultFocusDurationUsMeta =
-      const VerificationMeta('defaultFocusDurationUs');
-  @override
-  late final GeneratedColumn<int> defaultFocusDurationUs = GeneratedColumn<int>(
-      'default_focus_duration_us', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _defaultTuningLabelMeta =
-      const VerificationMeta('defaultTuningLabel');
-  @override
-  late final GeneratedColumn<String> defaultTuningLabel =
-      GeneratedColumn<String>('default_tuning_label', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  @override
-  List<GeneratedColumn> get $columns => [
-        createdAtUtc,
-        updatedAtUtc,
-        deletedAtUtc,
-        revision,
-        progressionStartBpm,
-        progressionTargetBpm,
-        progressionIncrementBpm,
-        progressionCleanAttemptsRequired,
-        id,
-        name,
-        description,
-        instructions,
-        defaultBpm,
-        targetBpm,
-        defaultFocusDurationUs,
-        defaultTuningLabel
-      ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'exercises';
-  @override
-  VerificationContext validateIntegrity(Insertable<ExerciseRow> instance,
-      {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('created_at_utc')) {
-      context.handle(
-          _createdAtUtcMeta,
-          createdAtUtc.isAcceptableOrUnknown(
-              data['created_at_utc']!, _createdAtUtcMeta));
-    } else if (isInserting) {
-      context.missing(_createdAtUtcMeta);
-    }
-    if (data.containsKey('updated_at_utc')) {
-      context.handle(
-          _updatedAtUtcMeta,
-          updatedAtUtc.isAcceptableOrUnknown(
-              data['updated_at_utc']!, _updatedAtUtcMeta));
-    } else if (isInserting) {
-      context.missing(_updatedAtUtcMeta);
-    }
-    if (data.containsKey('deleted_at_utc')) {
-      context.handle(
-          _deletedAtUtcMeta,
-          deletedAtUtc.isAcceptableOrUnknown(
-              data['deleted_at_utc']!, _deletedAtUtcMeta));
-    }
-    if (data.containsKey('revision')) {
-      context.handle(_revisionMeta,
-          revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
-    }
-    if (data.containsKey('progression_start_bpm')) {
-      context.handle(
-          _progressionStartBpmMeta,
-          progressionStartBpm.isAcceptableOrUnknown(
-              data['progression_start_bpm']!, _progressionStartBpmMeta));
-    }
-    if (data.containsKey('progression_target_bpm')) {
-      context.handle(
-          _progressionTargetBpmMeta,
-          progressionTargetBpm.isAcceptableOrUnknown(
-              data['progression_target_bpm']!, _progressionTargetBpmMeta));
-    }
-    if (data.containsKey('progression_increment_bpm')) {
-      context.handle(
-          _progressionIncrementBpmMeta,
-          progressionIncrementBpm.isAcceptableOrUnknown(
-              data['progression_increment_bpm']!,
-              _progressionIncrementBpmMeta));
-    }
-    if (data.containsKey('progression_clean_attempts_required')) {
-      context.handle(
-          _progressionCleanAttemptsRequiredMeta,
-          progressionCleanAttemptsRequired.isAcceptableOrUnknown(
-              data['progression_clean_attempts_required']!,
-              _progressionCleanAttemptsRequiredMeta));
-    }
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('description')) {
-      context.handle(
-          _descriptionMeta,
-          description.isAcceptableOrUnknown(
-              data['description']!, _descriptionMeta));
-    }
-    if (data.containsKey('instructions')) {
-      context.handle(
-          _instructionsMeta,
-          instructions.isAcceptableOrUnknown(
-              data['instructions']!, _instructionsMeta));
-    }
-    if (data.containsKey('default_bpm')) {
-      context.handle(
-          _defaultBpmMeta,
-          defaultBpm.isAcceptableOrUnknown(
-              data['default_bpm']!, _defaultBpmMeta));
-    }
-    if (data.containsKey('target_bpm')) {
-      context.handle(_targetBpmMeta,
-          targetBpm.isAcceptableOrUnknown(data['target_bpm']!, _targetBpmMeta));
-    }
-    if (data.containsKey('default_focus_duration_us')) {
-      context.handle(
-          _defaultFocusDurationUsMeta,
-          defaultFocusDurationUs.isAcceptableOrUnknown(
-              data['default_focus_duration_us']!, _defaultFocusDurationUsMeta));
-    }
-    if (data.containsKey('default_tuning_label')) {
-      context.handle(
-          _defaultTuningLabelMeta,
-          defaultTuningLabel.isAcceptableOrUnknown(
-              data['default_tuning_label']!, _defaultTuningLabelMeta));
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  ExerciseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ExerciseRow(
-      createdAtUtc: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at_utc'])!,
-      updatedAtUtc: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_utc'])!,
-      deletedAtUtc: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at_utc']),
-      revision: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
-      progressionStartBpm: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}progression_start_bpm']),
-      progressionTargetBpm: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}progression_target_bpm']),
-      progressionIncrementBpm: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}progression_increment_bpm']),
-      progressionCleanAttemptsRequired: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}progression_clean_attempts_required']),
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      description: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description']),
-      instructions: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}instructions']),
-      defaultBpm: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}default_bpm']),
-      targetBpm: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}target_bpm']),
-      defaultFocusDurationUs: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}default_focus_duration_us']),
-      defaultTuningLabel: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}default_tuning_label']),
-    );
-  }
-
-  @override
-  $ExercisesTable createAlias(String alias) {
-    return $ExercisesTable(attachedDatabase, alias);
-  }
-}
-
-class ExerciseRow extends DataClass implements Insertable<ExerciseRow> {
-  final int createdAtUtc;
-  final int updatedAtUtc;
-  final int? deletedAtUtc;
-  final int revision;
-  final int? progressionStartBpm;
-  final int? progressionTargetBpm;
-  final int? progressionIncrementBpm;
-  final int? progressionCleanAttemptsRequired;
-  final String id;
-  final String name;
-  final String? description;
-  final String? instructions;
-  final int? defaultBpm;
-  final int? targetBpm;
-  final int? defaultFocusDurationUs;
-
-  /// Opaque free text: 'Standard', 'Drop D', 'D A D G A D'. Never parsed.
-  final String? defaultTuningLabel;
-  const ExerciseRow(
-      {required this.createdAtUtc,
-      required this.updatedAtUtc,
-      this.deletedAtUtc,
-      required this.revision,
-      this.progressionStartBpm,
-      this.progressionTargetBpm,
-      this.progressionIncrementBpm,
-      this.progressionCleanAttemptsRequired,
-      required this.id,
-      required this.name,
-      this.description,
-      this.instructions,
-      this.defaultBpm,
-      this.targetBpm,
-      this.defaultFocusDurationUs,
-      this.defaultTuningLabel});
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['created_at_utc'] = Variable<int>(createdAtUtc);
-    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
-    if (!nullToAbsent || deletedAtUtc != null) {
-      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
-    }
-    map['revision'] = Variable<int>(revision);
-    if (!nullToAbsent || progressionStartBpm != null) {
-      map['progression_start_bpm'] = Variable<int>(progressionStartBpm);
-    }
-    if (!nullToAbsent || progressionTargetBpm != null) {
-      map['progression_target_bpm'] = Variable<int>(progressionTargetBpm);
-    }
-    if (!nullToAbsent || progressionIncrementBpm != null) {
-      map['progression_increment_bpm'] = Variable<int>(progressionIncrementBpm);
-    }
-    if (!nullToAbsent || progressionCleanAttemptsRequired != null) {
-      map['progression_clean_attempts_required'] =
-          Variable<int>(progressionCleanAttemptsRequired);
-    }
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || description != null) {
-      map['description'] = Variable<String>(description);
-    }
-    if (!nullToAbsent || instructions != null) {
-      map['instructions'] = Variable<String>(instructions);
-    }
-    if (!nullToAbsent || defaultBpm != null) {
-      map['default_bpm'] = Variable<int>(defaultBpm);
-    }
-    if (!nullToAbsent || targetBpm != null) {
-      map['target_bpm'] = Variable<int>(targetBpm);
-    }
-    if (!nullToAbsent || defaultFocusDurationUs != null) {
-      map['default_focus_duration_us'] = Variable<int>(defaultFocusDurationUs);
-    }
-    if (!nullToAbsent || defaultTuningLabel != null) {
-      map['default_tuning_label'] = Variable<String>(defaultTuningLabel);
-    }
-    return map;
-  }
-
-  ExercisesCompanion toCompanion(bool nullToAbsent) {
-    return ExercisesCompanion(
-      createdAtUtc: Value(createdAtUtc),
-      updatedAtUtc: Value(updatedAtUtc),
-      deletedAtUtc: deletedAtUtc == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAtUtc),
-      revision: Value(revision),
-      progressionStartBpm: progressionStartBpm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(progressionStartBpm),
-      progressionTargetBpm: progressionTargetBpm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(progressionTargetBpm),
-      progressionIncrementBpm: progressionIncrementBpm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(progressionIncrementBpm),
-      progressionCleanAttemptsRequired:
-          progressionCleanAttemptsRequired == null && nullToAbsent
-              ? const Value.absent()
-              : Value(progressionCleanAttemptsRequired),
-      id: Value(id),
-      name: Value(name),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-      instructions: instructions == null && nullToAbsent
-          ? const Value.absent()
-          : Value(instructions),
-      defaultBpm: defaultBpm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(defaultBpm),
-      targetBpm: targetBpm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(targetBpm),
-      defaultFocusDurationUs: defaultFocusDurationUs == null && nullToAbsent
-          ? const Value.absent()
-          : Value(defaultFocusDurationUs),
-      defaultTuningLabel: defaultTuningLabel == null && nullToAbsent
-          ? const Value.absent()
-          : Value(defaultTuningLabel),
-    );
-  }
-
-  factory ExerciseRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ExerciseRow(
-      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
-      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
-      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
-      revision: serializer.fromJson<int>(json['revision']),
-      progressionStartBpm:
-          serializer.fromJson<int?>(json['progressionStartBpm']),
-      progressionTargetBpm:
-          serializer.fromJson<int?>(json['progressionTargetBpm']),
-      progressionIncrementBpm:
-          serializer.fromJson<int?>(json['progressionIncrementBpm']),
-      progressionCleanAttemptsRequired:
-          serializer.fromJson<int?>(json['progressionCleanAttemptsRequired']),
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      description: serializer.fromJson<String?>(json['description']),
-      instructions: serializer.fromJson<String?>(json['instructions']),
-      defaultBpm: serializer.fromJson<int?>(json['defaultBpm']),
-      targetBpm: serializer.fromJson<int?>(json['targetBpm']),
-      defaultFocusDurationUs:
-          serializer.fromJson<int?>(json['defaultFocusDurationUs']),
-      defaultTuningLabel:
-          serializer.fromJson<String?>(json['defaultTuningLabel']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
-      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
-      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
-      'revision': serializer.toJson<int>(revision),
-      'progressionStartBpm': serializer.toJson<int?>(progressionStartBpm),
-      'progressionTargetBpm': serializer.toJson<int?>(progressionTargetBpm),
-      'progressionIncrementBpm':
-          serializer.toJson<int?>(progressionIncrementBpm),
-      'progressionCleanAttemptsRequired':
-          serializer.toJson<int?>(progressionCleanAttemptsRequired),
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'description': serializer.toJson<String?>(description),
-      'instructions': serializer.toJson<String?>(instructions),
-      'defaultBpm': serializer.toJson<int?>(defaultBpm),
-      'targetBpm': serializer.toJson<int?>(targetBpm),
-      'defaultFocusDurationUs': serializer.toJson<int?>(defaultFocusDurationUs),
-      'defaultTuningLabel': serializer.toJson<String?>(defaultTuningLabel),
-    };
-  }
-
-  ExerciseRow copyWith(
-          {int? createdAtUtc,
-          int? updatedAtUtc,
-          Value<int?> deletedAtUtc = const Value.absent(),
-          int? revision,
-          Value<int?> progressionStartBpm = const Value.absent(),
-          Value<int?> progressionTargetBpm = const Value.absent(),
-          Value<int?> progressionIncrementBpm = const Value.absent(),
-          Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
-          String? id,
-          String? name,
-          Value<String?> description = const Value.absent(),
-          Value<String?> instructions = const Value.absent(),
-          Value<int?> defaultBpm = const Value.absent(),
-          Value<int?> targetBpm = const Value.absent(),
-          Value<int?> defaultFocusDurationUs = const Value.absent(),
-          Value<String?> defaultTuningLabel = const Value.absent()}) =>
-      ExerciseRow(
-        createdAtUtc: createdAtUtc ?? this.createdAtUtc,
-        updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
-        deletedAtUtc:
-            deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
-        revision: revision ?? this.revision,
-        progressionStartBpm: progressionStartBpm.present
-            ? progressionStartBpm.value
-            : this.progressionStartBpm,
-        progressionTargetBpm: progressionTargetBpm.present
-            ? progressionTargetBpm.value
-            : this.progressionTargetBpm,
-        progressionIncrementBpm: progressionIncrementBpm.present
-            ? progressionIncrementBpm.value
-            : this.progressionIncrementBpm,
-        progressionCleanAttemptsRequired:
-            progressionCleanAttemptsRequired.present
-                ? progressionCleanAttemptsRequired.value
-                : this.progressionCleanAttemptsRequired,
-        id: id ?? this.id,
-        name: name ?? this.name,
-        description: description.present ? description.value : this.description,
-        instructions:
-            instructions.present ? instructions.value : this.instructions,
-        defaultBpm: defaultBpm.present ? defaultBpm.value : this.defaultBpm,
-        targetBpm: targetBpm.present ? targetBpm.value : this.targetBpm,
-        defaultFocusDurationUs: defaultFocusDurationUs.present
-            ? defaultFocusDurationUs.value
-            : this.defaultFocusDurationUs,
-        defaultTuningLabel: defaultTuningLabel.present
-            ? defaultTuningLabel.value
-            : this.defaultTuningLabel,
-      );
-  ExerciseRow copyWithCompanion(ExercisesCompanion data) {
-    return ExerciseRow(
-      createdAtUtc: data.createdAtUtc.present
-          ? data.createdAtUtc.value
-          : this.createdAtUtc,
-      updatedAtUtc: data.updatedAtUtc.present
-          ? data.updatedAtUtc.value
-          : this.updatedAtUtc,
-      deletedAtUtc: data.deletedAtUtc.present
-          ? data.deletedAtUtc.value
-          : this.deletedAtUtc,
-      revision: data.revision.present ? data.revision.value : this.revision,
-      progressionStartBpm: data.progressionStartBpm.present
-          ? data.progressionStartBpm.value
-          : this.progressionStartBpm,
-      progressionTargetBpm: data.progressionTargetBpm.present
-          ? data.progressionTargetBpm.value
-          : this.progressionTargetBpm,
-      progressionIncrementBpm: data.progressionIncrementBpm.present
-          ? data.progressionIncrementBpm.value
-          : this.progressionIncrementBpm,
-      progressionCleanAttemptsRequired:
-          data.progressionCleanAttemptsRequired.present
-              ? data.progressionCleanAttemptsRequired.value
-              : this.progressionCleanAttemptsRequired,
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      description:
-          data.description.present ? data.description.value : this.description,
-      instructions: data.instructions.present
-          ? data.instructions.value
-          : this.instructions,
-      defaultBpm:
-          data.defaultBpm.present ? data.defaultBpm.value : this.defaultBpm,
-      targetBpm: data.targetBpm.present ? data.targetBpm.value : this.targetBpm,
-      defaultFocusDurationUs: data.defaultFocusDurationUs.present
-          ? data.defaultFocusDurationUs.value
-          : this.defaultFocusDurationUs,
-      defaultTuningLabel: data.defaultTuningLabel.present
-          ? data.defaultTuningLabel.value
-          : this.defaultTuningLabel,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExerciseRow(')
-          ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('updatedAtUtc: $updatedAtUtc, ')
-          ..write('deletedAtUtc: $deletedAtUtc, ')
-          ..write('revision: $revision, ')
-          ..write('progressionStartBpm: $progressionStartBpm, ')
-          ..write('progressionTargetBpm: $progressionTargetBpm, ')
-          ..write('progressionIncrementBpm: $progressionIncrementBpm, ')
-          ..write(
-              'progressionCleanAttemptsRequired: $progressionCleanAttemptsRequired, ')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('description: $description, ')
-          ..write('instructions: $instructions, ')
-          ..write('defaultBpm: $defaultBpm, ')
-          ..write('targetBpm: $targetBpm, ')
-          ..write('defaultFocusDurationUs: $defaultFocusDurationUs, ')
-          ..write('defaultTuningLabel: $defaultTuningLabel')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      createdAtUtc,
-      updatedAtUtc,
-      deletedAtUtc,
-      revision,
-      progressionStartBpm,
-      progressionTargetBpm,
-      progressionIncrementBpm,
-      progressionCleanAttemptsRequired,
-      id,
-      name,
-      description,
-      instructions,
-      defaultBpm,
-      targetBpm,
-      defaultFocusDurationUs,
-      defaultTuningLabel);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ExerciseRow &&
-          other.createdAtUtc == this.createdAtUtc &&
-          other.updatedAtUtc == this.updatedAtUtc &&
-          other.deletedAtUtc == this.deletedAtUtc &&
-          other.revision == this.revision &&
-          other.progressionStartBpm == this.progressionStartBpm &&
-          other.progressionTargetBpm == this.progressionTargetBpm &&
-          other.progressionIncrementBpm == this.progressionIncrementBpm &&
-          other.progressionCleanAttemptsRequired ==
-              this.progressionCleanAttemptsRequired &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.description == this.description &&
-          other.instructions == this.instructions &&
-          other.defaultBpm == this.defaultBpm &&
-          other.targetBpm == this.targetBpm &&
-          other.defaultFocusDurationUs == this.defaultFocusDurationUs &&
-          other.defaultTuningLabel == this.defaultTuningLabel);
-}
-
-class ExercisesCompanion extends UpdateCompanion<ExerciseRow> {
-  final Value<int> createdAtUtc;
-  final Value<int> updatedAtUtc;
-  final Value<int?> deletedAtUtc;
-  final Value<int> revision;
-  final Value<int?> progressionStartBpm;
-  final Value<int?> progressionTargetBpm;
-  final Value<int?> progressionIncrementBpm;
-  final Value<int?> progressionCleanAttemptsRequired;
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String?> description;
-  final Value<String?> instructions;
-  final Value<int?> defaultBpm;
-  final Value<int?> targetBpm;
-  final Value<int?> defaultFocusDurationUs;
-  final Value<String?> defaultTuningLabel;
-  final Value<int> rowid;
-  const ExercisesCompanion({
-    this.createdAtUtc = const Value.absent(),
-    this.updatedAtUtc = const Value.absent(),
-    this.deletedAtUtc = const Value.absent(),
-    this.revision = const Value.absent(),
-    this.progressionStartBpm = const Value.absent(),
-    this.progressionTargetBpm = const Value.absent(),
-    this.progressionIncrementBpm = const Value.absent(),
-    this.progressionCleanAttemptsRequired = const Value.absent(),
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.description = const Value.absent(),
-    this.instructions = const Value.absent(),
-    this.defaultBpm = const Value.absent(),
-    this.targetBpm = const Value.absent(),
-    this.defaultFocusDurationUs = const Value.absent(),
-    this.defaultTuningLabel = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ExercisesCompanion.insert({
-    required int createdAtUtc,
-    required int updatedAtUtc,
-    this.deletedAtUtc = const Value.absent(),
-    this.revision = const Value.absent(),
-    this.progressionStartBpm = const Value.absent(),
-    this.progressionTargetBpm = const Value.absent(),
-    this.progressionIncrementBpm = const Value.absent(),
-    this.progressionCleanAttemptsRequired = const Value.absent(),
-    required String id,
-    required String name,
-    this.description = const Value.absent(),
-    this.instructions = const Value.absent(),
-    this.defaultBpm = const Value.absent(),
-    this.targetBpm = const Value.absent(),
-    this.defaultFocusDurationUs = const Value.absent(),
-    this.defaultTuningLabel = const Value.absent(),
-    this.rowid = const Value.absent(),
-  })  : createdAtUtc = Value(createdAtUtc),
-        updatedAtUtc = Value(updatedAtUtc),
-        id = Value(id),
-        name = Value(name);
-  static Insertable<ExerciseRow> custom({
-    Expression<int>? createdAtUtc,
-    Expression<int>? updatedAtUtc,
-    Expression<int>? deletedAtUtc,
-    Expression<int>? revision,
-    Expression<int>? progressionStartBpm,
-    Expression<int>? progressionTargetBpm,
-    Expression<int>? progressionIncrementBpm,
-    Expression<int>? progressionCleanAttemptsRequired,
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? description,
-    Expression<String>? instructions,
-    Expression<int>? defaultBpm,
-    Expression<int>? targetBpm,
-    Expression<int>? defaultFocusDurationUs,
-    Expression<String>? defaultTuningLabel,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
-      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
-      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
-      if (revision != null) 'revision': revision,
-      if (progressionStartBpm != null)
-        'progression_start_bpm': progressionStartBpm,
-      if (progressionTargetBpm != null)
-        'progression_target_bpm': progressionTargetBpm,
-      if (progressionIncrementBpm != null)
-        'progression_increment_bpm': progressionIncrementBpm,
-      if (progressionCleanAttemptsRequired != null)
-        'progression_clean_attempts_required': progressionCleanAttemptsRequired,
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (description != null) 'description': description,
-      if (instructions != null) 'instructions': instructions,
-      if (defaultBpm != null) 'default_bpm': defaultBpm,
-      if (targetBpm != null) 'target_bpm': targetBpm,
-      if (defaultFocusDurationUs != null)
-        'default_focus_duration_us': defaultFocusDurationUs,
-      if (defaultTuningLabel != null)
-        'default_tuning_label': defaultTuningLabel,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ExercisesCompanion copyWith(
-      {Value<int>? createdAtUtc,
-      Value<int>? updatedAtUtc,
-      Value<int?>? deletedAtUtc,
-      Value<int>? revision,
-      Value<int?>? progressionStartBpm,
-      Value<int?>? progressionTargetBpm,
-      Value<int?>? progressionIncrementBpm,
-      Value<int?>? progressionCleanAttemptsRequired,
-      Value<String>? id,
-      Value<String>? name,
-      Value<String?>? description,
-      Value<String?>? instructions,
-      Value<int?>? defaultBpm,
-      Value<int?>? targetBpm,
-      Value<int?>? defaultFocusDurationUs,
-      Value<String?>? defaultTuningLabel,
-      Value<int>? rowid}) {
-    return ExercisesCompanion(
-      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
-      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
-      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
-      revision: revision ?? this.revision,
-      progressionStartBpm: progressionStartBpm ?? this.progressionStartBpm,
-      progressionTargetBpm: progressionTargetBpm ?? this.progressionTargetBpm,
-      progressionIncrementBpm:
-          progressionIncrementBpm ?? this.progressionIncrementBpm,
-      progressionCleanAttemptsRequired: progressionCleanAttemptsRequired ??
-          this.progressionCleanAttemptsRequired,
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
-      instructions: instructions ?? this.instructions,
-      defaultBpm: defaultBpm ?? this.defaultBpm,
-      targetBpm: targetBpm ?? this.targetBpm,
-      defaultFocusDurationUs:
-          defaultFocusDurationUs ?? this.defaultFocusDurationUs,
-      defaultTuningLabel: defaultTuningLabel ?? this.defaultTuningLabel,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (createdAtUtc.present) {
-      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
-    }
-    if (updatedAtUtc.present) {
-      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
-    }
-    if (deletedAtUtc.present) {
-      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
-    }
-    if (revision.present) {
-      map['revision'] = Variable<int>(revision.value);
-    }
-    if (progressionStartBpm.present) {
-      map['progression_start_bpm'] = Variable<int>(progressionStartBpm.value);
-    }
-    if (progressionTargetBpm.present) {
-      map['progression_target_bpm'] = Variable<int>(progressionTargetBpm.value);
-    }
-    if (progressionIncrementBpm.present) {
-      map['progression_increment_bpm'] =
-          Variable<int>(progressionIncrementBpm.value);
-    }
-    if (progressionCleanAttemptsRequired.present) {
-      map['progression_clean_attempts_required'] =
-          Variable<int>(progressionCleanAttemptsRequired.value);
-    }
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
-    }
-    if (instructions.present) {
-      map['instructions'] = Variable<String>(instructions.value);
-    }
-    if (defaultBpm.present) {
-      map['default_bpm'] = Variable<int>(defaultBpm.value);
-    }
-    if (targetBpm.present) {
-      map['target_bpm'] = Variable<int>(targetBpm.value);
-    }
-    if (defaultFocusDurationUs.present) {
-      map['default_focus_duration_us'] =
-          Variable<int>(defaultFocusDurationUs.value);
-    }
-    if (defaultTuningLabel.present) {
-      map['default_tuning_label'] = Variable<String>(defaultTuningLabel.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExercisesCompanion(')
-          ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('updatedAtUtc: $updatedAtUtc, ')
-          ..write('deletedAtUtc: $deletedAtUtc, ')
-          ..write('revision: $revision, ')
-          ..write('progressionStartBpm: $progressionStartBpm, ')
-          ..write('progressionTargetBpm: $progressionTargetBpm, ')
-          ..write('progressionIncrementBpm: $progressionIncrementBpm, ')
-          ..write(
-              'progressionCleanAttemptsRequired: $progressionCleanAttemptsRequired, ')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('description: $description, ')
-          ..write('instructions: $instructions, ')
-          ..write('defaultBpm: $defaultBpm, ')
-          ..write('targetBpm: $targetBpm, ')
-          ..write('defaultFocusDurationUs: $defaultFocusDurationUs, ')
-          ..write('defaultTuningLabel: $defaultTuningLabel, ')
+          ..write('catalogCategoryId: $catalogCategoryId, ')
+          ..write('catalogTopicId: $catalogTopicId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5411,6 +6282,18 @@ class $AttemptAssessmentsTable extends AttemptAssessments
   late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
       'outcome', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _fatigueRatingMeta =
+      const VerificationMeta('fatigueRating');
+  @override
+  late final GeneratedColumn<int> fatigueRating = GeneratedColumn<int>(
+      'fatigue_rating', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _qualityScoreMeta =
+      const VerificationMeta('qualityScore');
+  @override
+  late final GeneratedColumn<int> qualityScore = GeneratedColumn<int>(
+      'quality_score', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         createdAtUtc,
@@ -5419,7 +6302,9 @@ class $AttemptAssessmentsTable extends AttemptAssessments
         revision,
         id,
         exerciseAttemptId,
-        outcome
+        outcome,
+        fatigueRating,
+        qualityScore
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5477,6 +6362,18 @@ class $AttemptAssessmentsTable extends AttemptAssessments
     } else if (isInserting) {
       context.missing(_outcomeMeta);
     }
+    if (data.containsKey('fatigue_rating')) {
+      context.handle(
+          _fatigueRatingMeta,
+          fatigueRating.isAcceptableOrUnknown(
+              data['fatigue_rating']!, _fatigueRatingMeta));
+    }
+    if (data.containsKey('quality_score')) {
+      context.handle(
+          _qualityScoreMeta,
+          qualityScore.isAcceptableOrUnknown(
+              data['quality_score']!, _qualityScoreMeta));
+    }
     return context;
   }
 
@@ -5500,6 +6397,10 @@ class $AttemptAssessmentsTable extends AttemptAssessments
           DriftSqlType.string, data['${effectivePrefix}exercise_attempt_id'])!,
       outcome: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}outcome'])!,
+      fatigueRating: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}fatigue_rating']),
+      qualityScore: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}quality_score']),
     );
   }
 
@@ -5520,6 +6421,11 @@ class AttemptAssessmentRow extends DataClass
 
   /// Stored as the enum's `name`.
   final String outcome;
+
+  /// Optional per-attempt ratings, 1..5. Null is normal and always allowed:
+  /// an attempt recorded before these existed simply has neither. Added in v4.
+  final int? fatigueRating;
+  final int? qualityScore;
   const AttemptAssessmentRow(
       {required this.createdAtUtc,
       required this.updatedAtUtc,
@@ -5527,7 +6433,9 @@ class AttemptAssessmentRow extends DataClass
       required this.revision,
       required this.id,
       required this.exerciseAttemptId,
-      required this.outcome});
+      required this.outcome,
+      this.fatigueRating,
+      this.qualityScore});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -5540,6 +6448,12 @@ class AttemptAssessmentRow extends DataClass
     map['id'] = Variable<String>(id);
     map['exercise_attempt_id'] = Variable<String>(exerciseAttemptId);
     map['outcome'] = Variable<String>(outcome);
+    if (!nullToAbsent || fatigueRating != null) {
+      map['fatigue_rating'] = Variable<int>(fatigueRating);
+    }
+    if (!nullToAbsent || qualityScore != null) {
+      map['quality_score'] = Variable<int>(qualityScore);
+    }
     return map;
   }
 
@@ -5554,6 +6468,12 @@ class AttemptAssessmentRow extends DataClass
       id: Value(id),
       exerciseAttemptId: Value(exerciseAttemptId),
       outcome: Value(outcome),
+      fatigueRating: fatigueRating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fatigueRating),
+      qualityScore: qualityScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(qualityScore),
     );
   }
 
@@ -5568,6 +6488,8 @@ class AttemptAssessmentRow extends DataClass
       id: serializer.fromJson<String>(json['id']),
       exerciseAttemptId: serializer.fromJson<String>(json['exerciseAttemptId']),
       outcome: serializer.fromJson<String>(json['outcome']),
+      fatigueRating: serializer.fromJson<int?>(json['fatigueRating']),
+      qualityScore: serializer.fromJson<int?>(json['qualityScore']),
     );
   }
   @override
@@ -5581,6 +6503,8 @@ class AttemptAssessmentRow extends DataClass
       'id': serializer.toJson<String>(id),
       'exerciseAttemptId': serializer.toJson<String>(exerciseAttemptId),
       'outcome': serializer.toJson<String>(outcome),
+      'fatigueRating': serializer.toJson<int?>(fatigueRating),
+      'qualityScore': serializer.toJson<int?>(qualityScore),
     };
   }
 
@@ -5591,7 +6515,9 @@ class AttemptAssessmentRow extends DataClass
           int? revision,
           String? id,
           String? exerciseAttemptId,
-          String? outcome}) =>
+          String? outcome,
+          Value<int?> fatigueRating = const Value.absent(),
+          Value<int?> qualityScore = const Value.absent()}) =>
       AttemptAssessmentRow(
         createdAtUtc: createdAtUtc ?? this.createdAtUtc,
         updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
@@ -5601,6 +6527,10 @@ class AttemptAssessmentRow extends DataClass
         id: id ?? this.id,
         exerciseAttemptId: exerciseAttemptId ?? this.exerciseAttemptId,
         outcome: outcome ?? this.outcome,
+        fatigueRating:
+            fatigueRating.present ? fatigueRating.value : this.fatigueRating,
+        qualityScore:
+            qualityScore.present ? qualityScore.value : this.qualityScore,
       );
   AttemptAssessmentRow copyWithCompanion(AttemptAssessmentsCompanion data) {
     return AttemptAssessmentRow(
@@ -5619,6 +6549,12 @@ class AttemptAssessmentRow extends DataClass
           ? data.exerciseAttemptId.value
           : this.exerciseAttemptId,
       outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      fatigueRating: data.fatigueRating.present
+          ? data.fatigueRating.value
+          : this.fatigueRating,
+      qualityScore: data.qualityScore.present
+          ? data.qualityScore.value
+          : this.qualityScore,
     );
   }
 
@@ -5631,14 +6567,16 @@ class AttemptAssessmentRow extends DataClass
           ..write('revision: $revision, ')
           ..write('id: $id, ')
           ..write('exerciseAttemptId: $exerciseAttemptId, ')
-          ..write('outcome: $outcome')
+          ..write('outcome: $outcome, ')
+          ..write('fatigueRating: $fatigueRating, ')
+          ..write('qualityScore: $qualityScore')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(createdAtUtc, updatedAtUtc, deletedAtUtc,
-      revision, id, exerciseAttemptId, outcome);
+      revision, id, exerciseAttemptId, outcome, fatigueRating, qualityScore);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5649,7 +6587,9 @@ class AttemptAssessmentRow extends DataClass
           other.revision == this.revision &&
           other.id == this.id &&
           other.exerciseAttemptId == this.exerciseAttemptId &&
-          other.outcome == this.outcome);
+          other.outcome == this.outcome &&
+          other.fatigueRating == this.fatigueRating &&
+          other.qualityScore == this.qualityScore);
 }
 
 class AttemptAssessmentsCompanion
@@ -5661,6 +6601,8 @@ class AttemptAssessmentsCompanion
   final Value<String> id;
   final Value<String> exerciseAttemptId;
   final Value<String> outcome;
+  final Value<int?> fatigueRating;
+  final Value<int?> qualityScore;
   final Value<int> rowid;
   const AttemptAssessmentsCompanion({
     this.createdAtUtc = const Value.absent(),
@@ -5670,6 +6612,8 @@ class AttemptAssessmentsCompanion
     this.id = const Value.absent(),
     this.exerciseAttemptId = const Value.absent(),
     this.outcome = const Value.absent(),
+    this.fatigueRating = const Value.absent(),
+    this.qualityScore = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttemptAssessmentsCompanion.insert({
@@ -5680,6 +6624,8 @@ class AttemptAssessmentsCompanion
     required String id,
     required String exerciseAttemptId,
     required String outcome,
+    this.fatigueRating = const Value.absent(),
+    this.qualityScore = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : createdAtUtc = Value(createdAtUtc),
         updatedAtUtc = Value(updatedAtUtc),
@@ -5694,6 +6640,8 @@ class AttemptAssessmentsCompanion
     Expression<String>? id,
     Expression<String>? exerciseAttemptId,
     Expression<String>? outcome,
+    Expression<int>? fatigueRating,
+    Expression<int>? qualityScore,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5704,6 +6652,8 @@ class AttemptAssessmentsCompanion
       if (id != null) 'id': id,
       if (exerciseAttemptId != null) 'exercise_attempt_id': exerciseAttemptId,
       if (outcome != null) 'outcome': outcome,
+      if (fatigueRating != null) 'fatigue_rating': fatigueRating,
+      if (qualityScore != null) 'quality_score': qualityScore,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5716,6 +6666,8 @@ class AttemptAssessmentsCompanion
       Value<String>? id,
       Value<String>? exerciseAttemptId,
       Value<String>? outcome,
+      Value<int?>? fatigueRating,
+      Value<int?>? qualityScore,
       Value<int>? rowid}) {
     return AttemptAssessmentsCompanion(
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
@@ -5725,6 +6677,8 @@ class AttemptAssessmentsCompanion
       id: id ?? this.id,
       exerciseAttemptId: exerciseAttemptId ?? this.exerciseAttemptId,
       outcome: outcome ?? this.outcome,
+      fatigueRating: fatigueRating ?? this.fatigueRating,
+      qualityScore: qualityScore ?? this.qualityScore,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5753,6 +6707,12 @@ class AttemptAssessmentsCompanion
     if (outcome.present) {
       map['outcome'] = Variable<String>(outcome.value);
     }
+    if (fatigueRating.present) {
+      map['fatigue_rating'] = Variable<int>(fatigueRating.value);
+    }
+    if (qualityScore.present) {
+      map['quality_score'] = Variable<int>(qualityScore.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5769,6 +6729,8 @@ class AttemptAssessmentsCompanion
           ..write('id: $id, ')
           ..write('exerciseAttemptId: $exerciseAttemptId, ')
           ..write('outcome: $outcome, ')
+          ..write('fatigueRating: $fatigueRating, ')
+          ..write('qualityScore: $qualityScore, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6460,6 +7422,12 @@ class $SettingsRowsTable extends SettingsRows
           type: DriftSqlType.string,
           requiredDuringInsert: false,
           defaultValue: const Constant('studio_click'));
+  static const VerificationMeta _practiceFieldsMeta =
+      const VerificationMeta('practiceFields');
+  @override
+  late final GeneratedColumn<String> practiceFields = GeneratedColumn<String>(
+      'practice_fields', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -6467,7 +7435,8 @@ class $SettingsRowsTable extends SettingsRows
         themeId,
         keepScreenOn,
         metronomeBpm,
-        metronomeSoundPackId
+        metronomeSoundPackId,
+        practiceFields
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6516,6 +7485,12 @@ class $SettingsRowsTable extends SettingsRows
           metronomeSoundPackId.isAcceptableOrUnknown(
               data['metronome_sound_pack_id']!, _metronomeSoundPackIdMeta));
     }
+    if (data.containsKey('practice_fields')) {
+      context.handle(
+          _practiceFieldsMeta,
+          practiceFields.isAcceptableOrUnknown(
+              data['practice_fields']!, _practiceFieldsMeta));
+    }
     return context;
   }
 
@@ -6539,6 +7514,8 @@ class $SettingsRowsTable extends SettingsRows
       metronomeSoundPackId: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}metronome_sound_pack_id'])!,
+      practiceFields: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}practice_fields']),
     );
   }
 
@@ -6564,13 +7541,19 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   /// Which metronome voice to use. Independent of [themeId] — a visual theme
   /// and a click sound are separate choices. Added in schema v3.
   final String metronomeSoundPackId;
+
+  /// Which optional practice fields are visible, as a comma-separated flag
+  /// list. Null means never saved, which takes the shipped defaults. Added in
+  /// schema v4.
+  final String? practiceFields;
   const SettingsRow(
       {required this.id,
       required this.sectionCompletionMode,
       required this.themeId,
       required this.keepScreenOn,
       required this.metronomeBpm,
-      required this.metronomeSoundPackId});
+      required this.metronomeSoundPackId,
+      this.practiceFields});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6580,6 +7563,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['keep_screen_on'] = Variable<bool>(keepScreenOn);
     map['metronome_bpm'] = Variable<int>(metronomeBpm);
     map['metronome_sound_pack_id'] = Variable<String>(metronomeSoundPackId);
+    if (!nullToAbsent || practiceFields != null) {
+      map['practice_fields'] = Variable<String>(practiceFields);
+    }
     return map;
   }
 
@@ -6591,6 +7577,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       keepScreenOn: Value(keepScreenOn),
       metronomeBpm: Value(metronomeBpm),
       metronomeSoundPackId: Value(metronomeSoundPackId),
+      practiceFields: practiceFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(practiceFields),
     );
   }
 
@@ -6606,6 +7595,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       metronomeBpm: serializer.fromJson<int>(json['metronomeBpm']),
       metronomeSoundPackId:
           serializer.fromJson<String>(json['metronomeSoundPackId']),
+      practiceFields: serializer.fromJson<String?>(json['practiceFields']),
     );
   }
   @override
@@ -6618,6 +7608,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'keepScreenOn': serializer.toJson<bool>(keepScreenOn),
       'metronomeBpm': serializer.toJson<int>(metronomeBpm),
       'metronomeSoundPackId': serializer.toJson<String>(metronomeSoundPackId),
+      'practiceFields': serializer.toJson<String?>(practiceFields),
     };
   }
 
@@ -6627,7 +7618,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           String? themeId,
           bool? keepScreenOn,
           int? metronomeBpm,
-          String? metronomeSoundPackId}) =>
+          String? metronomeSoundPackId,
+          Value<String?> practiceFields = const Value.absent()}) =>
       SettingsRow(
         id: id ?? this.id,
         sectionCompletionMode:
@@ -6636,6 +7628,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         keepScreenOn: keepScreenOn ?? this.keepScreenOn,
         metronomeBpm: metronomeBpm ?? this.metronomeBpm,
         metronomeSoundPackId: metronomeSoundPackId ?? this.metronomeSoundPackId,
+        practiceFields:
+            practiceFields.present ? practiceFields.value : this.practiceFields,
       );
   SettingsRow copyWithCompanion(SettingsRowsCompanion data) {
     return SettingsRow(
@@ -6653,6 +7647,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       metronomeSoundPackId: data.metronomeSoundPackId.present
           ? data.metronomeSoundPackId.value
           : this.metronomeSoundPackId,
+      practiceFields: data.practiceFields.present
+          ? data.practiceFields.value
+          : this.practiceFields,
     );
   }
 
@@ -6664,14 +7661,15 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('themeId: $themeId, ')
           ..write('keepScreenOn: $keepScreenOn, ')
           ..write('metronomeBpm: $metronomeBpm, ')
-          ..write('metronomeSoundPackId: $metronomeSoundPackId')
+          ..write('metronomeSoundPackId: $metronomeSoundPackId, ')
+          ..write('practiceFields: $practiceFields')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(id, sectionCompletionMode, themeId,
-      keepScreenOn, metronomeBpm, metronomeSoundPackId);
+      keepScreenOn, metronomeBpm, metronomeSoundPackId, practiceFields);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6681,7 +7679,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.themeId == this.themeId &&
           other.keepScreenOn == this.keepScreenOn &&
           other.metronomeBpm == this.metronomeBpm &&
-          other.metronomeSoundPackId == this.metronomeSoundPackId);
+          other.metronomeSoundPackId == this.metronomeSoundPackId &&
+          other.practiceFields == this.practiceFields);
 }
 
 class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
@@ -6691,6 +7690,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<bool> keepScreenOn;
   final Value<int> metronomeBpm;
   final Value<String> metronomeSoundPackId;
+  final Value<String?> practiceFields;
   const SettingsRowsCompanion({
     this.id = const Value.absent(),
     this.sectionCompletionMode = const Value.absent(),
@@ -6698,6 +7698,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     this.keepScreenOn = const Value.absent(),
     this.metronomeBpm = const Value.absent(),
     this.metronomeSoundPackId = const Value.absent(),
+    this.practiceFields = const Value.absent(),
   });
   SettingsRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -6706,6 +7707,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     required bool keepScreenOn,
     this.metronomeBpm = const Value.absent(),
     this.metronomeSoundPackId = const Value.absent(),
+    this.practiceFields = const Value.absent(),
   })  : sectionCompletionMode = Value(sectionCompletionMode),
         themeId = Value(themeId),
         keepScreenOn = Value(keepScreenOn);
@@ -6716,6 +7718,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<bool>? keepScreenOn,
     Expression<int>? metronomeBpm,
     Expression<String>? metronomeSoundPackId,
+    Expression<String>? practiceFields,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6726,6 +7729,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       if (metronomeBpm != null) 'metronome_bpm': metronomeBpm,
       if (metronomeSoundPackId != null)
         'metronome_sound_pack_id': metronomeSoundPackId,
+      if (practiceFields != null) 'practice_fields': practiceFields,
     });
   }
 
@@ -6735,7 +7739,8 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       Value<String>? themeId,
       Value<bool>? keepScreenOn,
       Value<int>? metronomeBpm,
-      Value<String>? metronomeSoundPackId}) {
+      Value<String>? metronomeSoundPackId,
+      Value<String?>? practiceFields}) {
     return SettingsRowsCompanion(
       id: id ?? this.id,
       sectionCompletionMode:
@@ -6744,6 +7749,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       metronomeBpm: metronomeBpm ?? this.metronomeBpm,
       metronomeSoundPackId: metronomeSoundPackId ?? this.metronomeSoundPackId,
+      practiceFields: practiceFields ?? this.practiceFields,
     );
   }
 
@@ -6770,6 +7776,9 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       map['metronome_sound_pack_id'] =
           Variable<String>(metronomeSoundPackId.value);
     }
+    if (practiceFields.present) {
+      map['practice_fields'] = Variable<String>(practiceFields.value);
+    }
     return map;
   }
 
@@ -6781,7 +7790,8 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('themeId: $themeId, ')
           ..write('keepScreenOn: $keepScreenOn, ')
           ..write('metronomeBpm: $metronomeBpm, ')
-          ..write('metronomeSoundPackId: $metronomeSoundPackId')
+          ..write('metronomeSoundPackId: $metronomeSoundPackId, ')
+          ..write('practiceFields: $practiceFields')
           ..write(')'))
         .toString();
   }
@@ -6790,11 +7800,14 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
 abstract class _$PracticeDatabase extends GeneratedDatabase {
   _$PracticeDatabase(QueryExecutor e) : super(e);
   $PracticeDatabaseManager get managers => $PracticeDatabaseManager(this);
+  late final $PracticeTagsTable practiceTags = $PracticeTagsTable(this);
+  late final $ExercisesTable exercises = $ExercisesTable(this);
+  late final $ExerciseTagsTable exerciseTags = $ExerciseTagsTable(this);
+  late final $ExerciseTopicsTable exerciseTopics = $ExerciseTopicsTable(this);
   late final $SessionTemplatesTable sessionTemplates =
       $SessionTemplatesTable(this);
   late final $SectionTemplatesTable sectionTemplates =
       $SectionTemplatesTable(this);
-  late final $ExercisesTable exercises = $ExercisesTable(this);
   late final $ExerciseSlotsTable exerciseSlots = $ExerciseSlotsTable(this);
   late final $SessionRunsTable sessionRuns = $SessionRunsTable(this);
   late final $SectionRunsTable sectionRuns = $SectionRunsTable(this);
@@ -6841,9 +7854,12 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+        practiceTags,
+        exercises,
+        exerciseTags,
+        exerciseTopics,
         sessionTemplates,
         sectionTemplates,
-        exercises,
         exerciseSlots,
         sessionRuns,
         sectionRuns,
@@ -6867,8 +7883,1351 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
         idxObservationsExercise,
         idxObservationsRun
       ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('exercises',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('exercise_tags', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('practice_tags',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('exercise_tags', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('exercises',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('exercise_topics', kind: UpdateKind.delete),
+            ],
+          ),
+        ],
+      );
 }
 
+typedef $$PracticeTagsTableCreateCompanionBuilder = PracticeTagsCompanion
+    Function({
+  required String id,
+  required String displayName,
+  required String normalizedName,
+  Value<int> rowid,
+});
+typedef $$PracticeTagsTableUpdateCompanionBuilder = PracticeTagsCompanion
+    Function({
+  Value<String> id,
+  Value<String> displayName,
+  Value<String> normalizedName,
+  Value<int> rowid,
+});
+
+final class $$PracticeTagsTableReferences extends BaseReferences<
+    _$PracticeDatabase, $PracticeTagsTable, PracticeTagRow> {
+  $$PracticeTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ExerciseTagsTable, List<ExerciseTagRow>>
+      _exerciseTagsRefsTable(_$PracticeDatabase db) =>
+          MultiTypedResultKey.fromTable(db.exerciseTags,
+              aliasName: 'practice_tags__id__exercise_tags__tag_id');
+
+  $$ExerciseTagsTableProcessedTableManager get exerciseTagsRefs {
+    final manager = $$ExerciseTagsTableTableManager($_db, $_db.exerciseTags)
+        .filter((f) => f.tagId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_exerciseTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$PracticeTagsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $PracticeTagsTable> {
+  $$PracticeTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get normalizedName => $composableBuilder(
+      column: $table.normalizedName,
+      builder: (column) => ColumnFilters(column));
+
+  Expression<bool> exerciseTagsRefs(
+      Expression<bool> Function($$ExerciseTagsTableFilterComposer f) f) {
+    final $$ExerciseTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTags,
+        getReferencedColumn: (t) => t.tagId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.exerciseTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$PracticeTagsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $PracticeTagsTable> {
+  $$PracticeTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get normalizedName => $composableBuilder(
+      column: $table.normalizedName,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$PracticeTagsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $PracticeTagsTable> {
+  $$PracticeTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedName => $composableBuilder(
+      column: $table.normalizedName, builder: (column) => column);
+
+  Expression<T> exerciseTagsRefs<T extends Object>(
+      Expression<T> Function($$ExerciseTagsTableAnnotationComposer a) f) {
+    final $$ExerciseTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTags,
+        getReferencedColumn: (t) => t.tagId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.exerciseTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$PracticeTagsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $PracticeTagsTable,
+    PracticeTagRow,
+    $$PracticeTagsTableFilterComposer,
+    $$PracticeTagsTableOrderingComposer,
+    $$PracticeTagsTableAnnotationComposer,
+    $$PracticeTagsTableCreateCompanionBuilder,
+    $$PracticeTagsTableUpdateCompanionBuilder,
+    (PracticeTagRow, $$PracticeTagsTableReferences),
+    PracticeTagRow,
+    PrefetchHooks Function({bool exerciseTagsRefs})> {
+  $$PracticeTagsTableTableManager(
+      _$PracticeDatabase db, $PracticeTagsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PracticeTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PracticeTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PracticeTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> displayName = const Value.absent(),
+            Value<String> normalizedName = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PracticeTagsCompanion(
+            id: id,
+            displayName: displayName,
+            normalizedName: normalizedName,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String displayName,
+            required String normalizedName,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PracticeTagsCompanion.insert(
+            id: id,
+            displayName: displayName,
+            normalizedName: normalizedName,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$PracticeTagsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({exerciseTagsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (exerciseTagsRefs) db.exerciseTags],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (exerciseTagsRefs)
+                    await $_getPrefetchedData<PracticeTagRow,
+                            $PracticeTagsTable, ExerciseTagRow>(
+                        currentTable: table,
+                        referencedTable: $$PracticeTagsTableReferences
+                            ._exerciseTagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$PracticeTagsTableReferences(db, table, p0)
+                                .exerciseTagsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.tagId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$PracticeTagsTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $PracticeTagsTable,
+    PracticeTagRow,
+    $$PracticeTagsTableFilterComposer,
+    $$PracticeTagsTableOrderingComposer,
+    $$PracticeTagsTableAnnotationComposer,
+    $$PracticeTagsTableCreateCompanionBuilder,
+    $$PracticeTagsTableUpdateCompanionBuilder,
+    (PracticeTagRow, $$PracticeTagsTableReferences),
+    PracticeTagRow,
+    PrefetchHooks Function({bool exerciseTagsRefs})>;
+typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
+  required int createdAtUtc,
+  required int updatedAtUtc,
+  Value<int?> deletedAtUtc,
+  Value<int> revision,
+  Value<int?> progressionStartBpm,
+  Value<int?> progressionTargetBpm,
+  Value<int?> progressionIncrementBpm,
+  Value<int?> progressionCleanAttemptsRequired,
+  required String id,
+  required String name,
+  Value<String?> description,
+  Value<String?> instructions,
+  Value<int?> defaultBpm,
+  Value<int?> targetBpm,
+  Value<int?> defaultFocusDurationUs,
+  Value<String?> defaultTuningLabel,
+  Value<int?> difficulty,
+  Value<String?> videoUrl,
+  Value<String?> videoLabel,
+  Value<int> rowid,
+});
+typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
+  Value<int> createdAtUtc,
+  Value<int> updatedAtUtc,
+  Value<int?> deletedAtUtc,
+  Value<int> revision,
+  Value<int?> progressionStartBpm,
+  Value<int?> progressionTargetBpm,
+  Value<int?> progressionIncrementBpm,
+  Value<int?> progressionCleanAttemptsRequired,
+  Value<String> id,
+  Value<String> name,
+  Value<String?> description,
+  Value<String?> instructions,
+  Value<int?> defaultBpm,
+  Value<int?> targetBpm,
+  Value<int?> defaultFocusDurationUs,
+  Value<String?> defaultTuningLabel,
+  Value<int?> difficulty,
+  Value<String?> videoUrl,
+  Value<String?> videoLabel,
+  Value<int> rowid,
+});
+
+final class $$ExercisesTableReferences
+    extends BaseReferences<_$PracticeDatabase, $ExercisesTable, ExerciseRow> {
+  $$ExercisesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ExerciseTagsTable, List<ExerciseTagRow>>
+      _exerciseTagsRefsTable(_$PracticeDatabase db) =>
+          MultiTypedResultKey.fromTable(db.exerciseTags,
+              aliasName: 'exercises__id__exercise_tags__exercise_id');
+
+  $$ExerciseTagsTableProcessedTableManager get exerciseTagsRefs {
+    final manager = $$ExerciseTagsTableTableManager($_db, $_db.exerciseTags)
+        .filter((f) => f.exerciseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_exerciseTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ExerciseTopicsTable, List<ExerciseTopicRow>>
+      _exerciseTopicsRefsTable(_$PracticeDatabase db) =>
+          MultiTypedResultKey.fromTable(db.exerciseTopics,
+              aliasName: 'exercises__id__exercise_topics__exercise_id');
+
+  $$ExerciseTopicsTableProcessedTableManager get exerciseTopicsRefs {
+    final manager = $$ExerciseTopicsTableTableManager($_db, $_db.exerciseTopics)
+        .filter((f) => f.exerciseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_exerciseTopicsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ExercisesTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ExercisesTable> {
+  $$ExercisesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+      column: $table.deletedAtUtc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get revision => $composableBuilder(
+      column: $table.revision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get progressionStartBpm => $composableBuilder(
+      column: $table.progressionStartBpm,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get progressionTargetBpm => $composableBuilder(
+      column: $table.progressionTargetBpm,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get progressionIncrementBpm => $composableBuilder(
+      column: $table.progressionIncrementBpm,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get progressionCleanAttemptsRequired => $composableBuilder(
+      column: $table.progressionCleanAttemptsRequired,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get defaultBpm => $composableBuilder(
+      column: $table.defaultBpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get targetBpm => $composableBuilder(
+      column: $table.targetBpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get defaultFocusDurationUs => $composableBuilder(
+      column: $table.defaultFocusDurationUs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get defaultTuningLabel => $composableBuilder(
+      column: $table.defaultTuningLabel,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get difficulty => $composableBuilder(
+      column: $table.difficulty, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get videoUrl => $composableBuilder(
+      column: $table.videoUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get videoLabel => $composableBuilder(
+      column: $table.videoLabel, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> exerciseTagsRefs(
+      Expression<bool> Function($$ExerciseTagsTableFilterComposer f) f) {
+    final $$ExerciseTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTags,
+        getReferencedColumn: (t) => t.exerciseId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.exerciseTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> exerciseTopicsRefs(
+      Expression<bool> Function($$ExerciseTopicsTableFilterComposer f) f) {
+    final $$ExerciseTopicsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTopics,
+        getReferencedColumn: (t) => t.exerciseId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTopicsTableFilterComposer(
+              $db: $db,
+              $table: $db.exerciseTopics,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ExercisesTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ExercisesTable> {
+  $$ExercisesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+      column: $table.deletedAtUtc,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+      column: $table.revision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get progressionStartBpm => $composableBuilder(
+      column: $table.progressionStartBpm,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get progressionTargetBpm => $composableBuilder(
+      column: $table.progressionTargetBpm,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get progressionIncrementBpm => $composableBuilder(
+      column: $table.progressionIncrementBpm,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get progressionCleanAttemptsRequired =>
+      $composableBuilder(
+          column: $table.progressionCleanAttemptsRequired,
+          builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+      column: $table.instructions,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get defaultBpm => $composableBuilder(
+      column: $table.defaultBpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetBpm => $composableBuilder(
+      column: $table.targetBpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get defaultFocusDurationUs => $composableBuilder(
+      column: $table.defaultFocusDurationUs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get defaultTuningLabel => $composableBuilder(
+      column: $table.defaultTuningLabel,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get difficulty => $composableBuilder(
+      column: $table.difficulty, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get videoUrl => $composableBuilder(
+      column: $table.videoUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get videoLabel => $composableBuilder(
+      column: $table.videoLabel, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ExercisesTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ExercisesTable> {
+  $$ExercisesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+      column: $table.deletedAtUtc, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get progressionStartBpm => $composableBuilder(
+      column: $table.progressionStartBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get progressionTargetBpm => $composableBuilder(
+      column: $table.progressionTargetBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get progressionIncrementBpm => $composableBuilder(
+      column: $table.progressionIncrementBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get progressionCleanAttemptsRequired =>
+      $composableBuilder(
+          column: $table.progressionCleanAttemptsRequired,
+          builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => column);
+
+  GeneratedColumn<int> get defaultBpm => $composableBuilder(
+      column: $table.defaultBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get targetBpm =>
+      $composableBuilder(column: $table.targetBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get defaultFocusDurationUs => $composableBuilder(
+      column: $table.defaultFocusDurationUs, builder: (column) => column);
+
+  GeneratedColumn<String> get defaultTuningLabel => $composableBuilder(
+      column: $table.defaultTuningLabel, builder: (column) => column);
+
+  GeneratedColumn<int> get difficulty => $composableBuilder(
+      column: $table.difficulty, builder: (column) => column);
+
+  GeneratedColumn<String> get videoUrl =>
+      $composableBuilder(column: $table.videoUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get videoLabel => $composableBuilder(
+      column: $table.videoLabel, builder: (column) => column);
+
+  Expression<T> exerciseTagsRefs<T extends Object>(
+      Expression<T> Function($$ExerciseTagsTableAnnotationComposer a) f) {
+    final $$ExerciseTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTags,
+        getReferencedColumn: (t) => t.exerciseId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.exerciseTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> exerciseTopicsRefs<T extends Object>(
+      Expression<T> Function($$ExerciseTopicsTableAnnotationComposer a) f) {
+    final $$ExerciseTopicsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.exerciseTopics,
+        getReferencedColumn: (t) => t.exerciseId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExerciseTopicsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.exerciseTopics,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ExercisesTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ExercisesTable,
+    ExerciseRow,
+    $$ExercisesTableFilterComposer,
+    $$ExercisesTableOrderingComposer,
+    $$ExercisesTableAnnotationComposer,
+    $$ExercisesTableCreateCompanionBuilder,
+    $$ExercisesTableUpdateCompanionBuilder,
+    (ExerciseRow, $$ExercisesTableReferences),
+    ExerciseRow,
+    PrefetchHooks Function({bool exerciseTagsRefs, bool exerciseTopicsRefs})> {
+  $$ExercisesTableTableManager(_$PracticeDatabase db, $ExercisesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExercisesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExercisesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExercisesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> createdAtUtc = const Value.absent(),
+            Value<int> updatedAtUtc = const Value.absent(),
+            Value<int?> deletedAtUtc = const Value.absent(),
+            Value<int> revision = const Value.absent(),
+            Value<int?> progressionStartBpm = const Value.absent(),
+            Value<int?> progressionTargetBpm = const Value.absent(),
+            Value<int?> progressionIncrementBpm = const Value.absent(),
+            Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> description = const Value.absent(),
+            Value<String?> instructions = const Value.absent(),
+            Value<int?> defaultBpm = const Value.absent(),
+            Value<int?> targetBpm = const Value.absent(),
+            Value<int?> defaultFocusDurationUs = const Value.absent(),
+            Value<String?> defaultTuningLabel = const Value.absent(),
+            Value<int?> difficulty = const Value.absent(),
+            Value<String?> videoUrl = const Value.absent(),
+            Value<String?> videoLabel = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExercisesCompanion(
+            createdAtUtc: createdAtUtc,
+            updatedAtUtc: updatedAtUtc,
+            deletedAtUtc: deletedAtUtc,
+            revision: revision,
+            progressionStartBpm: progressionStartBpm,
+            progressionTargetBpm: progressionTargetBpm,
+            progressionIncrementBpm: progressionIncrementBpm,
+            progressionCleanAttemptsRequired: progressionCleanAttemptsRequired,
+            id: id,
+            name: name,
+            description: description,
+            instructions: instructions,
+            defaultBpm: defaultBpm,
+            targetBpm: targetBpm,
+            defaultFocusDurationUs: defaultFocusDurationUs,
+            defaultTuningLabel: defaultTuningLabel,
+            difficulty: difficulty,
+            videoUrl: videoUrl,
+            videoLabel: videoLabel,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required int createdAtUtc,
+            required int updatedAtUtc,
+            Value<int?> deletedAtUtc = const Value.absent(),
+            Value<int> revision = const Value.absent(),
+            Value<int?> progressionStartBpm = const Value.absent(),
+            Value<int?> progressionTargetBpm = const Value.absent(),
+            Value<int?> progressionIncrementBpm = const Value.absent(),
+            Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
+            required String id,
+            required String name,
+            Value<String?> description = const Value.absent(),
+            Value<String?> instructions = const Value.absent(),
+            Value<int?> defaultBpm = const Value.absent(),
+            Value<int?> targetBpm = const Value.absent(),
+            Value<int?> defaultFocusDurationUs = const Value.absent(),
+            Value<String?> defaultTuningLabel = const Value.absent(),
+            Value<int?> difficulty = const Value.absent(),
+            Value<String?> videoUrl = const Value.absent(),
+            Value<String?> videoLabel = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExercisesCompanion.insert(
+            createdAtUtc: createdAtUtc,
+            updatedAtUtc: updatedAtUtc,
+            deletedAtUtc: deletedAtUtc,
+            revision: revision,
+            progressionStartBpm: progressionStartBpm,
+            progressionTargetBpm: progressionTargetBpm,
+            progressionIncrementBpm: progressionIncrementBpm,
+            progressionCleanAttemptsRequired: progressionCleanAttemptsRequired,
+            id: id,
+            name: name,
+            description: description,
+            instructions: instructions,
+            defaultBpm: defaultBpm,
+            targetBpm: targetBpm,
+            defaultFocusDurationUs: defaultFocusDurationUs,
+            defaultTuningLabel: defaultTuningLabel,
+            difficulty: difficulty,
+            videoUrl: videoUrl,
+            videoLabel: videoLabel,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ExercisesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {exerciseTagsRefs = false, exerciseTopicsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (exerciseTagsRefs) db.exerciseTags,
+                if (exerciseTopicsRefs) db.exerciseTopics
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (exerciseTagsRefs)
+                    await $_getPrefetchedData<ExerciseRow, $ExercisesTable,
+                            ExerciseTagRow>(
+                        currentTable: table,
+                        referencedTable: $$ExercisesTableReferences
+                            ._exerciseTagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ExercisesTableReferences(db, table, p0)
+                                .exerciseTagsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.exerciseId == item.id),
+                        typedResults: items),
+                  if (exerciseTopicsRefs)
+                    await $_getPrefetchedData<ExerciseRow, $ExercisesTable,
+                            ExerciseTopicRow>(
+                        currentTable: table,
+                        referencedTable: $$ExercisesTableReferences
+                            ._exerciseTopicsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ExercisesTableReferences(db, table, p0)
+                                .exerciseTopicsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.exerciseId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ExercisesTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ExercisesTable,
+    ExerciseRow,
+    $$ExercisesTableFilterComposer,
+    $$ExercisesTableOrderingComposer,
+    $$ExercisesTableAnnotationComposer,
+    $$ExercisesTableCreateCompanionBuilder,
+    $$ExercisesTableUpdateCompanionBuilder,
+    (ExerciseRow, $$ExercisesTableReferences),
+    ExerciseRow,
+    PrefetchHooks Function({bool exerciseTagsRefs, bool exerciseTopicsRefs})>;
+typedef $$ExerciseTagsTableCreateCompanionBuilder = ExerciseTagsCompanion
+    Function({
+  required String exerciseId,
+  required String tagId,
+  Value<int> rowid,
+});
+typedef $$ExerciseTagsTableUpdateCompanionBuilder = ExerciseTagsCompanion
+    Function({
+  Value<String> exerciseId,
+  Value<String> tagId,
+  Value<int> rowid,
+});
+
+final class $$ExerciseTagsTableReferences extends BaseReferences<
+    _$PracticeDatabase, $ExerciseTagsTable, ExerciseTagRow> {
+  $$ExerciseTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExercisesTable _exerciseIdTable(_$PracticeDatabase db) =>
+      db.exercises.createAlias('exercise_tags__exercise_id__exercises__id');
+
+  $$ExercisesTableProcessedTableManager get exerciseId {
+    final $_column = $_itemColumn<String>('exercise_id')!;
+
+    final manager = $$ExercisesTableTableManager($_db, $_db.exercises)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_exerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $PracticeTagsTable _tagIdTable(_$PracticeDatabase db) =>
+      db.practiceTags.createAlias('exercise_tags__tag_id__practice_tags__id');
+
+  $$PracticeTagsTableProcessedTableManager get tagId {
+    final $_column = $_itemColumn<String>('tag_id')!;
+
+    final manager = $$PracticeTagsTableTableManager($_db, $_db.practiceTags)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tagIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ExerciseTagsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTagsTable> {
+  $$ExerciseTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExercisesTableFilterComposer get exerciseId {
+    final $$ExercisesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableFilterComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$PracticeTagsTableFilterComposer get tagId {
+    final $$PracticeTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.tagId,
+        referencedTable: $db.practiceTags,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PracticeTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.practiceTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTagsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTagsTable> {
+  $$ExerciseTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExercisesTableOrderingComposer get exerciseId {
+    final $$ExercisesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableOrderingComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$PracticeTagsTableOrderingComposer get tagId {
+    final $$PracticeTagsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.tagId,
+        referencedTable: $db.practiceTags,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PracticeTagsTableOrderingComposer(
+              $db: $db,
+              $table: $db.practiceTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTagsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTagsTable> {
+  $$ExerciseTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExercisesTableAnnotationComposer get exerciseId {
+    final $$ExercisesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$PracticeTagsTableAnnotationComposer get tagId {
+    final $$PracticeTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.tagId,
+        referencedTable: $db.practiceTags,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PracticeTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.practiceTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTagsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ExerciseTagsTable,
+    ExerciseTagRow,
+    $$ExerciseTagsTableFilterComposer,
+    $$ExerciseTagsTableOrderingComposer,
+    $$ExerciseTagsTableAnnotationComposer,
+    $$ExerciseTagsTableCreateCompanionBuilder,
+    $$ExerciseTagsTableUpdateCompanionBuilder,
+    (ExerciseTagRow, $$ExerciseTagsTableReferences),
+    ExerciseTagRow,
+    PrefetchHooks Function({bool exerciseId, bool tagId})> {
+  $$ExerciseTagsTableTableManager(
+      _$PracticeDatabase db, $ExerciseTagsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> exerciseId = const Value.absent(),
+            Value<String> tagId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseTagsCompanion(
+            exerciseId: exerciseId,
+            tagId: tagId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String exerciseId,
+            required String tagId,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseTagsCompanion.insert(
+            exerciseId: exerciseId,
+            tagId: tagId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ExerciseTagsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({exerciseId = false, tagId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (exerciseId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.exerciseId,
+                    referencedTable:
+                        $$ExerciseTagsTableReferences._exerciseIdTable(db),
+                    referencedColumn:
+                        $$ExerciseTagsTableReferences._exerciseIdTable(db).id,
+                  ) as T;
+                }
+                if (tagId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.tagId,
+                    referencedTable:
+                        $$ExerciseTagsTableReferences._tagIdTable(db),
+                    referencedColumn:
+                        $$ExerciseTagsTableReferences._tagIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ExerciseTagsTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ExerciseTagsTable,
+    ExerciseTagRow,
+    $$ExerciseTagsTableFilterComposer,
+    $$ExerciseTagsTableOrderingComposer,
+    $$ExerciseTagsTableAnnotationComposer,
+    $$ExerciseTagsTableCreateCompanionBuilder,
+    $$ExerciseTagsTableUpdateCompanionBuilder,
+    (ExerciseTagRow, $$ExerciseTagsTableReferences),
+    ExerciseTagRow,
+    PrefetchHooks Function({bool exerciseId, bool tagId})>;
+typedef $$ExerciseTopicsTableCreateCompanionBuilder = ExerciseTopicsCompanion
+    Function({
+  required String exerciseId,
+  required String topicId,
+  Value<int> rowid,
+});
+typedef $$ExerciseTopicsTableUpdateCompanionBuilder = ExerciseTopicsCompanion
+    Function({
+  Value<String> exerciseId,
+  Value<String> topicId,
+  Value<int> rowid,
+});
+
+final class $$ExerciseTopicsTableReferences extends BaseReferences<
+    _$PracticeDatabase, $ExerciseTopicsTable, ExerciseTopicRow> {
+  $$ExerciseTopicsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExercisesTable _exerciseIdTable(_$PracticeDatabase db) =>
+      db.exercises.createAlias('exercise_topics__exercise_id__exercises__id');
+
+  $$ExercisesTableProcessedTableManager get exerciseId {
+    final $_column = $_itemColumn<String>('exercise_id')!;
+
+    final manager = $$ExercisesTableTableManager($_db, $_db.exercises)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_exerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ExerciseTopicsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTopicsTable> {
+  $$ExerciseTopicsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get topicId => $composableBuilder(
+      column: $table.topicId, builder: (column) => ColumnFilters(column));
+
+  $$ExercisesTableFilterComposer get exerciseId {
+    final $$ExercisesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableFilterComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTopicsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTopicsTable> {
+  $$ExerciseTopicsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get topicId => $composableBuilder(
+      column: $table.topicId, builder: (column) => ColumnOrderings(column));
+
+  $$ExercisesTableOrderingComposer get exerciseId {
+    final $$ExercisesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableOrderingComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTopicsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ExerciseTopicsTable> {
+  $$ExerciseTopicsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => column);
+
+  $$ExercisesTableAnnotationComposer get exerciseId {
+    final $$ExercisesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.exerciseId,
+        referencedTable: $db.exercises,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ExercisesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.exercises,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ExerciseTopicsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ExerciseTopicsTable,
+    ExerciseTopicRow,
+    $$ExerciseTopicsTableFilterComposer,
+    $$ExerciseTopicsTableOrderingComposer,
+    $$ExerciseTopicsTableAnnotationComposer,
+    $$ExerciseTopicsTableCreateCompanionBuilder,
+    $$ExerciseTopicsTableUpdateCompanionBuilder,
+    (ExerciseTopicRow, $$ExerciseTopicsTableReferences),
+    ExerciseTopicRow,
+    PrefetchHooks Function({bool exerciseId})> {
+  $$ExerciseTopicsTableTableManager(
+      _$PracticeDatabase db, $ExerciseTopicsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseTopicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseTopicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseTopicsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> exerciseId = const Value.absent(),
+            Value<String> topicId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseTopicsCompanion(
+            exerciseId: exerciseId,
+            topicId: topicId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String exerciseId,
+            required String topicId,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseTopicsCompanion.insert(
+            exerciseId: exerciseId,
+            topicId: topicId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ExerciseTopicsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({exerciseId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (exerciseId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.exerciseId,
+                    referencedTable:
+                        $$ExerciseTopicsTableReferences._exerciseIdTable(db),
+                    referencedColumn:
+                        $$ExerciseTopicsTableReferences._exerciseIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ExerciseTopicsTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ExerciseTopicsTable,
+    ExerciseTopicRow,
+    $$ExerciseTopicsTableFilterComposer,
+    $$ExerciseTopicsTableOrderingComposer,
+    $$ExerciseTopicsTableAnnotationComposer,
+    $$ExerciseTopicsTableCreateCompanionBuilder,
+    $$ExerciseTopicsTableUpdateCompanionBuilder,
+    (ExerciseTopicRow, $$ExerciseTopicsTableReferences),
+    ExerciseTopicRow,
+    PrefetchHooks Function({bool exerciseId})>;
 typedef $$SessionTemplatesTableCreateCompanionBuilder
     = SessionTemplatesCompanion Function({
   required int createdAtUtc,
@@ -7091,6 +9450,8 @@ typedef $$SectionTemplatesTableCreateCompanionBuilder
   required int position,
   Value<String?> description,
   Value<String?> notes,
+  Value<String?> catalogCategoryId,
+  Value<String?> catalogTopicId,
   Value<int> rowid,
 });
 typedef $$SectionTemplatesTableUpdateCompanionBuilder
@@ -7106,6 +9467,8 @@ typedef $$SectionTemplatesTableUpdateCompanionBuilder
   Value<int> position,
   Value<String?> description,
   Value<String?> notes,
+  Value<String?> catalogCategoryId,
+  Value<String?> catalogTopicId,
   Value<int> rowid,
 });
 
@@ -7152,6 +9515,14 @@ class $$SectionTemplatesTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get catalogCategoryId => $composableBuilder(
+      column: $table.catalogCategoryId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get catalogTopicId => $composableBuilder(
+      column: $table.catalogTopicId,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$SectionTemplatesTableOrderingComposer
@@ -7200,6 +9571,14 @@ class $$SectionTemplatesTableOrderingComposer
 
   ColumnOrderings<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get catalogCategoryId => $composableBuilder(
+      column: $table.catalogCategoryId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get catalogTopicId => $composableBuilder(
+      column: $table.catalogTopicId,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$SectionTemplatesTableAnnotationComposer
@@ -7243,6 +9622,12 @@ class $$SectionTemplatesTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get catalogCategoryId => $composableBuilder(
+      column: $table.catalogCategoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get catalogTopicId => $composableBuilder(
+      column: $table.catalogTopicId, builder: (column) => column);
 }
 
 class $$SectionTemplatesTableTableManager extends RootTableManager<
@@ -7284,6 +9669,8 @@ class $$SectionTemplatesTableTableManager extends RootTableManager<
             Value<int> position = const Value.absent(),
             Value<String?> description = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<String?> catalogCategoryId = const Value.absent(),
+            Value<String?> catalogTopicId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SectionTemplatesCompanion(
@@ -7298,6 +9685,8 @@ class $$SectionTemplatesTableTableManager extends RootTableManager<
             position: position,
             description: description,
             notes: notes,
+            catalogCategoryId: catalogCategoryId,
+            catalogTopicId: catalogTopicId,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -7312,6 +9701,8 @@ class $$SectionTemplatesTableTableManager extends RootTableManager<
             required int position,
             Value<String?> description = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<String?> catalogCategoryId = const Value.absent(),
+            Value<String?> catalogTopicId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SectionTemplatesCompanion.insert(
@@ -7326,6 +9717,8 @@ class $$SectionTemplatesTableTableManager extends RootTableManager<
             position: position,
             description: description,
             notes: notes,
+            catalogCategoryId: catalogCategoryId,
+            catalogTopicId: catalogTopicId,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -7350,361 +9743,6 @@ typedef $$SectionTemplatesTableProcessedTableManager = ProcessedTableManager<
           SectionTemplateRow>
     ),
     SectionTemplateRow,
-    PrefetchHooks Function()>;
-typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
-  required int createdAtUtc,
-  required int updatedAtUtc,
-  Value<int?> deletedAtUtc,
-  Value<int> revision,
-  Value<int?> progressionStartBpm,
-  Value<int?> progressionTargetBpm,
-  Value<int?> progressionIncrementBpm,
-  Value<int?> progressionCleanAttemptsRequired,
-  required String id,
-  required String name,
-  Value<String?> description,
-  Value<String?> instructions,
-  Value<int?> defaultBpm,
-  Value<int?> targetBpm,
-  Value<int?> defaultFocusDurationUs,
-  Value<String?> defaultTuningLabel,
-  Value<int> rowid,
-});
-typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
-  Value<int> createdAtUtc,
-  Value<int> updatedAtUtc,
-  Value<int?> deletedAtUtc,
-  Value<int> revision,
-  Value<int?> progressionStartBpm,
-  Value<int?> progressionTargetBpm,
-  Value<int?> progressionIncrementBpm,
-  Value<int?> progressionCleanAttemptsRequired,
-  Value<String> id,
-  Value<String> name,
-  Value<String?> description,
-  Value<String?> instructions,
-  Value<int?> defaultBpm,
-  Value<int?> targetBpm,
-  Value<int?> defaultFocusDurationUs,
-  Value<String?> defaultTuningLabel,
-  Value<int> rowid,
-});
-
-class $$ExercisesTableFilterComposer
-    extends Composer<_$PracticeDatabase, $ExercisesTable> {
-  $$ExercisesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get createdAtUtc => $composableBuilder(
-      column: $table.createdAtUtc, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
-      column: $table.updatedAtUtc, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
-      column: $table.deletedAtUtc, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get revision => $composableBuilder(
-      column: $table.revision, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get progressionStartBpm => $composableBuilder(
-      column: $table.progressionStartBpm,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get progressionTargetBpm => $composableBuilder(
-      column: $table.progressionTargetBpm,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get progressionIncrementBpm => $composableBuilder(
-      column: $table.progressionIncrementBpm,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get progressionCleanAttemptsRequired => $composableBuilder(
-      column: $table.progressionCleanAttemptsRequired,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get instructions => $composableBuilder(
-      column: $table.instructions, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get defaultBpm => $composableBuilder(
-      column: $table.defaultBpm, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get targetBpm => $composableBuilder(
-      column: $table.targetBpm, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get defaultFocusDurationUs => $composableBuilder(
-      column: $table.defaultFocusDurationUs,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get defaultTuningLabel => $composableBuilder(
-      column: $table.defaultTuningLabel,
-      builder: (column) => ColumnFilters(column));
-}
-
-class $$ExercisesTableOrderingComposer
-    extends Composer<_$PracticeDatabase, $ExercisesTable> {
-  $$ExercisesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
-      column: $table.createdAtUtc,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
-      column: $table.updatedAtUtc,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
-      column: $table.deletedAtUtc,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get revision => $composableBuilder(
-      column: $table.revision, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get progressionStartBpm => $composableBuilder(
-      column: $table.progressionStartBpm,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get progressionTargetBpm => $composableBuilder(
-      column: $table.progressionTargetBpm,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get progressionIncrementBpm => $composableBuilder(
-      column: $table.progressionIncrementBpm,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get progressionCleanAttemptsRequired =>
-      $composableBuilder(
-          column: $table.progressionCleanAttemptsRequired,
-          builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get instructions => $composableBuilder(
-      column: $table.instructions,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get defaultBpm => $composableBuilder(
-      column: $table.defaultBpm, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get targetBpm => $composableBuilder(
-      column: $table.targetBpm, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get defaultFocusDurationUs => $composableBuilder(
-      column: $table.defaultFocusDurationUs,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get defaultTuningLabel => $composableBuilder(
-      column: $table.defaultTuningLabel,
-      builder: (column) => ColumnOrderings(column));
-}
-
-class $$ExercisesTableAnnotationComposer
-    extends Composer<_$PracticeDatabase, $ExercisesTable> {
-  $$ExercisesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
-      column: $table.createdAtUtc, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
-      column: $table.updatedAtUtc, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
-      column: $table.deletedAtUtc, builder: (column) => column);
-
-  GeneratedColumn<int> get revision =>
-      $composableBuilder(column: $table.revision, builder: (column) => column);
-
-  GeneratedColumn<int> get progressionStartBpm => $composableBuilder(
-      column: $table.progressionStartBpm, builder: (column) => column);
-
-  GeneratedColumn<int> get progressionTargetBpm => $composableBuilder(
-      column: $table.progressionTargetBpm, builder: (column) => column);
-
-  GeneratedColumn<int> get progressionIncrementBpm => $composableBuilder(
-      column: $table.progressionIncrementBpm, builder: (column) => column);
-
-  GeneratedColumn<int> get progressionCleanAttemptsRequired =>
-      $composableBuilder(
-          column: $table.progressionCleanAttemptsRequired,
-          builder: (column) => column);
-
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => column);
-
-  GeneratedColumn<String> get instructions => $composableBuilder(
-      column: $table.instructions, builder: (column) => column);
-
-  GeneratedColumn<int> get defaultBpm => $composableBuilder(
-      column: $table.defaultBpm, builder: (column) => column);
-
-  GeneratedColumn<int> get targetBpm =>
-      $composableBuilder(column: $table.targetBpm, builder: (column) => column);
-
-  GeneratedColumn<int> get defaultFocusDurationUs => $composableBuilder(
-      column: $table.defaultFocusDurationUs, builder: (column) => column);
-
-  GeneratedColumn<String> get defaultTuningLabel => $composableBuilder(
-      column: $table.defaultTuningLabel, builder: (column) => column);
-}
-
-class $$ExercisesTableTableManager extends RootTableManager<
-    _$PracticeDatabase,
-    $ExercisesTable,
-    ExerciseRow,
-    $$ExercisesTableFilterComposer,
-    $$ExercisesTableOrderingComposer,
-    $$ExercisesTableAnnotationComposer,
-    $$ExercisesTableCreateCompanionBuilder,
-    $$ExercisesTableUpdateCompanionBuilder,
-    (
-      ExerciseRow,
-      BaseReferences<_$PracticeDatabase, $ExercisesTable, ExerciseRow>
-    ),
-    ExerciseRow,
-    PrefetchHooks Function()> {
-  $$ExercisesTableTableManager(_$PracticeDatabase db, $ExercisesTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$ExercisesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ExercisesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ExercisesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> createdAtUtc = const Value.absent(),
-            Value<int> updatedAtUtc = const Value.absent(),
-            Value<int?> deletedAtUtc = const Value.absent(),
-            Value<int> revision = const Value.absent(),
-            Value<int?> progressionStartBpm = const Value.absent(),
-            Value<int?> progressionTargetBpm = const Value.absent(),
-            Value<int?> progressionIncrementBpm = const Value.absent(),
-            Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
-            Value<String> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<String?> description = const Value.absent(),
-            Value<String?> instructions = const Value.absent(),
-            Value<int?> defaultBpm = const Value.absent(),
-            Value<int?> targetBpm = const Value.absent(),
-            Value<int?> defaultFocusDurationUs = const Value.absent(),
-            Value<String?> defaultTuningLabel = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ExercisesCompanion(
-            createdAtUtc: createdAtUtc,
-            updatedAtUtc: updatedAtUtc,
-            deletedAtUtc: deletedAtUtc,
-            revision: revision,
-            progressionStartBpm: progressionStartBpm,
-            progressionTargetBpm: progressionTargetBpm,
-            progressionIncrementBpm: progressionIncrementBpm,
-            progressionCleanAttemptsRequired: progressionCleanAttemptsRequired,
-            id: id,
-            name: name,
-            description: description,
-            instructions: instructions,
-            defaultBpm: defaultBpm,
-            targetBpm: targetBpm,
-            defaultFocusDurationUs: defaultFocusDurationUs,
-            defaultTuningLabel: defaultTuningLabel,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required int createdAtUtc,
-            required int updatedAtUtc,
-            Value<int?> deletedAtUtc = const Value.absent(),
-            Value<int> revision = const Value.absent(),
-            Value<int?> progressionStartBpm = const Value.absent(),
-            Value<int?> progressionTargetBpm = const Value.absent(),
-            Value<int?> progressionIncrementBpm = const Value.absent(),
-            Value<int?> progressionCleanAttemptsRequired = const Value.absent(),
-            required String id,
-            required String name,
-            Value<String?> description = const Value.absent(),
-            Value<String?> instructions = const Value.absent(),
-            Value<int?> defaultBpm = const Value.absent(),
-            Value<int?> targetBpm = const Value.absent(),
-            Value<int?> defaultFocusDurationUs = const Value.absent(),
-            Value<String?> defaultTuningLabel = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ExercisesCompanion.insert(
-            createdAtUtc: createdAtUtc,
-            updatedAtUtc: updatedAtUtc,
-            deletedAtUtc: deletedAtUtc,
-            revision: revision,
-            progressionStartBpm: progressionStartBpm,
-            progressionTargetBpm: progressionTargetBpm,
-            progressionIncrementBpm: progressionIncrementBpm,
-            progressionCleanAttemptsRequired: progressionCleanAttemptsRequired,
-            id: id,
-            name: name,
-            description: description,
-            instructions: instructions,
-            defaultBpm: defaultBpm,
-            targetBpm: targetBpm,
-            defaultFocusDurationUs: defaultFocusDurationUs,
-            defaultTuningLabel: defaultTuningLabel,
-            rowid: rowid,
-          ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ));
-}
-
-typedef $$ExercisesTableProcessedTableManager = ProcessedTableManager<
-    _$PracticeDatabase,
-    $ExercisesTable,
-    ExerciseRow,
-    $$ExercisesTableFilterComposer,
-    $$ExercisesTableOrderingComposer,
-    $$ExercisesTableAnnotationComposer,
-    $$ExercisesTableCreateCompanionBuilder,
-    $$ExercisesTableUpdateCompanionBuilder,
-    (
-      ExerciseRow,
-      BaseReferences<_$PracticeDatabase, $ExercisesTable, ExerciseRow>
-    ),
-    ExerciseRow,
     PrefetchHooks Function()>;
 typedef $$ExerciseSlotsTableCreateCompanionBuilder = ExerciseSlotsCompanion
     Function({
@@ -9343,6 +11381,8 @@ typedef $$AttemptAssessmentsTableCreateCompanionBuilder
   required String id,
   required String exerciseAttemptId,
   required String outcome,
+  Value<int?> fatigueRating,
+  Value<int?> qualityScore,
   Value<int> rowid,
 });
 typedef $$AttemptAssessmentsTableUpdateCompanionBuilder
@@ -9354,6 +11394,8 @@ typedef $$AttemptAssessmentsTableUpdateCompanionBuilder
   Value<String> id,
   Value<String> exerciseAttemptId,
   Value<String> outcome,
+  Value<int?> fatigueRating,
+  Value<int?> qualityScore,
   Value<int> rowid,
 });
 
@@ -9387,6 +11429,12 @@ class $$AttemptAssessmentsTableFilterComposer
 
   ColumnFilters<String> get outcome => $composableBuilder(
       column: $table.outcome, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get fatigueRating => $composableBuilder(
+      column: $table.fatigueRating, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get qualityScore => $composableBuilder(
+      column: $table.qualityScore, builder: (column) => ColumnFilters(column));
 }
 
 class $$AttemptAssessmentsTableOrderingComposer
@@ -9422,6 +11470,14 @@ class $$AttemptAssessmentsTableOrderingComposer
 
   ColumnOrderings<String> get outcome => $composableBuilder(
       column: $table.outcome, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get fatigueRating => $composableBuilder(
+      column: $table.fatigueRating,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get qualityScore => $composableBuilder(
+      column: $table.qualityScore,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$AttemptAssessmentsTableAnnotationComposer
@@ -9453,6 +11509,12 @@ class $$AttemptAssessmentsTableAnnotationComposer
 
   GeneratedColumn<String> get outcome =>
       $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get fatigueRating => $composableBuilder(
+      column: $table.fatigueRating, builder: (column) => column);
+
+  GeneratedColumn<int> get qualityScore => $composableBuilder(
+      column: $table.qualityScore, builder: (column) => column);
 }
 
 class $$AttemptAssessmentsTableTableManager extends RootTableManager<
@@ -9491,6 +11553,8 @@ class $$AttemptAssessmentsTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> exerciseAttemptId = const Value.absent(),
             Value<String> outcome = const Value.absent(),
+            Value<int?> fatigueRating = const Value.absent(),
+            Value<int?> qualityScore = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AttemptAssessmentsCompanion(
@@ -9501,6 +11565,8 @@ class $$AttemptAssessmentsTableTableManager extends RootTableManager<
             id: id,
             exerciseAttemptId: exerciseAttemptId,
             outcome: outcome,
+            fatigueRating: fatigueRating,
+            qualityScore: qualityScore,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -9511,6 +11577,8 @@ class $$AttemptAssessmentsTableTableManager extends RootTableManager<
             required String id,
             required String exerciseAttemptId,
             required String outcome,
+            Value<int?> fatigueRating = const Value.absent(),
+            Value<int?> qualityScore = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AttemptAssessmentsCompanion.insert(
@@ -9521,6 +11589,8 @@ class $$AttemptAssessmentsTableTableManager extends RootTableManager<
             id: id,
             exerciseAttemptId: exerciseAttemptId,
             outcome: outcome,
+            fatigueRating: fatigueRating,
+            qualityScore: qualityScore,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -9843,6 +11913,7 @@ typedef $$SettingsRowsTableCreateCompanionBuilder = SettingsRowsCompanion
   required bool keepScreenOn,
   Value<int> metronomeBpm,
   Value<String> metronomeSoundPackId,
+  Value<String?> practiceFields,
 });
 typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
     Function({
@@ -9852,6 +11923,7 @@ typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
   Value<bool> keepScreenOn,
   Value<int> metronomeBpm,
   Value<String> metronomeSoundPackId,
+  Value<String?> practiceFields,
 });
 
 class $$SettingsRowsTableFilterComposer
@@ -9881,6 +11953,10 @@ class $$SettingsRowsTableFilterComposer
 
   ColumnFilters<String> get metronomeSoundPackId => $composableBuilder(
       column: $table.metronomeSoundPackId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get practiceFields => $composableBuilder(
+      column: $table.practiceFields,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -9914,6 +11990,10 @@ class $$SettingsRowsTableOrderingComposer
   ColumnOrderings<String> get metronomeSoundPackId => $composableBuilder(
       column: $table.metronomeSoundPackId,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get practiceFields => $composableBuilder(
+      column: $table.practiceFields,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$SettingsRowsTableAnnotationComposer
@@ -9942,6 +12022,9 @@ class $$SettingsRowsTableAnnotationComposer
 
   GeneratedColumn<String> get metronomeSoundPackId => $composableBuilder(
       column: $table.metronomeSoundPackId, builder: (column) => column);
+
+  GeneratedColumn<String> get practiceFields => $composableBuilder(
+      column: $table.practiceFields, builder: (column) => column);
 }
 
 class $$SettingsRowsTableTableManager extends RootTableManager<
@@ -9977,6 +12060,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             Value<bool> keepScreenOn = const Value.absent(),
             Value<int> metronomeBpm = const Value.absent(),
             Value<String> metronomeSoundPackId = const Value.absent(),
+            Value<String?> practiceFields = const Value.absent(),
           }) =>
               SettingsRowsCompanion(
             id: id,
@@ -9985,6 +12069,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             keepScreenOn: keepScreenOn,
             metronomeBpm: metronomeBpm,
             metronomeSoundPackId: metronomeSoundPackId,
+            practiceFields: practiceFields,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -9993,6 +12078,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             required bool keepScreenOn,
             Value<int> metronomeBpm = const Value.absent(),
             Value<String> metronomeSoundPackId = const Value.absent(),
+            Value<String?> practiceFields = const Value.absent(),
           }) =>
               SettingsRowsCompanion.insert(
             id: id,
@@ -10001,6 +12087,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             keepScreenOn: keepScreenOn,
             metronomeBpm: metronomeBpm,
             metronomeSoundPackId: metronomeSoundPackId,
+            practiceFields: practiceFields,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -10028,12 +12115,18 @@ typedef $$SettingsRowsTableProcessedTableManager = ProcessedTableManager<
 class $PracticeDatabaseManager {
   final _$PracticeDatabase _db;
   $PracticeDatabaseManager(this._db);
+  $$PracticeTagsTableTableManager get practiceTags =>
+      $$PracticeTagsTableTableManager(_db, _db.practiceTags);
+  $$ExercisesTableTableManager get exercises =>
+      $$ExercisesTableTableManager(_db, _db.exercises);
+  $$ExerciseTagsTableTableManager get exerciseTags =>
+      $$ExerciseTagsTableTableManager(_db, _db.exerciseTags);
+  $$ExerciseTopicsTableTableManager get exerciseTopics =>
+      $$ExerciseTopicsTableTableManager(_db, _db.exerciseTopics);
   $$SessionTemplatesTableTableManager get sessionTemplates =>
       $$SessionTemplatesTableTableManager(_db, _db.sessionTemplates);
   $$SectionTemplatesTableTableManager get sectionTemplates =>
       $$SectionTemplatesTableTableManager(_db, _db.sectionTemplates);
-  $$ExercisesTableTableManager get exercises =>
-      $$ExercisesTableTableManager(_db, _db.exercises);
   $$ExerciseSlotsTableTableManager get exerciseSlots =>
       $$ExerciseSlotsTableTableManager(_db, _db.exerciseSlots);
   $$SessionRunsTableTableManager get sessionRuns =>

@@ -32,6 +32,7 @@ class DriftSettingsRepository implements SettingsRepository {
         MetronomeBpm.max,
       ),
       metronomeSoundPackId: row.metronomeSoundPackId,
+      fields: PracticeFields.fromStorage(row.practiceFields),
     );
   }
 
@@ -47,6 +48,7 @@ class DriftSettingsRepository implements SettingsRepository {
                 settings.metronomeBpm.clamp(MetronomeBpm.min, MetronomeBpm.max),
               ),
               metronomeSoundPackId: Value(settings.metronomeSoundPackId),
+              practiceFields: Value(settings.fields.toStorage()),
             ),
           );
 }

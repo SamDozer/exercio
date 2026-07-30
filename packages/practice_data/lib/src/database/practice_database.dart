@@ -11,6 +11,9 @@ part 'practice_database.g.dart';
 /// supplies a native executor; tests supply an in-memory one.
 @DriftDatabase(
   tables: [
+    PracticeTags,
+    ExerciseTags,
+    ExerciseTopics,
     SessionTemplates,
     SectionTemplates,
     Exercises,
@@ -31,7 +34,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -51,6 +54,38 @@ class PracticeDatabase extends _$PracticeDatabase {
             // The metronome gained a selectable voice. Existing installs keep
             // every other setting and adopt the default pack.
             await m.addColumn(settingsRows, settingsRows.metronomeSoundPackId);
+          }
+          if (from < 4) {
+            // The practice library. Everything added here is nullable or
+            // defaulted: not one existing row is rewritten, and no value is
+            // invented for practice that happened before these existed.
+            await m.createTable(practiceTags);
+            await m.createTable(exerciseTags);
+            await m.createTable(exerciseTopics);
+
+            await m.addColumn(exercises, exercises.difficulty);
+            await m.addColumn(exercises, exercises.videoUrl);
+            await m.addColumn(exercises, exercises.videoLabel);
+
+            await m.addColumn(
+              sectionTemplates,
+              sectionTemplates.catalogCategoryId,
+            );
+            await m.addColumn(
+              sectionTemplates,
+              sectionTemplates.catalogTopicId,
+            );
+
+            await m.addColumn(
+              attemptAssessments,
+              attemptAssessments.fatigueRating,
+            );
+            await m.addColumn(
+              attemptAssessments,
+              attemptAssessments.qualityScore,
+            );
+
+            await m.addColumn(settingsRows, settingsRows.practiceFields);
           }
           await createPartialIndexes();
         },

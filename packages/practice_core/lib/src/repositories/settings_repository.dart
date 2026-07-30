@@ -1,4 +1,5 @@
 import '../session/metronome_bpm.dart';
+import 'practice_fields.dart';
 import '../session/session_state.dart';
 
 /// User preferences. Manual control is the default everywhere.
@@ -16,6 +17,7 @@ class AppSettings {
     this.keepScreenOn = true,
     this.metronomeBpm = MetronomeBpm.defaultBpm,
     this.metronomeSoundPackId = 'studio_click',
+    this.fields = PracticeFields.defaults,
   });
 
   /// Manual by default: the application assists practice, it does not dictate.
@@ -42,12 +44,17 @@ class AppSettings {
   /// itself lives in the app, like the themes.
   final String metronomeSoundPackId;
 
+  /// Which optional practice fields are shown. Visibility only — turning one
+  /// off never deletes what was recorded while it was on.
+  final PracticeFields fields;
+
   AppSettings copyWith({
     SectionCompletionMode? sectionCompletionMode,
     String? themeId,
     bool? keepScreenOn,
     int? metronomeBpm,
     String? metronomeSoundPackId,
+    PracticeFields? fields,
   }) {
     return AppSettings(
       sectionCompletionMode:
@@ -57,6 +64,7 @@ class AppSettings {
       metronomeBpm: metronomeBpm ?? this.metronomeBpm,
       metronomeSoundPackId:
           metronomeSoundPackId ?? this.metronomeSoundPackId,
+      fields: fields ?? this.fields,
     );
   }
 
@@ -67,7 +75,8 @@ class AppSettings {
       other.themeId == themeId &&
       other.keepScreenOn == keepScreenOn &&
       other.metronomeBpm == metronomeBpm &&
-      other.metronomeSoundPackId == metronomeSoundPackId;
+      other.metronomeSoundPackId == metronomeSoundPackId &&
+      other.fields == fields;
 
   @override
   int get hashCode => Object.hash(
@@ -76,5 +85,6 @@ class AppSettings {
         keepScreenOn,
         metronomeBpm,
         metronomeSoundPackId,
+        fields,
       );
 }

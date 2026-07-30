@@ -23,6 +23,9 @@ class _FakeNotes implements NotesRepository {
     required String exerciseAttemptId,
     required AttemptOutcome outcome,
     required DateTime nowUtc,
+    int? fatigueRating,
+    int? qualityScore,
+    bool clearRatings = false,
   }) async {
     final existing = _assessments[exerciseAttemptId];
 

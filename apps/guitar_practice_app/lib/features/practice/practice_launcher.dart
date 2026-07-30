@@ -4,6 +4,7 @@ import 'package:practice_core/practice_core.dart';
 import '../../app/app_dependencies.dart';
 import '../../audio/metronome_sound_pack.dart';
 import '../../theme/theme_adapter.dart';
+import 'exercise_insight.dart';
 import 'practice_plan.dart';
 import 'practice_screen.dart';
 import 'practice_session_controller.dart';
@@ -53,6 +54,33 @@ Future<void> startPractice({
             // The voice is chosen in settings and is independent of the theme.
             soundPack:
                 MetronomeSoundPacks.resolve(settings.metronomeSoundPackId),
+            fields: settings.fields,
+            insights: ({
+              required String exerciseId,
+              required String exerciseSlotId,
+              TempoProgressionPolicy? policy,
+            }) async {
+              // One query per selection for the derived figures, plus the
+              // stored metadata. Never per tick.
+              final summary = await dependencies.progress.summarise(
+                exerciseSlotId: exerciseSlotId,
+                policy: policy,
+              );
+              final exercise = await dependencies.content.findExercise(
+                exerciseId,
+              );
+              final tags = await dependencies.catalog.tagsFor(exerciseId);
+              final topics = await dependencies.catalog.topicsFor(exerciseId);
+
+              return ExerciseInsight(
+                summary: summary,
+                difficulty: exercise?.difficulty,
+                tags: [for (final tag in tags) tag.displayName],
+                techniques: topics,
+                videoUrl: exercise?.videoUrl,
+                videoLabel: exercise?.videoLabel,
+              );
+            },
             onMetronomeBpmChanged: onMetronomeBpmChanged,
             // Read once, at the moment the session is built. Changing the
             // setting mid-session would rewrite the rules under a running

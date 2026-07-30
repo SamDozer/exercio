@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
 import '../../theme/theme_adapter.dart';
+import 'catalog_picker.dart';
 import 'routine_editor_view_model.dart';
 import 'routine_repository_bundle.dart';
 import 'routine_validation.dart';
@@ -23,6 +24,13 @@ class RoutineEditorScreen extends StatefulWidget {
   State<RoutineEditorScreen> createState() => _RoutineEditorScreenState();
 }
 
+/// How a chosen topic becomes part of the routine.
+enum _TopicPlacement {
+  intoExistingSection,
+  intoNewCategorySection,
+  asItsOwnSection,
+}
+
 class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   late final RoutineEditorViewModel _model =
       RoutineEditorViewModel(widget.repositories, widget.routineId);
@@ -42,15 +50,129 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   DateTime get _now => DateTime.now().toUtc();
 
   Future<void> _addSection() async {
-    final name = await promptForText(
+    final choice = await showCatalogPicker(
       context,
-      title: 'New section',
-      label: 'Section name',
-      validator: RoutineValidation.sectionName,
-      confirmLabel: 'Add',
+      title: 'Add section',
     );
-    if (name == null || !mounted) return;
+    if (choice == null || !mounted) return;
 
+    // A topic keeps its hierarchy by default — Picking → Alternate Picking
+    // becomes a Picking section with an Alternate Picking exercise — but the
+    // user is offered the flat reading too. Neither is forced.
+    if (choice.topic != null) {
+      await _addSectionFromTopic(choice);
+      return;
+    }
+
+    await _createSection(
+      name: choice.name,
+      catalogCategoryId: choice.category?.id,
+    );
+  }
+
+  Future<void> _addSectionFromTopic(CatalogChoice choice) async {
+    final topic = choice.topic!;
+    final category = choice.category;
+    final existing = category == null
+        ? const <SectionWithSlots>[]
+        : _model.sectionsInCategory(category.id);
+
+    final action = await _askTopicPlacement(
+      topic: topic,
+      category: category,
+      existing: existing,
+    );
+    if (action == null || !mounted) return;
+
+    switch (action) {
+      case _TopicPlacement.intoNewCategorySection:
+        final section = await _createSection(
+          name: category!.name,
+          catalogCategoryId: category.id,
+        );
+        if (section != null) await _addTopicExercise(section.id, topic);
+
+      case _TopicPlacement.asItsOwnSection:
+        await _createSection(
+          name: topic.name,
+          catalogCategoryId: category?.id,
+          catalogTopicId: topic.id,
+        );
+
+      case _TopicPlacement.intoExistingSection:
+        await _addTopicExercise(existing.first.id, topic);
+    }
+  }
+
+  /// Asks how a chosen topic should be placed.
+  ///
+  /// Explicit because the alternative is hidden mutation: silently folding a
+  /// new topic into an existing Picking section changes a routine the user did
+  /// not ask to change.
+  Future<_TopicPlacement?> _askTopicPlacement({
+    required PracticeTopic topic,
+    required PracticeCategory? category,
+    required List<SectionWithSlots> existing,
+  }) {
+    final v = context.practiceTheme.visual;
+
+    return showModalBottomSheet<_TopicPlacement>(
+      context: context,
+      backgroundColor: v.components.bottomSheet.background,
+      builder: (sheetContext) {
+        Widget option(String label, String detail, _TopicPlacement value,
+            Key key) {
+          return ListTile(
+            key: key,
+            title: Text(label, style: v.typography.bodyLarge),
+            subtitle: Text(detail, style: v.typography.bodySmall),
+            onTap: () => Navigator.of(sheetContext).pop(value),
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.all(v.spacing.md),
+                child: Text(topic.name, style: v.typography.headingSmall),
+              ),
+              if (existing.isNotEmpty)
+                option(
+                  'Add to "${existing.first.name}"',
+                  'Keeps your existing section',
+                  _TopicPlacement.intoExistingSection,
+                  const Key('placement.existing'),
+                ),
+              if (category != null)
+                option(
+                  existing.isEmpty
+                      ? 'Section: ${category.name}, exercise: ${topic.name}'
+                      : 'Create another "${category.name}" section',
+                  'Keeps the category as the section',
+                  _TopicPlacement.intoNewCategorySection,
+                  const Key('placement.category'),
+                ),
+              option(
+                'Use "${topic.name}" as the section',
+                'The topic becomes the section itself',
+                _TopicPlacement.asItsOwnSection,
+                const Key('placement.topic'),
+              ),
+              SizedBox(height: v.spacing.md),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<SectionTemplate?> _createSection({
+    required String name,
+    String? catalogCategoryId,
+    String? catalogTopicId,
+  }) async {
     final minutes = await promptForText(
       context,
       title: 'How long?',
@@ -60,11 +182,28 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       validator: RoutineValidation.durationMinutes,
       confirmLabel: 'Add',
     );
-    if (minutes == null) return;
+    if (minutes == null) return null;
 
-    await _model.addSection(
+    return _model.addSection(
       name: name,
       plannedDuration: Duration(minutes: int.parse(minutes)),
+      nowUtc: _now,
+      catalogCategoryId: catalogCategoryId,
+      catalogTopicId: catalogTopicId,
+    );
+  }
+
+  Future<void> _addTopicExercise(String sectionId, PracticeTopic topic) async {
+    final exercise = await _model.exerciseForTopic(
+      topicId: topic.id,
+      name: topic.name,
+      nowUtc: _now,
+    );
+    if (exercise == null) return;
+
+    await _model.addExerciseToSection(
+      sectionId: sectionId,
+      exerciseId: exercise.id,
       nowUtc: _now,
     );
   }
@@ -133,38 +272,38 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   }
 
   Future<void> _addExercise(SectionWithSlots section) async {
-    final choice = await showModalBottomSheet<_ExerciseChoice>(
-      context: context,
-      backgroundColor:
-          context.practiceTheme.visual.components.bottomSheet.background,
-      isScrollControlled: true,
-      builder: (sheetContext) => _ExercisePicker(library: _model.library),
+    final choice = await showCatalogPicker(
+      context,
+      title: 'Add exercise',
+      // A classified section recommends its own topics first; an unclassified
+      // one searches all 147.
+      scopeCategoryId: section.section.catalogCategoryId,
+      topicsOnly: true,
+      existingNames: [for (final exercise in _model.library) exercise.name],
     );
     if (choice == null || !mounted) return;
 
-    if (choice.isNew) {
-      final name = await promptForText(
-        context,
-        title: 'New exercise',
-        label: 'Exercise name',
-        validator: RoutineValidation.exerciseName,
-        confirmLabel: 'Create',
-      );
-      if (name == null) return;
-
-      final created = await _model.createExercise(name: name, nowUtc: _now);
-      if (created == null) return;
-      await _model.addExerciseToSection(
-        sectionId: section.id,
-        exerciseId: created.id,
-        nowUtc: _now,
-      );
+    if (choice.topic != null) {
+      await _addTopicExercise(section.id, choice.topic!);
       return;
     }
 
+    // Anything typed, or an existing library name reused.
+    final name = choice.name.trim();
+    if (name.isEmpty) return;
+
+    final existing = _model.library
+        .where((e) => e.name.toLowerCase() == name.toLowerCase())
+        .toList();
+
+    final exercise = existing.isNotEmpty
+        ? existing.first
+        : await _model.createExercise(name: name, nowUtc: _now);
+    if (exercise == null) return;
+
     await _model.addExerciseToSection(
       sectionId: section.id,
-      exerciseId: choice.exerciseId!,
+      exerciseId: exercise.id,
       nowUtc: _now,
     );
   }
@@ -534,78 +673,6 @@ class _SlotRow extends StatelessWidget {
               onPressed: onRemove,
               icon: Icon(Icons.close, size: 20, color: v.colors.textSecondary),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ExerciseChoice {
-  const _ExerciseChoice.existing(this.exerciseId) : isNew = false;
-  const _ExerciseChoice.create()
-      : exerciseId = null,
-        isNew = true;
-
-  final String? exerciseId;
-  final bool isNew;
-}
-
-/// Picks an exercise from the shared library, or creates a new one.
-///
-/// The same exercise may be added to many sections — each placement gets its
-/// own overrides.
-class _ExercisePicker extends StatelessWidget {
-  const _ExercisePicker({required this.library});
-
-  final List<Exercise> library;
-
-  @override
-  Widget build(BuildContext context) {
-    final v = context.practiceTheme.visual;
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(v.spacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Add exercise', style: v.typography.headingSmall),
-            SizedBox(height: v.spacing.md),
-            PrimaryActionButton(
-              key: const Key('picker.new'),
-              label: 'Create new exercise',
-              icon: Icons.add,
-              onPressed: () =>
-                  Navigator.of(context).pop(const _ExerciseChoice.create()),
-            ),
-            if (library.isNotEmpty) ...[
-              SizedBox(height: v.spacing.lg),
-              Text('From your library', style: v.typography.labelMedium),
-              SizedBox(height: v.spacing.sm),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: library.length,
-                  itemBuilder: (context, index) {
-                    final exercise = library[index];
-                    return ListTile(
-                      key: Key('picker.${exercise.id}'),
-                      title: Text(exercise.name, style: v.typography.bodyLarge),
-                      subtitle: exercise.defaultBpm == null
-                          ? null
-                          : Text(
-                              '${exercise.defaultBpm} BPM',
-                              style: v.typography.bodySmall,
-                            ),
-                      onTap: () => Navigator.of(context)
-                          .pop(_ExerciseChoice.existing(exercise.id)),
-                    );
-                  },
-                ),
-              ),
-            ],
           ],
         ),
       ),

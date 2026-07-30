@@ -954,7 +954,10 @@ void main() {
         MaterialApp(
           theme: toThemeData(ThemeRegistry.defaultTheme),
           home: RoutineListScreen(
-            repositories: RoutineRepositories(content: content),
+            repositories: RoutineRepositories(
+            content: content,
+            catalog: DriftCatalogRepository(db),
+          ),
           ),
         ),
       );

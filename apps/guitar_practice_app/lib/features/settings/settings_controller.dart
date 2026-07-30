@@ -129,6 +129,14 @@ class SettingsController extends ChangeNotifier {
   bool get soundPackFellBack =>
       !MetronomeSoundPacks.isRegistered(_settings.metronomeSoundPackId);
 
+  /// Which optional fields are visible.
+  PracticeFields get fields => _settings.fields;
+
+  /// Changes visibility only. No stored value is ever removed by a toggle —
+  /// turn a field back on and everything recorded while it was hidden is there.
+  Future<void> setFields(PracticeFields fields) =>
+      _update(_settings.copyWith(fields: fields));
+
   Future<void> setSoundPack(String packId) =>
       _update(_settings.copyWith(metronomeSoundPackId: packId));
 

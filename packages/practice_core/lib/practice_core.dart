@@ -6,10 +6,13 @@
 /// See `docs/superpowers/specs/2026-07-27-guitar-practice-design.md`.
 library;
 
+export 'src/catalog/catalog_search.dart';
+export 'src/catalog/practice_catalog.dart';
 export 'src/common/clocks.dart';
 export 'src/common/lifecycle.dart';
 export 'src/content/effective_config.dart';
 export 'src/content/exercise.dart';
+export 'src/content/practice_tag.dart';
 export 'src/content/exercise_slot.dart';
 export 'src/content/section_template.dart';
 export 'src/content/session_template.dart';
@@ -24,7 +27,9 @@ export 'src/notes/observation.dart';
 export 'src/notes/practice_detail.dart';
 export 'src/notes/session_note.dart';
 export 'src/progression/attempt_outcome.dart';
+export 'src/repositories/catalog_repository.dart';
 export 'src/repositories/content_repository.dart';
+export 'src/repositories/practice_fields.dart';
 export 'src/repositories/history_repository.dart';
 export 'src/repositories/notes_repository.dart';
 export 'src/repositories/progression_query.dart';

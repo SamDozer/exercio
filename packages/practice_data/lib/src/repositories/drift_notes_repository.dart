@@ -143,6 +143,8 @@ class DriftNotesRepository implements NotesRepository {
             id: row.id,
             exerciseAttemptId: row.exerciseAttemptId,
             outcome: outcomeFromName(row.outcome),
+            fatigueRating: row.fatigueRating,
+            qualityScore: row.qualityScore,
             lifecycle: _lifecycle(
               row.createdAtUtc,
               row.updatedAtUtc,
@@ -164,7 +166,25 @@ class DriftNotesRepository implements NotesRepository {
     required String exerciseAttemptId,
     required AttemptOutcome outcome,
     required DateTime nowUtc,
+    int? fatigueRating,
+    int? qualityScore,
+    bool clearRatings = false,
   }) async {
+    if (!AttemptAssessment.isValidRating(fatigueRating)) {
+      throw ArgumentError.value(
+        fatigueRating,
+        'fatigueRating',
+        'Fatigue must be null or 1..5',
+      );
+    }
+    if (!AttemptAssessment.isValidRating(qualityScore)) {
+      throw ArgumentError.value(
+        qualityScore,
+        'qualityScore',
+        'Quality must be null or 1..5',
+      );
+    }
+
     await _db.transaction(() async {
       final existing = await _activeAssessmentRow(exerciseAttemptId);
 
@@ -193,6 +213,8 @@ class DriftNotesRepository implements NotesRepository {
                 outcome: outcome.name,
                 createdAtUtc: toStoredTime(nowUtc),
                 updatedAtUtc: toStoredTime(nowUtc),
+                fatigueRating: Value(fatigueRating),
+                qualityScore: Value(qualityScore),
               ),
             );
         return;
@@ -205,6 +227,18 @@ class DriftNotesRepository implements NotesRepository {
           outcome: Value(outcome.name),
           updatedAtUtc: Value(toStoredTime(nowUtc)),
           revision: Value(existing.revision + 1),
+          // Absent means "unchanged", not "erase": re-rating an outcome must
+          // not throw away a quality score recorded a moment earlier.
+          fatigueRating: clearRatings
+              ? const Value(null)
+              : (fatigueRating == null
+                  ? const Value.absent()
+                  : Value(fatigueRating)),
+          qualityScore: clearRatings
+              ? const Value(null)
+              : (qualityScore == null
+                  ? const Value.absent()
+                  : Value(qualityScore)),
         ),
       );
     });

@@ -10,6 +10,9 @@ environment:
 resolution: workspace
 
 dependencies:
+  # Opening a video reference in the user's browser. First-party (flutter.dev),
+  # tiny, and the whole job: nothing is downloaded, embedded or cached here.
+  url_launcher: ^6.3.2
   flutter:
     sdk: flutter
   practice_core: ^0.1.0

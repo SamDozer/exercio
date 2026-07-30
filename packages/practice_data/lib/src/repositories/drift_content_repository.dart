@@ -89,6 +89,8 @@ class DriftContentRepository implements ContentRepository {
             sessionTemplateId: section.sessionTemplateId,
             name: section.name,
             plannedDurationUs: toStoredDuration(section.plannedDuration),
+            catalogCategoryId: Value(section.catalogCategoryId),
+            catalogTopicId: Value(section.catalogTopicId),
             position: section.position,
             description: Value(section.description),
             notes: Value(section.notes),
@@ -161,6 +163,22 @@ class DriftContentRepository implements ContentRepository {
   @override
   Future<Exercise> saveExercise(Exercise exercise) async {
     _requireWholePolicy(exercise.defaultProgression, 'Exercise.defaultProgression');
+    // Rejected rather than clamped: a difficulty of 9 is a caller bug, and
+    // silently storing 5 would hide it.
+    if (!Exercise.isValidDifficulty(exercise.difficulty)) {
+      throw ArgumentError.value(
+        exercise.difficulty,
+        'difficulty',
+        'Difficulty must be null or 1..5',
+      );
+    }
+    if (!Exercise.isValidVideoUrl(exercise.videoUrl)) {
+      throw ArgumentError.value(
+        exercise.videoUrl,
+        'videoUrl',
+        'Video reference must be null or an http(s) URL',
+      );
+    }
     final id = exercise.id.isEmpty ? _newId() : exercise.id;
     final policy = exercise.defaultProgression;
 
@@ -178,6 +196,9 @@ class DriftContentRepository implements ContentRepository {
                   : toStoredDuration(exercise.defaultFocusDuration!),
             ),
             defaultTuningLabel: Value(exercise.defaultTuningLabel),
+            difficulty: Value(exercise.difficulty),
+            videoUrl: Value(exercise.videoUrl),
+            videoLabel: Value(exercise.videoLabel),
             progressionStartBpm: Value(policy?.startBpm),
             progressionTargetBpm: Value(policy?.targetBpm),
             progressionIncrementBpm: Value(policy?.incrementBpm),
@@ -335,6 +356,8 @@ class DriftContentRepository implements ContentRepository {
         sessionTemplateId: row.sessionTemplateId,
         name: row.name,
         plannedDuration: fromStoredDuration(row.plannedDurationUs),
+        catalogCategoryId: row.catalogCategoryId,
+        catalogTopicId: row.catalogTopicId,
         position: row.position,
         description: row.description,
         notes: row.notes,
@@ -357,6 +380,9 @@ class DriftContentRepository implements ContentRepository {
             ? null
             : fromStoredDuration(row.defaultFocusDurationUs!),
         defaultTuningLabel: row.defaultTuningLabel,
+        difficulty: row.difficulty,
+        videoUrl: row.videoUrl,
+        videoLabel: row.videoLabel,
         defaultProgression: policyFromColumns(
           startBpm: row.progressionStartBpm,
           targetBpm: row.progressionTargetBpm,

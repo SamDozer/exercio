@@ -11,6 +11,7 @@ import '../routines/widgets/routine_widgets.dart';
 import 'practice_plan.dart';
 import 'practice_session_controller.dart';
 import 'session_summary_screen.dart';
+import 'widgets/exercise_info_panel.dart';
 import 'widgets/metronome_panel.dart';
 
 /// The practice screen.
@@ -169,7 +170,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             onFinish: _controller.finishFocus,
                           )
                         else ...[
-                          if (_controller.awaitingRating != null)
+                          if (_controller.awaitingRating != null &&
+                              _controller.fields.showsAnyRating)
                             _RatingPrompt(controller: _controller),
                           if (view.hasExercises)
                             _ExercisePanel(controller: _controller, view: view)
@@ -638,6 +640,16 @@ class _ExercisePanel extends StatelessWidget {
             ),
           ),
         if (view.hasSelection) ...[
+          // Derived figures for the selection, only the enabled ones, only
+          // when there is something to say. Loaded on selection, never on a
+          // tick.
+          ExerciseInfoPanel(
+            fields: controller.fields,
+            summary: controller.insight.summary,
+            difficulty: controller.insight.difficulty,
+            tags: controller.insight.tags,
+            techniques: controller.insight.techniques,
+          ),
           SizedBox(height: v.spacing.sm),
           if (view.progression != null)
             _ProgressionNote(progression: view.progression!),
@@ -872,9 +884,19 @@ class _FocusPanel extends StatelessWidget {
 
 }
 
-class _RatingPrompt extends StatelessWidget {
+class _RatingPrompt extends StatefulWidget {
   const _RatingPrompt({required this.controller});
   final PracticeSessionController controller;
+
+  @override
+  State<_RatingPrompt> createState() => _RatingPromptState();
+}
+
+class _RatingPromptState extends State<_RatingPrompt> {
+  int? _quality;
+  int? _fatigue;
+
+  PracticeSessionController get controller => widget.controller;
 
   @override
   Widget build(BuildContext context) {
@@ -888,7 +910,11 @@ class _RatingPrompt extends StatelessWidget {
           label: label,
           child: InkWell(
             key: Key('practice.rate.${o.name}'),
-            onTap: () => controller.rateLastAttempt(o),
+            onTap: () => controller.rateLastAttempt(
+              o,
+              qualityScore: _quality,
+              fatigueRating: _fatigue,
+            ),
             borderRadius: BorderRadius.circular(v.shapes.controlRadius),
             child: Container(
               // Icon AND label AND a bordered treatment. Colour is never the
@@ -960,6 +986,84 @@ class _RatingPrompt extends StatelessWidget {
               option('Skip', states.unrated, AttemptOutcome.unrated),
             ]),
           ),
+          // Optional, never mandatory, and never a sequence of dialogs: one
+          // row each, inline, and the outcome buttons still finish the job on
+          // their own.
+          if (controller.fields.qualityScore)
+            _RatingScale(
+              key: const Key('practice.quality'),
+              label: 'Quality',
+              value: _quality,
+              onChanged: (value) => setState(() => _quality = value),
+            ),
+          if (controller.fields.fatigueRating)
+            _RatingScale(
+              key: const Key('practice.fatigue'),
+              label: 'Fatigue',
+              value: _fatigue,
+              onChanged: (value) => setState(() => _fatigue = value),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A one-tap 1..5 scale. Tapping the chosen value again clears it.
+class _RatingScale extends StatelessWidget {
+  const _RatingScale({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Padding(
+      padding: EdgeInsets.only(top: v.spacing.sm),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(label, style: v.typography.bodySmall),
+          ),
+          for (var i = 1; i <= 5; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: value == i,
+                label: '$label $i',
+                child: InkWell(
+                  key: Key('practice.${label.toLowerCase()}.$i'),
+                  onTap: () => onChanged(value == i ? null : i),
+                  child: Container(
+                    height: v.ergonomics.minTouchTarget,
+                    margin: EdgeInsets.only(left: v.spacing.xs),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: value == i
+                          ? v.colors.selected.withValues(alpha: 0.18)
+                          : v.components.chip.background,
+                      borderRadius:
+                          BorderRadius.circular(v.shapes.controlRadius),
+                      border: Border.all(
+                        color: value == i
+                            ? v.colors.selected
+                            : v.colors.border,
+                      ),
+                    ),
+                    child: Text('$i', style: v.typography.labelMedium),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -11,6 +11,7 @@ import '../../audio/practice_audio_binding.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/audio_resolver.dart';
 import '../../theme/practice_theme.dart';
+import 'exercise_insight.dart';
 import 'practice_plan.dart';
 
 /// What the practice screen renders. Everything here is derived.
@@ -192,6 +193,8 @@ class PracticeSessionController extends ChangeNotifier {
     required PracticeAudioBinding audio,
     required PracticeTheme theme,
     PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
+    ExerciseInsightLoader? insights,
+    this.fields = PracticeFields.defaults,
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
     int metronomeBpm = MetronomeBpm.defaultBpm,
     MetronomeSoundPack? soundPack,
@@ -202,6 +205,7 @@ class PracticeSessionController extends ChangeNotifier {
         _sessionMetronomeBpm = MetronomeBpm.clamp(metronomeBpm),
         _soundPack = soundPack ?? MetronomeSoundPacks.defaultPack,
         _deadlines = deadlines,
+        _insights = insights,
         _monotonic = monotonic,
         _wall = wall,
         _history = history,
@@ -219,6 +223,18 @@ class PracticeSessionController extends ChangeNotifier {
   final PracticeAudioBinding _audio;
   final PracticeTheme _theme;
   final PracticeDeadlineScheduler _deadlines;
+
+  /// Loads the derived figures for a selection. Optional: without it the
+  /// practice screen simply shows no statistics.
+  final ExerciseInsightLoader? _insights;
+
+  /// Which optional fields the user wants to see.
+  final PracticeFields fields;
+
+  ExerciseInsight _insight = ExerciseInsight.empty;
+
+  /// Derived statistics for the current selection. Never stored.
+  ExerciseInsight get insight => _insight;
   final Uuid _uuid;
   final Duration _tickInterval;
 
@@ -240,6 +256,8 @@ class PracticeSessionController extends ChangeNotifier {
   /// in one transaction rather than in fragments.
   final List<ExerciseAttempt> _attempts = [];
   final Map<String, AttemptOutcome> _outcomes = {};
+  final Map<String, int> _qualityScores = {};
+  final Map<String, int> _fatigueRatings = {};
 
   /// Deadline ids native has sounded but Dart has not yet reconciled.
   final Set<String> _deliveredByNative = {};
@@ -751,12 +769,40 @@ class PracticeSessionController extends ChangeNotifier {
         progression: _progressionState,
       ),
     );
+
+    await _loadInsight(exercise);
+  }
+
+  /// Fetches the derived figures for a selection, once.
+  ///
+  /// Never on a tick: these come from history, and a 1 Hz database read would
+  /// undo the rendering work of the last stabilisation pass.
+  Future<void> _loadInsight(PlannedExercise exercise) async {
+    final loader = _insights;
+    if (loader == null) return;
+
+    try {
+      final insight = await loader(
+        exerciseId: exercise.exercise.id,
+        exerciseSlotId: exercise.id,
+        // The effective policy: a slot override replaces the exercise default
+        // entirely, exactly as progression already resolves it.
+        policy: exercise.slot.progressionOverride ??
+            exercise.exercise.defaultProgression,
+      );
+      if (_disposed) return;
+      _insight = insight;
+      _notify();
+    } on Object catch (error) {
+      _log('could not load exercise insight', error);
+    }
   }
 
   Future<void> clearSelection() async {
     if (_state.focus.isActive) return;
     _progressionState = null;
     _stagedBpmOverride = null;
+    _insight = ExerciseInsight.empty;
     await _dispatch(const ClearSelection());
   }
 
@@ -818,7 +864,11 @@ class PracticeSessionController extends ChangeNotifier {
   ///
   /// [AttemptOutcome.unrated] means "skip" and stores nothing, which is what
   /// the absence of an assessment already signifies.
-  Future<void> rateLastAttempt(AttemptOutcome outcome) async {
+  Future<void> rateLastAttempt(
+    AttemptOutcome outcome, {
+    int? qualityScore,
+    int? fatigueRating,
+  }) async {
     final attempt = _awaitingRating;
     if (attempt == null) return;
 
@@ -827,6 +877,11 @@ class PracticeSessionController extends ChangeNotifier {
     } else {
       _outcomes[attempt.id] = outcome;
     }
+    // Optional and independent of the outcome: a Skip may still carry a
+    // quality score the user gave before deciding not to rate it.
+    if (qualityScore != null) _qualityScores[attempt.id] = qualityScore;
+    if (fatigueRating != null) _fatigueRatings[attempt.id] = fatigueRating;
+
     _awaitingRating = null;
 
     // Re-evaluate immediately so the next recommendation reflects the rating.
@@ -1209,8 +1264,22 @@ class PracticeSessionController extends ChangeNotifier {
               id: _uuid.v4(),
               exerciseAttemptId: entry.key,
               outcome: entry.value,
+              qualityScore: _qualityScores[entry.key],
+              fatigueRating: _fatigueRatings[entry.key],
               lifecycle: Lifecycle.initial(endedAtUtc),
             ),
+          // An attempt rated only for quality still deserves saving, even
+          // though it carries no outcome.
+          for (final entry in _qualityScores.entries)
+            if (!_outcomes.containsKey(entry.key))
+              AttemptAssessment(
+                id: _uuid.v4(),
+                exerciseAttemptId: entry.key,
+                outcome: AttemptOutcome.unrated,
+                qualityScore: entry.value,
+                fatigueRating: _fatigueRatings[entry.key],
+                lifecycle: Lifecycle.initial(endedAtUtc),
+              ),
         ],
         details: [
           for (final entry in _details.entries)

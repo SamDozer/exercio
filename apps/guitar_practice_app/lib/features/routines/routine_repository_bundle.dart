@@ -6,7 +6,11 @@ import 'package:practice_core/practice_core.dart';
 /// never sees drift, and swapping the persistence implementation touches
 /// nothing above this line.
 class RoutineRepositories {
-  const RoutineRepositories({required this.content});
+  const RoutineRepositories({required this.content, required this.catalog});
 
   final ContentRepository content;
+
+  /// Tags and catalog associations. Separate because they are relationships
+  /// around content rather than the content itself.
+  final CatalogRepository catalog;
 }

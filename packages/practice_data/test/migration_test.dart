@@ -10,11 +10,11 @@ import 'support/test_database.dart';
 
 /// A future schema version, used only to prove the migration mechanism still
 /// works for versions beyond the current one.
-class _V4Database extends PracticeDatabase {
-  _V4Database(super.e);
+class _V5Database extends PracticeDatabase {
+  _V5Database(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -26,6 +26,31 @@ class _V4Database extends PracticeDatabase {
             await m.addColumn(settingsRows, settingsRows.metronomeSoundPackId);
           }
           if (from < 4) {
+            await m.createTable(practiceTags);
+            await m.createTable(exerciseTags);
+            await m.createTable(exerciseTopics);
+            await m.addColumn(exercises, exercises.difficulty);
+            await m.addColumn(exercises, exercises.videoUrl);
+            await m.addColumn(exercises, exercises.videoLabel);
+            await m.addColumn(
+              sectionTemplates,
+              sectionTemplates.catalogCategoryId,
+            );
+            await m.addColumn(
+              sectionTemplates,
+              sectionTemplates.catalogTopicId,
+            );
+            await m.addColumn(
+              attemptAssessments,
+              attemptAssessments.fatigueRating,
+            );
+            await m.addColumn(
+              attemptAssessments,
+              attemptAssessments.qualityScore,
+            );
+            await m.addColumn(settingsRows, settingsRows.practiceFields);
+          }
+          if (from < 5) {
             await customStatement(
               'ALTER TABLE exercises ADD COLUMN migration_probe TEXT;',
             );
@@ -50,6 +75,23 @@ Future<void> _downgradeToV1(PracticeDatabase db) async {
     'keep_screen_on INTEGER NOT NULL, '
     'PRIMARY KEY (id));',
   );
+  // Everything schema v2..v4 added to EXISTING tables has to go too, or the
+  // upgrade would try to add a column that is already there.
+  for (final drop in [
+    'ALTER TABLE exercises DROP COLUMN difficulty;',
+    'ALTER TABLE exercises DROP COLUMN video_url;',
+    'ALTER TABLE exercises DROP COLUMN video_label;',
+    'ALTER TABLE section_templates DROP COLUMN catalog_category_id;',
+    'ALTER TABLE section_templates DROP COLUMN catalog_topic_id;',
+    'ALTER TABLE attempt_assessments DROP COLUMN fatigue_rating;',
+    'ALTER TABLE attempt_assessments DROP COLUMN quality_score;',
+    'DROP TABLE IF EXISTS exercise_topics;',
+    'DROP TABLE IF EXISTS exercise_tags;',
+    'DROP TABLE IF EXISTS practice_tags;',
+  ]) {
+    await db.customStatement(drop);
+  }
+
   await db.customStatement('PRAGMA user_version = 1;');
 }
 
@@ -119,13 +161,14 @@ void main() {
     test('reports the current schema version', () async {
       final row =
           await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(row.read<int>('user_version'), 3);
+      expect(row.read<int>('user_version'), 4);
     });
 
     test('a fresh install gets the metronome defaults', () async {
       final settings = await DriftSettingsRepository(db).load();
       expect(settings.metronomeBpm, MetronomeBpm.defaultBpm);
       expect(settings.metronomeSoundPackId, 'studio_click');
+      expect(settings.fields, PracticeFields.defaults);
     });
   });
 
@@ -166,7 +209,7 @@ void main() {
       final v2 = PracticeDatabase(NativeDatabase(file));
       final version =
           await v2.customSelect('PRAGMA user_version;').getSingle();
-      expect(version.read<int>('user_version'), 3, reason: 'upgrade ran');
+      expect(version.read<int>('user_version'), 4, reason: 'upgrade ran');
 
       // 3. Every pre-existing setting survived, and the new one defaulted.
       final settings = await DriftSettingsRepository(v2).load();
@@ -177,6 +220,8 @@ void main() {
           reason: 'an upgraded install adopts the default tempo');
       expect(settings.metronomeSoundPackId, 'studio_click',
           reason: 'and the default metronome voice');
+      expect(settings.fields, PracticeFields.defaults,
+          reason: 'and the shipped practice-field visibility');
 
       // 4. And nothing else was touched.
       final exercise = await DriftContentRepository(v2).findExercise('ex-1');
@@ -193,8 +238,34 @@ void main() {
           await v2.customSelect("PRAGMA table_info('settings_rows');").get();
       expect(
         columns.map((c) => c.read<String>('name')),
-        containsAll(<String>['metronome_bpm', 'metronome_sound_pack_id']),
+        containsAll(<String>[
+          'metronome_bpm',
+          'metronome_sound_pack_id',
+          'practice_fields',
+        ]),
       );
+
+      // The practice library's own tables exist, and the columns it adds to
+      // existing tables are present and null for pre-existing rows.
+      final tables = await v2
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table';",
+          )
+          .get();
+      expect(
+        tables.map((t) => t.read<String>('name')),
+        containsAll(<String>[
+          'practice_tags',
+          'exercise_tags',
+          'exercise_topics',
+        ]),
+      );
+
+      expect(exercise.difficulty, isNull,
+          reason: 'nothing is invented for practice that predates the field');
+      expect(exercise.videoUrl, isNull);
+      expect(await DriftCatalogRepository(v2).tagsFor('ex-1'), isEmpty);
+      expect(await DriftCatalogRepository(v2).topicsFor('ex-1'), isEmpty);
 
       await v2.close();
     });
@@ -207,13 +278,13 @@ void main() {
       final sizeBefore = await file.length();
       expect(sizeBefore, greaterThan(0));
 
-      final v2 = _V4Database(NativeDatabase(file));
+      final v2 = _V5Database(NativeDatabase(file));
       await v2.customSelect('SELECT 1;').get();
       await v2.close();
 
       expect(await file.exists(), isTrue);
       final rows = await () async {
-        final reopened = _V4Database(NativeDatabase(file));
+        final reopened = _V5Database(NativeDatabase(file));
         final result = await reopened
             .customSelect('SELECT COUNT(*) AS c FROM exercises;')
             .getSingle();

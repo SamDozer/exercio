@@ -36,6 +36,8 @@ class DriftHistoryRepository implements HistoryRepository {
                 outcome: assessment.outcome.name,
                 createdAtUtc: toStoredTime(assessment.lifecycle.createdAtUtc),
                 updatedAtUtc: toStoredTime(assessment.lifecycle.updatedAtUtc),
+                fatigueRating: Value(assessment.fatigueRating),
+                qualityScore: Value(assessment.qualityScore),
               ),
             );
       }
