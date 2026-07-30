@@ -3,6 +3,8 @@ import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
+import '../dna/dna_controller.dart';
+import '../dna/dna_flow.dart';
 import '../practice/practice_launcher.dart';
 import '../settings/settings_controller.dart';
 import 'routine_editor_screen.dart';
@@ -20,6 +22,7 @@ class RoutineListScreen extends StatefulWidget {
     required this.repositories,
     this.dependencies,
     this.settings,
+    this.dna,
     super.key,
   });
 
@@ -32,6 +35,10 @@ class RoutineListScreen extends StatefulWidget {
   /// Supplies the section completion mode a session starts under. Absent in
   /// isolated tests, where the manual default applies.
   final SettingsController? settings;
+
+  /// The player's Guitar DNA, when the app supplies one. Absent means the
+  /// generator is simply not offered — never that the screen breaks.
+  final DnaController? dna;
 
   @override
   State<RoutineListScreen> createState() => _RoutineListScreenState();
@@ -54,6 +61,81 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
   }
 
   DateTime get _now => DateTime.now().toUtc();
+
+  bool get _canGenerate => widget.dna != null;
+
+  /// The two ways to start a routine, offered together.
+  ///
+  /// Never a popup on launch: an existing player opens the app to practise,
+  /// and a questionnaire in the way of that is an insult to their time.
+  Future<void> _startNewRoutine() async {
+    if (!_canGenerate) {
+      await _createRoutine();
+      return;
+    }
+
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) {
+        final v = sheetContext.practiceTheme.visual;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.all(v.spacing.md),
+                child: Text('New routine', style: v.typography.headingSmall),
+              ),
+              ListTile(
+                key: const Key('routines.new.generate'),
+                leading: const Icon(Icons.auto_awesome),
+                title: const Text('Build my routine'),
+                subtitle: const Text(
+                  'A few questions, then a routine shaped around your answers.',
+                ),
+                onTap: () => Navigator.of(sheetContext).pop('generate'),
+              ),
+              ListTile(
+                key: const Key('routines.new.manual'),
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Create manually'),
+                subtitle: const Text('Start from an empty routine.'),
+                onTap: () => Navigator.of(sheetContext).pop('manual'),
+              ),
+              SizedBox(height: v.spacing.sm),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || choice == null) return;
+
+    choice == 'generate' ? await _generateRoutine() : await _createRoutine();
+  }
+
+  /// Runs the questionnaire, or goes straight to a draft when the answers are
+  /// already on file — nobody should retake a quiz to get a second routine.
+  Future<void> _generateRoutine() async {
+    final dna = widget.dna;
+    if (dna == null) return;
+
+    final existing = dna.profile;
+    final id = existing == null
+        ? await runGuitarDnaFlow(
+            context: context,
+            dna: dna,
+            repositories: widget.repositories,
+          )
+        : await buildRoutineFrom(
+            context: context,
+            repositories: widget.repositories,
+            profile: existing,
+          );
+
+    if (!mounted) return;
+    await _model.load();
+    if (id != null && mounted) await _openRoutine(id);
+  }
 
   Future<void> _createRoutine() async {
     final name = await promptForText(
@@ -153,19 +235,33 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
                 message: 'Create a routine to plan how your practice time is '
                     'divided.',
                 action: PrimaryActionButton(
-                  label: 'New routine',
-                  icon: Icons.add,
-                  onPressed: _createRoutine,
+                  label: _canGenerate ? 'Build my routine' : 'New routine',
+                  icon: _canGenerate ? Icons.auto_awesome : Icons.add,
+                  onPressed: _canGenerate ? _generateRoutine : _createRoutine,
                 ),
+                secondaryAction: _canGenerate
+                    ? TextButton(
+                        key: const Key('routines.empty.manual'),
+                        onPressed: _createRoutine,
+                        child: const Text('Create manually'),
+                      )
+                    : null,
               );
             }
+
+            // A quiet offer, below nothing and blocking nothing. Only for a
+            // player who has routines but has never answered the questions.
+            final showPrompt = _canGenerate && !widget.dna!.hasProfile;
 
             return ListView.separated(
               key: const Key('routines.list'),
               padding: EdgeInsets.all(v.spacing.md),
-              itemCount: _model.routines.length,
+              itemCount: _model.routines.length + (showPrompt ? 1 : 0),
               separatorBuilder: (_, __) => SizedBox(height: v.spacing.sm),
               itemBuilder: (context, index) {
+                if (showPrompt && index == _model.routines.length) {
+                  return _GeneratorPrompt(onTap: _generateRoutine);
+                }
                 final routine = _model.routines[index];
                 return _RoutineCard(
                   routine: routine,
@@ -183,13 +279,56 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('routines.add'),
-        onPressed: _createRoutine,
+        onPressed: _startNewRoutine,
         backgroundColor: v.colors.primary,
         foregroundColor: v.colors.onPrimary,
         icon: const Icon(Icons.add),
         label: Text('Routine', style: v.typography.labelLarge.copyWith(
           color: v.colors.onPrimary,
         )),
+      ),
+    );
+  }
+}
+
+/// "Need help building a routine?", at the end of the list.
+///
+/// At the END on purpose: the player's own routines come first, always.
+class _GeneratorPrompt extends StatelessWidget {
+  const _GeneratorPrompt({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return ThemedCard(
+      key: const Key('routines.dna-prompt'),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome, color: v.colors.accent),
+          SizedBox(width: v.spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Need help building a routine?',
+                  style: v.typography.labelLarge,
+                ),
+                SizedBox(height: v.spacing.xs),
+                Text(
+                  'Answer a few questions and get a routine shaped around '
+                  'what you actually want to play.',
+                  style: v.typography.bodySmall
+                      .copyWith(color: v.colors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

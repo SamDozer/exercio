@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/dna/dna_controller.dart';
 import '../features/history/history_screen.dart';
 import '../features/routines/routine_list_screen.dart';
 import '../features/settings/settings_controller.dart';
@@ -29,6 +30,17 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
+  /// One controller for the whole app, so answering the questions on the
+  /// Practice tab is reflected on the Settings tab without a reload.
+  late final DnaController _dna =
+      DnaController(repository: widget.dependencies.dna)..load();
+
+  @override
+  void dispose() {
+    _dna.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
@@ -44,9 +56,14 @@ class _AppShellState extends State<AppShell> {
             repositories: widget.dependencies.routines,
             dependencies: widget.dependencies,
             settings: widget.settings,
+            dna: _dna,
           ),
           HistoryScreen(dependencies: widget.dependencies),
-          SettingsScreen(controller: widget.settings),
+          SettingsScreen(
+            controller: widget.settings,
+            dna: _dna,
+            repositories: widget.dependencies.routines,
+          ),
         ],
       ),
       bottomNavigationBar: _NavigationBar(

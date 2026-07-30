@@ -6,7 +6,10 @@ import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 import '../../theme/theme_registry.dart';
+import '../dna/dna_controller.dart';
+import '../dna/guitar_dna_settings.dart';
 import '../practice/practice_screen.dart' show formatClock;
+import '../routines/routine_repository_bundle.dart';
 import 'settings_controller.dart';
 
 /// Settings.
@@ -15,9 +18,21 @@ import 'settings_controller.dart';
 /// stays awake. Everything else about a practice session stays where it is
 /// decided — in the session itself.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({required this.controller, super.key});
+  const SettingsScreen({
+    required this.controller,
+    this.dna,
+    this.repositories,
+    super.key,
+  });
 
   final SettingsController controller;
+
+  /// Guitar DNA, when the app supplies it. Absent simply omits the section —
+  /// Settings has never required a profile to exist.
+  final DnaController? dna;
+
+  /// Needed only to build a routine from the profile.
+  final RoutineRepositories? repositories;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +91,16 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (dna != null && repositories != null) ...[
+                  SizedBox(height: v.spacing.lg),
+                  _SettingsSection(
+                    title: 'Guitar DNA',
+                    child: GuitarDnaSettings(
+                      dna: dna!,
+                      repositories: repositories!,
+                    ),
+                  ),
+                ],
                 SizedBox(height: v.spacing.xl),
               ],
             );

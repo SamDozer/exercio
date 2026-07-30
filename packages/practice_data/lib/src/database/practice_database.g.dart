@@ -3,6 +3,1425 @@
 part of 'practice_database.dart';
 
 // ignore_for_file: type=lint
+class $GuitarDnaProfilesTable extends GuitarDnaProfiles
+    with TableInfo<$GuitarDnaProfilesTable, GuitarDnaProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GuitarDnaProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _missionMeta =
+      const VerificationMeta('mission');
+  @override
+  late final GeneratedColumn<String> mission = GeneratedColumn<String>(
+      'mission', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _durationMinutesMeta =
+      const VerificationMeta('durationMinutes');
+  @override
+  late final GeneratedColumn<int> durationMinutes = GeneratedColumn<int>(
+      'duration_minutes', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _daysPerWeekMeta =
+      const VerificationMeta('daysPerWeek');
+  @override
+  late final GeneratedColumn<int> daysPerWeek = GeneratedColumn<int>(
+      'days_per_week', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _experienceMeta =
+      const VerificationMeta('experience');
+  @override
+  late final GeneratedColumn<String> experience = GeneratedColumn<String>(
+      'experience', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _weaknessMeta =
+      const VerificationMeta('weakness');
+  @override
+  late final GeneratedColumn<String> weakness = GeneratedColumn<String>(
+      'weakness', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _dreamSkillMeta =
+      const VerificationMeta('dreamSkill');
+  @override
+  late final GeneratedColumn<String> dreamSkill = GeneratedColumn<String>(
+      'dream_skill', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _generatedPathNameMeta =
+      const VerificationMeta('generatedPathName');
+  @override
+  late final GeneratedColumn<String> generatedPathName =
+      GeneratedColumn<String>('generated_path_name', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _generatedSummaryMeta =
+      const VerificationMeta('generatedSummary');
+  @override
+  late final GeneratedColumn<String> generatedSummary = GeneratedColumn<String>(
+      'generated_summary', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _computedWeightsMeta =
+      const VerificationMeta('computedWeights');
+  @override
+  late final GeneratedColumn<String> computedWeights = GeneratedColumn<String>(
+      'computed_weights', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _profileVersionMeta =
+      const VerificationMeta('profileVersion');
+  @override
+  late final GeneratedColumn<int> profileVersion = GeneratedColumn<int>(
+      'profile_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtUtcMeta =
+      const VerificationMeta('createdAtUtc');
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+      'created_at_utc', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtUtcMeta =
+      const VerificationMeta('updatedAtUtc');
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+      'updated_at_utc', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        mission,
+        durationMinutes,
+        daysPerWeek,
+        experience,
+        weakness,
+        dreamSkill,
+        generatedPathName,
+        generatedSummary,
+        computedWeights,
+        profileVersion,
+        createdAtUtc,
+        updatedAtUtc
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'guitar_dna_profiles';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<GuitarDnaProfileRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('mission')) {
+      context.handle(_missionMeta,
+          mission.isAcceptableOrUnknown(data['mission']!, _missionMeta));
+    } else if (isInserting) {
+      context.missing(_missionMeta);
+    }
+    if (data.containsKey('duration_minutes')) {
+      context.handle(
+          _durationMinutesMeta,
+          durationMinutes.isAcceptableOrUnknown(
+              data['duration_minutes']!, _durationMinutesMeta));
+    } else if (isInserting) {
+      context.missing(_durationMinutesMeta);
+    }
+    if (data.containsKey('days_per_week')) {
+      context.handle(
+          _daysPerWeekMeta,
+          daysPerWeek.isAcceptableOrUnknown(
+              data['days_per_week']!, _daysPerWeekMeta));
+    } else if (isInserting) {
+      context.missing(_daysPerWeekMeta);
+    }
+    if (data.containsKey('experience')) {
+      context.handle(
+          _experienceMeta,
+          experience.isAcceptableOrUnknown(
+              data['experience']!, _experienceMeta));
+    } else if (isInserting) {
+      context.missing(_experienceMeta);
+    }
+    if (data.containsKey('weakness')) {
+      context.handle(_weaknessMeta,
+          weakness.isAcceptableOrUnknown(data['weakness']!, _weaknessMeta));
+    } else if (isInserting) {
+      context.missing(_weaknessMeta);
+    }
+    if (data.containsKey('dream_skill')) {
+      context.handle(
+          _dreamSkillMeta,
+          dreamSkill.isAcceptableOrUnknown(
+              data['dream_skill']!, _dreamSkillMeta));
+    } else if (isInserting) {
+      context.missing(_dreamSkillMeta);
+    }
+    if (data.containsKey('generated_path_name')) {
+      context.handle(
+          _generatedPathNameMeta,
+          generatedPathName.isAcceptableOrUnknown(
+              data['generated_path_name']!, _generatedPathNameMeta));
+    }
+    if (data.containsKey('generated_summary')) {
+      context.handle(
+          _generatedSummaryMeta,
+          generatedSummary.isAcceptableOrUnknown(
+              data['generated_summary']!, _generatedSummaryMeta));
+    }
+    if (data.containsKey('computed_weights')) {
+      context.handle(
+          _computedWeightsMeta,
+          computedWeights.isAcceptableOrUnknown(
+              data['computed_weights']!, _computedWeightsMeta));
+    }
+    if (data.containsKey('profile_version')) {
+      context.handle(
+          _profileVersionMeta,
+          profileVersion.isAcceptableOrUnknown(
+              data['profile_version']!, _profileVersionMeta));
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+          _createdAtUtcMeta,
+          createdAtUtc.isAcceptableOrUnknown(
+              data['created_at_utc']!, _createdAtUtcMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+          _updatedAtUtcMeta,
+          updatedAtUtc.isAcceptableOrUnknown(
+              data['updated_at_utc']!, _updatedAtUtcMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GuitarDnaProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GuitarDnaProfileRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      mission: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}mission'])!,
+      durationMinutes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration_minutes'])!,
+      daysPerWeek: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}days_per_week'])!,
+      experience: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}experience'])!,
+      weakness: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}weakness'])!,
+      dreamSkill: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}dream_skill'])!,
+      generatedPathName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}generated_path_name']),
+      generatedSummary: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}generated_summary']),
+      computedWeights: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}computed_weights']),
+      profileVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}profile_version'])!,
+      createdAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}created_at_utc'])!,
+      updatedAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_utc'])!,
+    );
+  }
+
+  @override
+  $GuitarDnaProfilesTable createAlias(String alias) {
+    return $GuitarDnaProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class GuitarDnaProfileRow extends DataClass
+    implements Insertable<GuitarDnaProfileRow> {
+  final String id;
+  final String mission;
+  final int durationMinutes;
+  final int daysPerWeek;
+  final String experience;
+  final String weakness;
+  final String dreamSkill;
+  final String? generatedPathName;
+  final String? generatedSummary;
+
+  /// Comma-separated `categoryId=score`. A cache, never the truth.
+  final String? computedWeights;
+
+  /// Which shape of answers this row holds, so a future question set can be
+  /// read rather than discarded.
+  final int profileVersion;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  const GuitarDnaProfileRow(
+      {required this.id,
+      required this.mission,
+      required this.durationMinutes,
+      required this.daysPerWeek,
+      required this.experience,
+      required this.weakness,
+      required this.dreamSkill,
+      this.generatedPathName,
+      this.generatedSummary,
+      this.computedWeights,
+      required this.profileVersion,
+      required this.createdAtUtc,
+      required this.updatedAtUtc});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['mission'] = Variable<String>(mission);
+    map['duration_minutes'] = Variable<int>(durationMinutes);
+    map['days_per_week'] = Variable<int>(daysPerWeek);
+    map['experience'] = Variable<String>(experience);
+    map['weakness'] = Variable<String>(weakness);
+    map['dream_skill'] = Variable<String>(dreamSkill);
+    if (!nullToAbsent || generatedPathName != null) {
+      map['generated_path_name'] = Variable<String>(generatedPathName);
+    }
+    if (!nullToAbsent || generatedSummary != null) {
+      map['generated_summary'] = Variable<String>(generatedSummary);
+    }
+    if (!nullToAbsent || computedWeights != null) {
+      map['computed_weights'] = Variable<String>(computedWeights);
+    }
+    map['profile_version'] = Variable<int>(profileVersion);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    return map;
+  }
+
+  GuitarDnaProfilesCompanion toCompanion(bool nullToAbsent) {
+    return GuitarDnaProfilesCompanion(
+      id: Value(id),
+      mission: Value(mission),
+      durationMinutes: Value(durationMinutes),
+      daysPerWeek: Value(daysPerWeek),
+      experience: Value(experience),
+      weakness: Value(weakness),
+      dreamSkill: Value(dreamSkill),
+      generatedPathName: generatedPathName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generatedPathName),
+      generatedSummary: generatedSummary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generatedSummary),
+      computedWeights: computedWeights == null && nullToAbsent
+          ? const Value.absent()
+          : Value(computedWeights),
+      profileVersion: Value(profileVersion),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+    );
+  }
+
+  factory GuitarDnaProfileRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GuitarDnaProfileRow(
+      id: serializer.fromJson<String>(json['id']),
+      mission: serializer.fromJson<String>(json['mission']),
+      durationMinutes: serializer.fromJson<int>(json['durationMinutes']),
+      daysPerWeek: serializer.fromJson<int>(json['daysPerWeek']),
+      experience: serializer.fromJson<String>(json['experience']),
+      weakness: serializer.fromJson<String>(json['weakness']),
+      dreamSkill: serializer.fromJson<String>(json['dreamSkill']),
+      generatedPathName:
+          serializer.fromJson<String?>(json['generatedPathName']),
+      generatedSummary: serializer.fromJson<String?>(json['generatedSummary']),
+      computedWeights: serializer.fromJson<String?>(json['computedWeights']),
+      profileVersion: serializer.fromJson<int>(json['profileVersion']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'mission': serializer.toJson<String>(mission),
+      'durationMinutes': serializer.toJson<int>(durationMinutes),
+      'daysPerWeek': serializer.toJson<int>(daysPerWeek),
+      'experience': serializer.toJson<String>(experience),
+      'weakness': serializer.toJson<String>(weakness),
+      'dreamSkill': serializer.toJson<String>(dreamSkill),
+      'generatedPathName': serializer.toJson<String?>(generatedPathName),
+      'generatedSummary': serializer.toJson<String?>(generatedSummary),
+      'computedWeights': serializer.toJson<String?>(computedWeights),
+      'profileVersion': serializer.toJson<int>(profileVersion),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+    };
+  }
+
+  GuitarDnaProfileRow copyWith(
+          {String? id,
+          String? mission,
+          int? durationMinutes,
+          int? daysPerWeek,
+          String? experience,
+          String? weakness,
+          String? dreamSkill,
+          Value<String?> generatedPathName = const Value.absent(),
+          Value<String?> generatedSummary = const Value.absent(),
+          Value<String?> computedWeights = const Value.absent(),
+          int? profileVersion,
+          int? createdAtUtc,
+          int? updatedAtUtc}) =>
+      GuitarDnaProfileRow(
+        id: id ?? this.id,
+        mission: mission ?? this.mission,
+        durationMinutes: durationMinutes ?? this.durationMinutes,
+        daysPerWeek: daysPerWeek ?? this.daysPerWeek,
+        experience: experience ?? this.experience,
+        weakness: weakness ?? this.weakness,
+        dreamSkill: dreamSkill ?? this.dreamSkill,
+        generatedPathName: generatedPathName.present
+            ? generatedPathName.value
+            : this.generatedPathName,
+        generatedSummary: generatedSummary.present
+            ? generatedSummary.value
+            : this.generatedSummary,
+        computedWeights: computedWeights.present
+            ? computedWeights.value
+            : this.computedWeights,
+        profileVersion: profileVersion ?? this.profileVersion,
+        createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+        updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      );
+  GuitarDnaProfileRow copyWithCompanion(GuitarDnaProfilesCompanion data) {
+    return GuitarDnaProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      mission: data.mission.present ? data.mission.value : this.mission,
+      durationMinutes: data.durationMinutes.present
+          ? data.durationMinutes.value
+          : this.durationMinutes,
+      daysPerWeek:
+          data.daysPerWeek.present ? data.daysPerWeek.value : this.daysPerWeek,
+      experience:
+          data.experience.present ? data.experience.value : this.experience,
+      weakness: data.weakness.present ? data.weakness.value : this.weakness,
+      dreamSkill:
+          data.dreamSkill.present ? data.dreamSkill.value : this.dreamSkill,
+      generatedPathName: data.generatedPathName.present
+          ? data.generatedPathName.value
+          : this.generatedPathName,
+      generatedSummary: data.generatedSummary.present
+          ? data.generatedSummary.value
+          : this.generatedSummary,
+      computedWeights: data.computedWeights.present
+          ? data.computedWeights.value
+          : this.computedWeights,
+      profileVersion: data.profileVersion.present
+          ? data.profileVersion.value
+          : this.profileVersion,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuitarDnaProfileRow(')
+          ..write('id: $id, ')
+          ..write('mission: $mission, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('daysPerWeek: $daysPerWeek, ')
+          ..write('experience: $experience, ')
+          ..write('weakness: $weakness, ')
+          ..write('dreamSkill: $dreamSkill, ')
+          ..write('generatedPathName: $generatedPathName, ')
+          ..write('generatedSummary: $generatedSummary, ')
+          ..write('computedWeights: $computedWeights, ')
+          ..write('profileVersion: $profileVersion, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      mission,
+      durationMinutes,
+      daysPerWeek,
+      experience,
+      weakness,
+      dreamSkill,
+      generatedPathName,
+      generatedSummary,
+      computedWeights,
+      profileVersion,
+      createdAtUtc,
+      updatedAtUtc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GuitarDnaProfileRow &&
+          other.id == this.id &&
+          other.mission == this.mission &&
+          other.durationMinutes == this.durationMinutes &&
+          other.daysPerWeek == this.daysPerWeek &&
+          other.experience == this.experience &&
+          other.weakness == this.weakness &&
+          other.dreamSkill == this.dreamSkill &&
+          other.generatedPathName == this.generatedPathName &&
+          other.generatedSummary == this.generatedSummary &&
+          other.computedWeights == this.computedWeights &&
+          other.profileVersion == this.profileVersion &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc);
+}
+
+class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
+  final Value<String> id;
+  final Value<String> mission;
+  final Value<int> durationMinutes;
+  final Value<int> daysPerWeek;
+  final Value<String> experience;
+  final Value<String> weakness;
+  final Value<String> dreamSkill;
+  final Value<String?> generatedPathName;
+  final Value<String?> generatedSummary;
+  final Value<String?> computedWeights;
+  final Value<int> profileVersion;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> rowid;
+  const GuitarDnaProfilesCompanion({
+    this.id = const Value.absent(),
+    this.mission = const Value.absent(),
+    this.durationMinutes = const Value.absent(),
+    this.daysPerWeek = const Value.absent(),
+    this.experience = const Value.absent(),
+    this.weakness = const Value.absent(),
+    this.dreamSkill = const Value.absent(),
+    this.generatedPathName = const Value.absent(),
+    this.generatedSummary = const Value.absent(),
+    this.computedWeights = const Value.absent(),
+    this.profileVersion = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GuitarDnaProfilesCompanion.insert({
+    required String id,
+    required String mission,
+    required int durationMinutes,
+    required int daysPerWeek,
+    required String experience,
+    required String weakness,
+    required String dreamSkill,
+    this.generatedPathName = const Value.absent(),
+    this.generatedSummary = const Value.absent(),
+    this.computedWeights = const Value.absent(),
+    this.profileVersion = const Value.absent(),
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        mission = Value(mission),
+        durationMinutes = Value(durationMinutes),
+        daysPerWeek = Value(daysPerWeek),
+        experience = Value(experience),
+        weakness = Value(weakness),
+        dreamSkill = Value(dreamSkill),
+        createdAtUtc = Value(createdAtUtc),
+        updatedAtUtc = Value(updatedAtUtc);
+  static Insertable<GuitarDnaProfileRow> custom({
+    Expression<String>? id,
+    Expression<String>? mission,
+    Expression<int>? durationMinutes,
+    Expression<int>? daysPerWeek,
+    Expression<String>? experience,
+    Expression<String>? weakness,
+    Expression<String>? dreamSkill,
+    Expression<String>? generatedPathName,
+    Expression<String>? generatedSummary,
+    Expression<String>? computedWeights,
+    Expression<int>? profileVersion,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (mission != null) 'mission': mission,
+      if (durationMinutes != null) 'duration_minutes': durationMinutes,
+      if (daysPerWeek != null) 'days_per_week': daysPerWeek,
+      if (experience != null) 'experience': experience,
+      if (weakness != null) 'weakness': weakness,
+      if (dreamSkill != null) 'dream_skill': dreamSkill,
+      if (generatedPathName != null) 'generated_path_name': generatedPathName,
+      if (generatedSummary != null) 'generated_summary': generatedSummary,
+      if (computedWeights != null) 'computed_weights': computedWeights,
+      if (profileVersion != null) 'profile_version': profileVersion,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GuitarDnaProfilesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? mission,
+      Value<int>? durationMinutes,
+      Value<int>? daysPerWeek,
+      Value<String>? experience,
+      Value<String>? weakness,
+      Value<String>? dreamSkill,
+      Value<String?>? generatedPathName,
+      Value<String?>? generatedSummary,
+      Value<String?>? computedWeights,
+      Value<int>? profileVersion,
+      Value<int>? createdAtUtc,
+      Value<int>? updatedAtUtc,
+      Value<int>? rowid}) {
+    return GuitarDnaProfilesCompanion(
+      id: id ?? this.id,
+      mission: mission ?? this.mission,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      daysPerWeek: daysPerWeek ?? this.daysPerWeek,
+      experience: experience ?? this.experience,
+      weakness: weakness ?? this.weakness,
+      dreamSkill: dreamSkill ?? this.dreamSkill,
+      generatedPathName: generatedPathName ?? this.generatedPathName,
+      generatedSummary: generatedSummary ?? this.generatedSummary,
+      computedWeights: computedWeights ?? this.computedWeights,
+      profileVersion: profileVersion ?? this.profileVersion,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (mission.present) {
+      map['mission'] = Variable<String>(mission.value);
+    }
+    if (durationMinutes.present) {
+      map['duration_minutes'] = Variable<int>(durationMinutes.value);
+    }
+    if (daysPerWeek.present) {
+      map['days_per_week'] = Variable<int>(daysPerWeek.value);
+    }
+    if (experience.present) {
+      map['experience'] = Variable<String>(experience.value);
+    }
+    if (weakness.present) {
+      map['weakness'] = Variable<String>(weakness.value);
+    }
+    if (dreamSkill.present) {
+      map['dream_skill'] = Variable<String>(dreamSkill.value);
+    }
+    if (generatedPathName.present) {
+      map['generated_path_name'] = Variable<String>(generatedPathName.value);
+    }
+    if (generatedSummary.present) {
+      map['generated_summary'] = Variable<String>(generatedSummary.value);
+    }
+    if (computedWeights.present) {
+      map['computed_weights'] = Variable<String>(computedWeights.value);
+    }
+    if (profileVersion.present) {
+      map['profile_version'] = Variable<int>(profileVersion.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuitarDnaProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('mission: $mission, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('daysPerWeek: $daysPerWeek, ')
+          ..write('experience: $experience, ')
+          ..write('weakness: $weakness, ')
+          ..write('dreamSkill: $dreamSkill, ')
+          ..write('generatedPathName: $generatedPathName, ')
+          ..write('generatedSummary: $generatedSummary, ')
+          ..write('computedWeights: $computedWeights, ')
+          ..write('profileVersion: $profileVersion, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfileInspirationsTable extends ProfileInspirations
+    with TableInfo<$ProfileInspirationsTable, ProfileInspirationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfileInspirationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta =
+      const VerificationMeta('profileId');
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+      'profile_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES guitar_dna_profiles (id) ON DELETE CASCADE'));
+  static const VerificationMeta _inspirationIdMeta =
+      const VerificationMeta('inspirationId');
+  @override
+  late final GeneratedColumn<String> inspirationId = GeneratedColumn<String>(
+      'inspiration_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _customDisplayNameMeta =
+      const VerificationMeta('customDisplayName');
+  @override
+  late final GeneratedColumn<String> customDisplayName =
+      GeneratedColumn<String>('custom_display_name', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _positionMeta =
+      const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+      'position', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [profileId, inspirationId, customDisplayName, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_inspirations';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProfileInspirationRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(_profileIdMeta,
+          profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta));
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('inspiration_id')) {
+      context.handle(
+          _inspirationIdMeta,
+          inspirationId.isAcceptableOrUnknown(
+              data['inspiration_id']!, _inspirationIdMeta));
+    } else if (isInserting) {
+      context.missing(_inspirationIdMeta);
+    }
+    if (data.containsKey('custom_display_name')) {
+      context.handle(
+          _customDisplayNameMeta,
+          customDisplayName.isAcceptableOrUnknown(
+              data['custom_display_name']!, _customDisplayNameMeta));
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta,
+          position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, inspirationId, position};
+  @override
+  ProfileInspirationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileInspirationRow(
+      profileId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}profile_id'])!,
+      inspirationId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}inspiration_id'])!,
+      customDisplayName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}custom_display_name']),
+      position: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+    );
+  }
+
+  @override
+  $ProfileInspirationsTable createAlias(String alias) {
+    return $ProfileInspirationsTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileInspirationRow extends DataClass
+    implements Insertable<ProfileInspirationRow> {
+  final String profileId;
+  final String inspirationId;
+  final String? customDisplayName;
+  final int position;
+  const ProfileInspirationRow(
+      {required this.profileId,
+      required this.inspirationId,
+      this.customDisplayName,
+      required this.position});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['inspiration_id'] = Variable<String>(inspirationId);
+    if (!nullToAbsent || customDisplayName != null) {
+      map['custom_display_name'] = Variable<String>(customDisplayName);
+    }
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  ProfileInspirationsCompanion toCompanion(bool nullToAbsent) {
+    return ProfileInspirationsCompanion(
+      profileId: Value(profileId),
+      inspirationId: Value(inspirationId),
+      customDisplayName: customDisplayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customDisplayName),
+      position: Value(position),
+    );
+  }
+
+  factory ProfileInspirationRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileInspirationRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      inspirationId: serializer.fromJson<String>(json['inspirationId']),
+      customDisplayName:
+          serializer.fromJson<String?>(json['customDisplayName']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'inspirationId': serializer.toJson<String>(inspirationId),
+      'customDisplayName': serializer.toJson<String?>(customDisplayName),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  ProfileInspirationRow copyWith(
+          {String? profileId,
+          String? inspirationId,
+          Value<String?> customDisplayName = const Value.absent(),
+          int? position}) =>
+      ProfileInspirationRow(
+        profileId: profileId ?? this.profileId,
+        inspirationId: inspirationId ?? this.inspirationId,
+        customDisplayName: customDisplayName.present
+            ? customDisplayName.value
+            : this.customDisplayName,
+        position: position ?? this.position,
+      );
+  ProfileInspirationRow copyWithCompanion(ProfileInspirationsCompanion data) {
+    return ProfileInspirationRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      inspirationId: data.inspirationId.present
+          ? data.inspirationId.value
+          : this.inspirationId,
+      customDisplayName: data.customDisplayName.present
+          ? data.customDisplayName.value
+          : this.customDisplayName,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileInspirationRow(')
+          ..write('profileId: $profileId, ')
+          ..write('inspirationId: $inspirationId, ')
+          ..write('customDisplayName: $customDisplayName, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(profileId, inspirationId, customDisplayName, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileInspirationRow &&
+          other.profileId == this.profileId &&
+          other.inspirationId == this.inspirationId &&
+          other.customDisplayName == this.customDisplayName &&
+          other.position == this.position);
+}
+
+class ProfileInspirationsCompanion
+    extends UpdateCompanion<ProfileInspirationRow> {
+  final Value<String> profileId;
+  final Value<String> inspirationId;
+  final Value<String?> customDisplayName;
+  final Value<int> position;
+  final Value<int> rowid;
+  const ProfileInspirationsCompanion({
+    this.profileId = const Value.absent(),
+    this.inspirationId = const Value.absent(),
+    this.customDisplayName = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfileInspirationsCompanion.insert({
+    required String profileId,
+    required String inspirationId,
+    this.customDisplayName = const Value.absent(),
+    required int position,
+    this.rowid = const Value.absent(),
+  })  : profileId = Value(profileId),
+        inspirationId = Value(inspirationId),
+        position = Value(position);
+  static Insertable<ProfileInspirationRow> custom({
+    Expression<String>? profileId,
+    Expression<String>? inspirationId,
+    Expression<String>? customDisplayName,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (inspirationId != null) 'inspiration_id': inspirationId,
+      if (customDisplayName != null) 'custom_display_name': customDisplayName,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfileInspirationsCompanion copyWith(
+      {Value<String>? profileId,
+      Value<String>? inspirationId,
+      Value<String?>? customDisplayName,
+      Value<int>? position,
+      Value<int>? rowid}) {
+    return ProfileInspirationsCompanion(
+      profileId: profileId ?? this.profileId,
+      inspirationId: inspirationId ?? this.inspirationId,
+      customDisplayName: customDisplayName ?? this.customDisplayName,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (inspirationId.present) {
+      map['inspiration_id'] = Variable<String>(inspirationId.value);
+    }
+    if (customDisplayName.present) {
+      map['custom_display_name'] = Variable<String>(customDisplayName.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileInspirationsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('inspirationId: $inspirationId, ')
+          ..write('customDisplayName: $customDisplayName, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfileInspirationTraitsTable extends ProfileInspirationTraits
+    with TableInfo<$ProfileInspirationTraitsTable, ProfileInspirationTraitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfileInspirationTraitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta =
+      const VerificationMeta('profileId');
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+      'profile_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES guitar_dna_profiles (id) ON DELETE CASCADE'));
+  static const VerificationMeta _inspirationIdMeta =
+      const VerificationMeta('inspirationId');
+  @override
+  late final GeneratedColumn<String> inspirationId = GeneratedColumn<String>(
+      'inspiration_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _traitIdMeta =
+      const VerificationMeta('traitId');
+  @override
+  late final GeneratedColumn<String> traitId = GeneratedColumn<String>(
+      'trait_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [profileId, inspirationId, traitId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_inspiration_traits';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProfileInspirationTraitRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(_profileIdMeta,
+          profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta));
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('inspiration_id')) {
+      context.handle(
+          _inspirationIdMeta,
+          inspirationId.isAcceptableOrUnknown(
+              data['inspiration_id']!, _inspirationIdMeta));
+    } else if (isInserting) {
+      context.missing(_inspirationIdMeta);
+    }
+    if (data.containsKey('trait_id')) {
+      context.handle(_traitIdMeta,
+          traitId.isAcceptableOrUnknown(data['trait_id']!, _traitIdMeta));
+    } else if (isInserting) {
+      context.missing(_traitIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, inspirationId, traitId};
+  @override
+  ProfileInspirationTraitRow map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileInspirationTraitRow(
+      profileId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}profile_id'])!,
+      inspirationId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}inspiration_id'])!,
+      traitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}trait_id'])!,
+    );
+  }
+
+  @override
+  $ProfileInspirationTraitsTable createAlias(String alias) {
+    return $ProfileInspirationTraitsTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileInspirationTraitRow extends DataClass
+    implements Insertable<ProfileInspirationTraitRow> {
+  final String profileId;
+  final String inspirationId;
+  final String traitId;
+  const ProfileInspirationTraitRow(
+      {required this.profileId,
+      required this.inspirationId,
+      required this.traitId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['inspiration_id'] = Variable<String>(inspirationId);
+    map['trait_id'] = Variable<String>(traitId);
+    return map;
+  }
+
+  ProfileInspirationTraitsCompanion toCompanion(bool nullToAbsent) {
+    return ProfileInspirationTraitsCompanion(
+      profileId: Value(profileId),
+      inspirationId: Value(inspirationId),
+      traitId: Value(traitId),
+    );
+  }
+
+  factory ProfileInspirationTraitRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileInspirationTraitRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      inspirationId: serializer.fromJson<String>(json['inspirationId']),
+      traitId: serializer.fromJson<String>(json['traitId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'inspirationId': serializer.toJson<String>(inspirationId),
+      'traitId': serializer.toJson<String>(traitId),
+    };
+  }
+
+  ProfileInspirationTraitRow copyWith(
+          {String? profileId, String? inspirationId, String? traitId}) =>
+      ProfileInspirationTraitRow(
+        profileId: profileId ?? this.profileId,
+        inspirationId: inspirationId ?? this.inspirationId,
+        traitId: traitId ?? this.traitId,
+      );
+  ProfileInspirationTraitRow copyWithCompanion(
+      ProfileInspirationTraitsCompanion data) {
+    return ProfileInspirationTraitRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      inspirationId: data.inspirationId.present
+          ? data.inspirationId.value
+          : this.inspirationId,
+      traitId: data.traitId.present ? data.traitId.value : this.traitId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileInspirationTraitRow(')
+          ..write('profileId: $profileId, ')
+          ..write('inspirationId: $inspirationId, ')
+          ..write('traitId: $traitId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, inspirationId, traitId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileInspirationTraitRow &&
+          other.profileId == this.profileId &&
+          other.inspirationId == this.inspirationId &&
+          other.traitId == this.traitId);
+}
+
+class ProfileInspirationTraitsCompanion
+    extends UpdateCompanion<ProfileInspirationTraitRow> {
+  final Value<String> profileId;
+  final Value<String> inspirationId;
+  final Value<String> traitId;
+  final Value<int> rowid;
+  const ProfileInspirationTraitsCompanion({
+    this.profileId = const Value.absent(),
+    this.inspirationId = const Value.absent(),
+    this.traitId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfileInspirationTraitsCompanion.insert({
+    required String profileId,
+    required String inspirationId,
+    required String traitId,
+    this.rowid = const Value.absent(),
+  })  : profileId = Value(profileId),
+        inspirationId = Value(inspirationId),
+        traitId = Value(traitId);
+  static Insertable<ProfileInspirationTraitRow> custom({
+    Expression<String>? profileId,
+    Expression<String>? inspirationId,
+    Expression<String>? traitId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (inspirationId != null) 'inspiration_id': inspirationId,
+      if (traitId != null) 'trait_id': traitId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfileInspirationTraitsCompanion copyWith(
+      {Value<String>? profileId,
+      Value<String>? inspirationId,
+      Value<String>? traitId,
+      Value<int>? rowid}) {
+    return ProfileInspirationTraitsCompanion(
+      profileId: profileId ?? this.profileId,
+      inspirationId: inspirationId ?? this.inspirationId,
+      traitId: traitId ?? this.traitId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (inspirationId.present) {
+      map['inspiration_id'] = Variable<String>(inspirationId.value);
+    }
+    if (traitId.present) {
+      map['trait_id'] = Variable<String>(traitId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileInspirationTraitsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('inspirationId: $inspirationId, ')
+          ..write('traitId: $traitId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfileStylesTable extends ProfileStyles
+    with TableInfo<$ProfileStylesTable, ProfileStyleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfileStylesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta =
+      const VerificationMeta('profileId');
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+      'profile_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES guitar_dna_profiles (id) ON DELETE CASCADE'));
+  static const VerificationMeta _styleIdMeta =
+      const VerificationMeta('styleId');
+  @override
+  late final GeneratedColumn<String> styleId = GeneratedColumn<String>(
+      'style_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [profileId, styleId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_styles';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProfileStyleRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(_profileIdMeta,
+          profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta));
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('style_id')) {
+      context.handle(_styleIdMeta,
+          styleId.isAcceptableOrUnknown(data['style_id']!, _styleIdMeta));
+    } else if (isInserting) {
+      context.missing(_styleIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, styleId};
+  @override
+  ProfileStyleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileStyleRow(
+      profileId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}profile_id'])!,
+      styleId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}style_id'])!,
+    );
+  }
+
+  @override
+  $ProfileStylesTable createAlias(String alias) {
+    return $ProfileStylesTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileStyleRow extends DataClass implements Insertable<ProfileStyleRow> {
+  final String profileId;
+  final String styleId;
+  const ProfileStyleRow({required this.profileId, required this.styleId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['style_id'] = Variable<String>(styleId);
+    return map;
+  }
+
+  ProfileStylesCompanion toCompanion(bool nullToAbsent) {
+    return ProfileStylesCompanion(
+      profileId: Value(profileId),
+      styleId: Value(styleId),
+    );
+  }
+
+  factory ProfileStyleRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileStyleRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      styleId: serializer.fromJson<String>(json['styleId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'styleId': serializer.toJson<String>(styleId),
+    };
+  }
+
+  ProfileStyleRow copyWith({String? profileId, String? styleId}) =>
+      ProfileStyleRow(
+        profileId: profileId ?? this.profileId,
+        styleId: styleId ?? this.styleId,
+      );
+  ProfileStyleRow copyWithCompanion(ProfileStylesCompanion data) {
+    return ProfileStyleRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      styleId: data.styleId.present ? data.styleId.value : this.styleId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileStyleRow(')
+          ..write('profileId: $profileId, ')
+          ..write('styleId: $styleId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, styleId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileStyleRow &&
+          other.profileId == this.profileId &&
+          other.styleId == this.styleId);
+}
+
+class ProfileStylesCompanion extends UpdateCompanion<ProfileStyleRow> {
+  final Value<String> profileId;
+  final Value<String> styleId;
+  final Value<int> rowid;
+  const ProfileStylesCompanion({
+    this.profileId = const Value.absent(),
+    this.styleId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfileStylesCompanion.insert({
+    required String profileId,
+    required String styleId,
+    this.rowid = const Value.absent(),
+  })  : profileId = Value(profileId),
+        styleId = Value(styleId);
+  static Insertable<ProfileStyleRow> custom({
+    Expression<String>? profileId,
+    Expression<String>? styleId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (styleId != null) 'style_id': styleId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfileStylesCompanion copyWith(
+      {Value<String>? profileId, Value<String>? styleId, Value<int>? rowid}) {
+    return ProfileStylesCompanion(
+      profileId: profileId ?? this.profileId,
+      styleId: styleId ?? this.styleId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (styleId.present) {
+      map['style_id'] = Variable<String>(styleId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileStylesCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('styleId: $styleId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PracticeTagsTable extends PracticeTags
     with TableInfo<$PracticeTagsTable, PracticeTagRow> {
   @override
@@ -7800,6 +9219,13 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
 abstract class _$PracticeDatabase extends GeneratedDatabase {
   _$PracticeDatabase(QueryExecutor e) : super(e);
   $PracticeDatabaseManager get managers => $PracticeDatabaseManager(this);
+  late final $GuitarDnaProfilesTable guitarDnaProfiles =
+      $GuitarDnaProfilesTable(this);
+  late final $ProfileInspirationsTable profileInspirations =
+      $ProfileInspirationsTable(this);
+  late final $ProfileInspirationTraitsTable profileInspirationTraits =
+      $ProfileInspirationTraitsTable(this);
+  late final $ProfileStylesTable profileStyles = $ProfileStylesTable(this);
   late final $PracticeTagsTable practiceTags = $PracticeTagsTable(this);
   late final $ExercisesTable exercises = $ExercisesTable(this);
   late final $ExerciseTagsTable exerciseTags = $ExerciseTagsTable(this);
@@ -7854,6 +9280,10 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+        guitarDnaProfiles,
+        profileInspirations,
+        profileInspirationTraits,
+        profileStyles,
         practiceTags,
         exercises,
         exerciseTags,
@@ -7887,6 +9317,28 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
           WritePropagation(
+            on: TableUpdateQuery.onTableName('guitar_dna_profiles',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('profile_inspirations', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('guitar_dna_profiles',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('profile_inspiration_traits',
+                  kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('guitar_dna_profiles',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('profile_styles', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
             on: TableUpdateQuery.onTableName('exercises',
                 limitUpdateKind: UpdateKind.delete),
             result: [
@@ -7911,6 +9363,1325 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
       );
 }
 
+typedef $$GuitarDnaProfilesTableCreateCompanionBuilder
+    = GuitarDnaProfilesCompanion Function({
+  required String id,
+  required String mission,
+  required int durationMinutes,
+  required int daysPerWeek,
+  required String experience,
+  required String weakness,
+  required String dreamSkill,
+  Value<String?> generatedPathName,
+  Value<String?> generatedSummary,
+  Value<String?> computedWeights,
+  Value<int> profileVersion,
+  required int createdAtUtc,
+  required int updatedAtUtc,
+  Value<int> rowid,
+});
+typedef $$GuitarDnaProfilesTableUpdateCompanionBuilder
+    = GuitarDnaProfilesCompanion Function({
+  Value<String> id,
+  Value<String> mission,
+  Value<int> durationMinutes,
+  Value<int> daysPerWeek,
+  Value<String> experience,
+  Value<String> weakness,
+  Value<String> dreamSkill,
+  Value<String?> generatedPathName,
+  Value<String?> generatedSummary,
+  Value<String?> computedWeights,
+  Value<int> profileVersion,
+  Value<int> createdAtUtc,
+  Value<int> updatedAtUtc,
+  Value<int> rowid,
+});
+
+final class $$GuitarDnaProfilesTableReferences extends BaseReferences<
+    _$PracticeDatabase, $GuitarDnaProfilesTable, GuitarDnaProfileRow> {
+  $$GuitarDnaProfilesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProfileInspirationsTable,
+      List<ProfileInspirationRow>> _profileInspirationsRefsTable(
+          _$PracticeDatabase db) =>
+      MultiTypedResultKey.fromTable(db.profileInspirations,
+          aliasName:
+              'guitar_dna_profiles__id__profile_inspirations__profile_id');
+
+  $$ProfileInspirationsTableProcessedTableManager get profileInspirationsRefs {
+    final manager = $$ProfileInspirationsTableTableManager(
+            $_db, $_db.profileInspirations)
+        .filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_profileInspirationsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ProfileInspirationTraitsTable,
+      List<ProfileInspirationTraitRow>> _profileInspirationTraitsRefsTable(
+          _$PracticeDatabase db) =>
+      MultiTypedResultKey.fromTable(db.profileInspirationTraits,
+          aliasName:
+              'guitar_dna_profiles__id__profile_inspiration_traits__profile_id');
+
+  $$ProfileInspirationTraitsTableProcessedTableManager
+      get profileInspirationTraitsRefs {
+    final manager = $$ProfileInspirationTraitsTableTableManager(
+            $_db, $_db.profileInspirationTraits)
+        .filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_profileInspirationTraitsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ProfileStylesTable, List<ProfileStyleRow>>
+      _profileStylesRefsTable(_$PracticeDatabase db) =>
+          MultiTypedResultKey.fromTable(db.profileStyles,
+              aliasName: 'guitar_dna_profiles__id__profile_styles__profile_id');
+
+  $$ProfileStylesTableProcessedTableManager get profileStylesRefs {
+    final manager = $$ProfileStylesTableTableManager($_db, $_db.profileStyles)
+        .filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_profileStylesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$GuitarDnaProfilesTableFilterComposer
+    extends Composer<_$PracticeDatabase, $GuitarDnaProfilesTable> {
+  $$GuitarDnaProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mission => $composableBuilder(
+      column: $table.mission, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get durationMinutes => $composableBuilder(
+      column: $table.durationMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get daysPerWeek => $composableBuilder(
+      column: $table.daysPerWeek, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get experience => $composableBuilder(
+      column: $table.experience, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get weakness => $composableBuilder(
+      column: $table.weakness, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dreamSkill => $composableBuilder(
+      column: $table.dreamSkill, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get generatedPathName => $composableBuilder(
+      column: $table.generatedPathName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get generatedSummary => $composableBuilder(
+      column: $table.generatedSummary,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get computedWeights => $composableBuilder(
+      column: $table.computedWeights,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> profileInspirationsRefs(
+      Expression<bool> Function($$ProfileInspirationsTableFilterComposer f) f) {
+    final $$ProfileInspirationsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.profileInspirations,
+        getReferencedColumn: (t) => t.profileId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProfileInspirationsTableFilterComposer(
+              $db: $db,
+              $table: $db.profileInspirations,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> profileInspirationTraitsRefs(
+      Expression<bool> Function($$ProfileInspirationTraitsTableFilterComposer f)
+          f) {
+    final $$ProfileInspirationTraitsTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.profileInspirationTraits,
+            getReferencedColumn: (t) => t.profileId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProfileInspirationTraitsTableFilterComposer(
+                  $db: $db,
+                  $table: $db.profileInspirationTraits,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<bool> profileStylesRefs(
+      Expression<bool> Function($$ProfileStylesTableFilterComposer f) f) {
+    final $$ProfileStylesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.profileStyles,
+        getReferencedColumn: (t) => t.profileId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProfileStylesTableFilterComposer(
+              $db: $db,
+              $table: $db.profileStyles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$GuitarDnaProfilesTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $GuitarDnaProfilesTable> {
+  $$GuitarDnaProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get mission => $composableBuilder(
+      column: $table.mission, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get durationMinutes => $composableBuilder(
+      column: $table.durationMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get daysPerWeek => $composableBuilder(
+      column: $table.daysPerWeek, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get experience => $composableBuilder(
+      column: $table.experience, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get weakness => $composableBuilder(
+      column: $table.weakness, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dreamSkill => $composableBuilder(
+      column: $table.dreamSkill, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get generatedPathName => $composableBuilder(
+      column: $table.generatedPathName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get generatedSummary => $composableBuilder(
+      column: $table.generatedSummary,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get computedWeights => $composableBuilder(
+      column: $table.computedWeights,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$GuitarDnaProfilesTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $GuitarDnaProfilesTable> {
+  $$GuitarDnaProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get mission =>
+      $composableBuilder(column: $table.mission, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMinutes => $composableBuilder(
+      column: $table.durationMinutes, builder: (column) => column);
+
+  GeneratedColumn<int> get daysPerWeek => $composableBuilder(
+      column: $table.daysPerWeek, builder: (column) => column);
+
+  GeneratedColumn<String> get experience => $composableBuilder(
+      column: $table.experience, builder: (column) => column);
+
+  GeneratedColumn<String> get weakness =>
+      $composableBuilder(column: $table.weakness, builder: (column) => column);
+
+  GeneratedColumn<String> get dreamSkill => $composableBuilder(
+      column: $table.dreamSkill, builder: (column) => column);
+
+  GeneratedColumn<String> get generatedPathName => $composableBuilder(
+      column: $table.generatedPathName, builder: (column) => column);
+
+  GeneratedColumn<String> get generatedSummary => $composableBuilder(
+      column: $table.generatedSummary, builder: (column) => column);
+
+  GeneratedColumn<String> get computedWeights => $composableBuilder(
+      column: $table.computedWeights, builder: (column) => column);
+
+  GeneratedColumn<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+      column: $table.createdAtUtc, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+      column: $table.updatedAtUtc, builder: (column) => column);
+
+  Expression<T> profileInspirationsRefs<T extends Object>(
+      Expression<T> Function($$ProfileInspirationsTableAnnotationComposer a)
+          f) {
+    final $$ProfileInspirationsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.profileInspirations,
+            getReferencedColumn: (t) => t.profileId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProfileInspirationsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.profileInspirations,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<T> profileInspirationTraitsRefs<T extends Object>(
+      Expression<T> Function(
+              $$ProfileInspirationTraitsTableAnnotationComposer a)
+          f) {
+    final $$ProfileInspirationTraitsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.profileInspirationTraits,
+            getReferencedColumn: (t) => t.profileId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProfileInspirationTraitsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.profileInspirationTraits,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<T> profileStylesRefs<T extends Object>(
+      Expression<T> Function($$ProfileStylesTableAnnotationComposer a) f) {
+    final $$ProfileStylesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.profileStyles,
+        getReferencedColumn: (t) => t.profileId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProfileStylesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.profileStyles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$GuitarDnaProfilesTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $GuitarDnaProfilesTable,
+    GuitarDnaProfileRow,
+    $$GuitarDnaProfilesTableFilterComposer,
+    $$GuitarDnaProfilesTableOrderingComposer,
+    $$GuitarDnaProfilesTableAnnotationComposer,
+    $$GuitarDnaProfilesTableCreateCompanionBuilder,
+    $$GuitarDnaProfilesTableUpdateCompanionBuilder,
+    (GuitarDnaProfileRow, $$GuitarDnaProfilesTableReferences),
+    GuitarDnaProfileRow,
+    PrefetchHooks Function(
+        {bool profileInspirationsRefs,
+        bool profileInspirationTraitsRefs,
+        bool profileStylesRefs})> {
+  $$GuitarDnaProfilesTableTableManager(
+      _$PracticeDatabase db, $GuitarDnaProfilesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GuitarDnaProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GuitarDnaProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GuitarDnaProfilesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> mission = const Value.absent(),
+            Value<int> durationMinutes = const Value.absent(),
+            Value<int> daysPerWeek = const Value.absent(),
+            Value<String> experience = const Value.absent(),
+            Value<String> weakness = const Value.absent(),
+            Value<String> dreamSkill = const Value.absent(),
+            Value<String?> generatedPathName = const Value.absent(),
+            Value<String?> generatedSummary = const Value.absent(),
+            Value<String?> computedWeights = const Value.absent(),
+            Value<int> profileVersion = const Value.absent(),
+            Value<int> createdAtUtc = const Value.absent(),
+            Value<int> updatedAtUtc = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GuitarDnaProfilesCompanion(
+            id: id,
+            mission: mission,
+            durationMinutes: durationMinutes,
+            daysPerWeek: daysPerWeek,
+            experience: experience,
+            weakness: weakness,
+            dreamSkill: dreamSkill,
+            generatedPathName: generatedPathName,
+            generatedSummary: generatedSummary,
+            computedWeights: computedWeights,
+            profileVersion: profileVersion,
+            createdAtUtc: createdAtUtc,
+            updatedAtUtc: updatedAtUtc,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String mission,
+            required int durationMinutes,
+            required int daysPerWeek,
+            required String experience,
+            required String weakness,
+            required String dreamSkill,
+            Value<String?> generatedPathName = const Value.absent(),
+            Value<String?> generatedSummary = const Value.absent(),
+            Value<String?> computedWeights = const Value.absent(),
+            Value<int> profileVersion = const Value.absent(),
+            required int createdAtUtc,
+            required int updatedAtUtc,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GuitarDnaProfilesCompanion.insert(
+            id: id,
+            mission: mission,
+            durationMinutes: durationMinutes,
+            daysPerWeek: daysPerWeek,
+            experience: experience,
+            weakness: weakness,
+            dreamSkill: dreamSkill,
+            generatedPathName: generatedPathName,
+            generatedSummary: generatedSummary,
+            computedWeights: computedWeights,
+            profileVersion: profileVersion,
+            createdAtUtc: createdAtUtc,
+            updatedAtUtc: updatedAtUtc,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$GuitarDnaProfilesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {profileInspirationsRefs = false,
+              profileInspirationTraitsRefs = false,
+              profileStylesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (profileInspirationsRefs) db.profileInspirations,
+                if (profileInspirationTraitsRefs) db.profileInspirationTraits,
+                if (profileStylesRefs) db.profileStyles
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (profileInspirationsRefs)
+                    await $_getPrefetchedData<GuitarDnaProfileRow,
+                            $GuitarDnaProfilesTable, ProfileInspirationRow>(
+                        currentTable: table,
+                        referencedTable: $$GuitarDnaProfilesTableReferences
+                            ._profileInspirationsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$GuitarDnaProfilesTableReferences(db, table, p0)
+                                .profileInspirationsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.profileId == item.id),
+                        typedResults: items),
+                  if (profileInspirationTraitsRefs)
+                    await $_getPrefetchedData<
+                            GuitarDnaProfileRow,
+                            $GuitarDnaProfilesTable,
+                            ProfileInspirationTraitRow>(
+                        currentTable: table,
+                        referencedTable: $$GuitarDnaProfilesTableReferences
+                            ._profileInspirationTraitsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$GuitarDnaProfilesTableReferences(db, table, p0)
+                                .profileInspirationTraitsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.profileId == item.id),
+                        typedResults: items),
+                  if (profileStylesRefs)
+                    await $_getPrefetchedData<GuitarDnaProfileRow,
+                            $GuitarDnaProfilesTable, ProfileStyleRow>(
+                        currentTable: table,
+                        referencedTable: $$GuitarDnaProfilesTableReferences
+                            ._profileStylesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$GuitarDnaProfilesTableReferences(db, table, p0)
+                                .profileStylesRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.profileId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$GuitarDnaProfilesTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $GuitarDnaProfilesTable,
+    GuitarDnaProfileRow,
+    $$GuitarDnaProfilesTableFilterComposer,
+    $$GuitarDnaProfilesTableOrderingComposer,
+    $$GuitarDnaProfilesTableAnnotationComposer,
+    $$GuitarDnaProfilesTableCreateCompanionBuilder,
+    $$GuitarDnaProfilesTableUpdateCompanionBuilder,
+    (GuitarDnaProfileRow, $$GuitarDnaProfilesTableReferences),
+    GuitarDnaProfileRow,
+    PrefetchHooks Function(
+        {bool profileInspirationsRefs,
+        bool profileInspirationTraitsRefs,
+        bool profileStylesRefs})>;
+typedef $$ProfileInspirationsTableCreateCompanionBuilder
+    = ProfileInspirationsCompanion Function({
+  required String profileId,
+  required String inspirationId,
+  Value<String?> customDisplayName,
+  required int position,
+  Value<int> rowid,
+});
+typedef $$ProfileInspirationsTableUpdateCompanionBuilder
+    = ProfileInspirationsCompanion Function({
+  Value<String> profileId,
+  Value<String> inspirationId,
+  Value<String?> customDisplayName,
+  Value<int> position,
+  Value<int> rowid,
+});
+
+final class $$ProfileInspirationsTableReferences extends BaseReferences<
+    _$PracticeDatabase, $ProfileInspirationsTable, ProfileInspirationRow> {
+  $$ProfileInspirationsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $GuitarDnaProfilesTable _profileIdTable(_$PracticeDatabase db) => db
+      .guitarDnaProfiles
+      .createAlias('profile_inspirations__profile_id__guitar_dna_profiles__id');
+
+  $$GuitarDnaProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager =
+        $$GuitarDnaProfilesTableTableManager($_db, $_db.guitarDnaProfiles)
+            .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProfileInspirationsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationsTable> {
+  $$ProfileInspirationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get customDisplayName => $composableBuilder(
+      column: $table.customDisplayName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnFilters(column));
+
+  $$GuitarDnaProfilesTableFilterComposer get profileId {
+    final $$GuitarDnaProfilesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableFilterComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationsTable> {
+  $$ProfileInspirationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get customDisplayName => $composableBuilder(
+      column: $table.customDisplayName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnOrderings(column));
+
+  $$GuitarDnaProfilesTableOrderingComposer get profileId {
+    final $$GuitarDnaProfilesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableOrderingComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationsTable> {
+  $$ProfileInspirationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId, builder: (column) => column);
+
+  GeneratedColumn<String> get customDisplayName => $composableBuilder(
+      column: $table.customDisplayName, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  $$GuitarDnaProfilesTableAnnotationComposer get profileId {
+    final $$GuitarDnaProfilesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.profileId,
+            referencedTable: $db.guitarDnaProfiles,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$GuitarDnaProfilesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.guitarDnaProfiles,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ProfileInspirationsTable,
+    ProfileInspirationRow,
+    $$ProfileInspirationsTableFilterComposer,
+    $$ProfileInspirationsTableOrderingComposer,
+    $$ProfileInspirationsTableAnnotationComposer,
+    $$ProfileInspirationsTableCreateCompanionBuilder,
+    $$ProfileInspirationsTableUpdateCompanionBuilder,
+    (ProfileInspirationRow, $$ProfileInspirationsTableReferences),
+    ProfileInspirationRow,
+    PrefetchHooks Function({bool profileId})> {
+  $$ProfileInspirationsTableTableManager(
+      _$PracticeDatabase db, $ProfileInspirationsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfileInspirationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfileInspirationsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfileInspirationsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> profileId = const Value.absent(),
+            Value<String> inspirationId = const Value.absent(),
+            Value<String?> customDisplayName = const Value.absent(),
+            Value<int> position = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileInspirationsCompanion(
+            profileId: profileId,
+            inspirationId: inspirationId,
+            customDisplayName: customDisplayName,
+            position: position,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String profileId,
+            required String inspirationId,
+            Value<String?> customDisplayName = const Value.absent(),
+            required int position,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileInspirationsCompanion.insert(
+            profileId: profileId,
+            inspirationId: inspirationId,
+            customDisplayName: customDisplayName,
+            position: position,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProfileInspirationsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (profileId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.profileId,
+                    referencedTable: $$ProfileInspirationsTableReferences
+                        ._profileIdTable(db),
+                    referencedColumn: $$ProfileInspirationsTableReferences
+                        ._profileIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProfileInspirationsTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ProfileInspirationsTable,
+    ProfileInspirationRow,
+    $$ProfileInspirationsTableFilterComposer,
+    $$ProfileInspirationsTableOrderingComposer,
+    $$ProfileInspirationsTableAnnotationComposer,
+    $$ProfileInspirationsTableCreateCompanionBuilder,
+    $$ProfileInspirationsTableUpdateCompanionBuilder,
+    (ProfileInspirationRow, $$ProfileInspirationsTableReferences),
+    ProfileInspirationRow,
+    PrefetchHooks Function({bool profileId})>;
+typedef $$ProfileInspirationTraitsTableCreateCompanionBuilder
+    = ProfileInspirationTraitsCompanion Function({
+  required String profileId,
+  required String inspirationId,
+  required String traitId,
+  Value<int> rowid,
+});
+typedef $$ProfileInspirationTraitsTableUpdateCompanionBuilder
+    = ProfileInspirationTraitsCompanion Function({
+  Value<String> profileId,
+  Value<String> inspirationId,
+  Value<String> traitId,
+  Value<int> rowid,
+});
+
+final class $$ProfileInspirationTraitsTableReferences extends BaseReferences<
+    _$PracticeDatabase,
+    $ProfileInspirationTraitsTable,
+    ProfileInspirationTraitRow> {
+  $$ProfileInspirationTraitsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $GuitarDnaProfilesTable _profileIdTable(_$PracticeDatabase db) =>
+      db.guitarDnaProfiles.createAlias(
+          'profile_inspiration_traits__profile_id__guitar_dna_profiles__id');
+
+  $$GuitarDnaProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager =
+        $$GuitarDnaProfilesTableTableManager($_db, $_db.guitarDnaProfiles)
+            .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProfileInspirationTraitsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationTraitsTable> {
+  $$ProfileInspirationTraitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get traitId => $composableBuilder(
+      column: $table.traitId, builder: (column) => ColumnFilters(column));
+
+  $$GuitarDnaProfilesTableFilterComposer get profileId {
+    final $$GuitarDnaProfilesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableFilterComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationTraitsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationTraitsTable> {
+  $$ProfileInspirationTraitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get traitId => $composableBuilder(
+      column: $table.traitId, builder: (column) => ColumnOrderings(column));
+
+  $$GuitarDnaProfilesTableOrderingComposer get profileId {
+    final $$GuitarDnaProfilesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableOrderingComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationTraitsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ProfileInspirationTraitsTable> {
+  $$ProfileInspirationTraitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get inspirationId => $composableBuilder(
+      column: $table.inspirationId, builder: (column) => column);
+
+  GeneratedColumn<String> get traitId =>
+      $composableBuilder(column: $table.traitId, builder: (column) => column);
+
+  $$GuitarDnaProfilesTableAnnotationComposer get profileId {
+    final $$GuitarDnaProfilesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.profileId,
+            referencedTable: $db.guitarDnaProfiles,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$GuitarDnaProfilesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.guitarDnaProfiles,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ProfileInspirationTraitsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ProfileInspirationTraitsTable,
+    ProfileInspirationTraitRow,
+    $$ProfileInspirationTraitsTableFilterComposer,
+    $$ProfileInspirationTraitsTableOrderingComposer,
+    $$ProfileInspirationTraitsTableAnnotationComposer,
+    $$ProfileInspirationTraitsTableCreateCompanionBuilder,
+    $$ProfileInspirationTraitsTableUpdateCompanionBuilder,
+    (ProfileInspirationTraitRow, $$ProfileInspirationTraitsTableReferences),
+    ProfileInspirationTraitRow,
+    PrefetchHooks Function({bool profileId})> {
+  $$ProfileInspirationTraitsTableTableManager(
+      _$PracticeDatabase db, $ProfileInspirationTraitsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfileInspirationTraitsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfileInspirationTraitsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfileInspirationTraitsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> profileId = const Value.absent(),
+            Value<String> inspirationId = const Value.absent(),
+            Value<String> traitId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileInspirationTraitsCompanion(
+            profileId: profileId,
+            inspirationId: inspirationId,
+            traitId: traitId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String profileId,
+            required String inspirationId,
+            required String traitId,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileInspirationTraitsCompanion.insert(
+            profileId: profileId,
+            inspirationId: inspirationId,
+            traitId: traitId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProfileInspirationTraitsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (profileId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.profileId,
+                    referencedTable: $$ProfileInspirationTraitsTableReferences
+                        ._profileIdTable(db),
+                    referencedColumn: $$ProfileInspirationTraitsTableReferences
+                        ._profileIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProfileInspirationTraitsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$PracticeDatabase,
+        $ProfileInspirationTraitsTable,
+        ProfileInspirationTraitRow,
+        $$ProfileInspirationTraitsTableFilterComposer,
+        $$ProfileInspirationTraitsTableOrderingComposer,
+        $$ProfileInspirationTraitsTableAnnotationComposer,
+        $$ProfileInspirationTraitsTableCreateCompanionBuilder,
+        $$ProfileInspirationTraitsTableUpdateCompanionBuilder,
+        (ProfileInspirationTraitRow, $$ProfileInspirationTraitsTableReferences),
+        ProfileInspirationTraitRow,
+        PrefetchHooks Function({bool profileId})>;
+typedef $$ProfileStylesTableCreateCompanionBuilder = ProfileStylesCompanion
+    Function({
+  required String profileId,
+  required String styleId,
+  Value<int> rowid,
+});
+typedef $$ProfileStylesTableUpdateCompanionBuilder = ProfileStylesCompanion
+    Function({
+  Value<String> profileId,
+  Value<String> styleId,
+  Value<int> rowid,
+});
+
+final class $$ProfileStylesTableReferences extends BaseReferences<
+    _$PracticeDatabase, $ProfileStylesTable, ProfileStyleRow> {
+  $$ProfileStylesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $GuitarDnaProfilesTable _profileIdTable(_$PracticeDatabase db) =>
+      db.guitarDnaProfiles
+          .createAlias('profile_styles__profile_id__guitar_dna_profiles__id');
+
+  $$GuitarDnaProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager =
+        $$GuitarDnaProfilesTableTableManager($_db, $_db.guitarDnaProfiles)
+            .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProfileStylesTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ProfileStylesTable> {
+  $$ProfileStylesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get styleId => $composableBuilder(
+      column: $table.styleId, builder: (column) => ColumnFilters(column));
+
+  $$GuitarDnaProfilesTableFilterComposer get profileId {
+    final $$GuitarDnaProfilesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableFilterComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileStylesTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ProfileStylesTable> {
+  $$ProfileStylesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get styleId => $composableBuilder(
+      column: $table.styleId, builder: (column) => ColumnOrderings(column));
+
+  $$GuitarDnaProfilesTableOrderingComposer get profileId {
+    final $$GuitarDnaProfilesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.profileId,
+        referencedTable: $db.guitarDnaProfiles,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GuitarDnaProfilesTableOrderingComposer(
+              $db: $db,
+              $table: $db.guitarDnaProfiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProfileStylesTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ProfileStylesTable> {
+  $$ProfileStylesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get styleId =>
+      $composableBuilder(column: $table.styleId, builder: (column) => column);
+
+  $$GuitarDnaProfilesTableAnnotationComposer get profileId {
+    final $$GuitarDnaProfilesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.profileId,
+            referencedTable: $db.guitarDnaProfiles,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$GuitarDnaProfilesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.guitarDnaProfiles,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ProfileStylesTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ProfileStylesTable,
+    ProfileStyleRow,
+    $$ProfileStylesTableFilterComposer,
+    $$ProfileStylesTableOrderingComposer,
+    $$ProfileStylesTableAnnotationComposer,
+    $$ProfileStylesTableCreateCompanionBuilder,
+    $$ProfileStylesTableUpdateCompanionBuilder,
+    (ProfileStyleRow, $$ProfileStylesTableReferences),
+    ProfileStyleRow,
+    PrefetchHooks Function({bool profileId})> {
+  $$ProfileStylesTableTableManager(
+      _$PracticeDatabase db, $ProfileStylesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfileStylesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfileStylesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfileStylesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> profileId = const Value.absent(),
+            Value<String> styleId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileStylesCompanion(
+            profileId: profileId,
+            styleId: styleId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String profileId,
+            required String styleId,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProfileStylesCompanion.insert(
+            profileId: profileId,
+            styleId: styleId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProfileStylesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (profileId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.profileId,
+                    referencedTable:
+                        $$ProfileStylesTableReferences._profileIdTable(db),
+                    referencedColumn:
+                        $$ProfileStylesTableReferences._profileIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProfileStylesTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ProfileStylesTable,
+    ProfileStyleRow,
+    $$ProfileStylesTableFilterComposer,
+    $$ProfileStylesTableOrderingComposer,
+    $$ProfileStylesTableAnnotationComposer,
+    $$ProfileStylesTableCreateCompanionBuilder,
+    $$ProfileStylesTableUpdateCompanionBuilder,
+    (ProfileStyleRow, $$ProfileStylesTableReferences),
+    ProfileStyleRow,
+    PrefetchHooks Function({bool profileId})>;
 typedef $$PracticeTagsTableCreateCompanionBuilder = PracticeTagsCompanion
     Function({
   required String id,
@@ -12115,6 +14886,15 @@ typedef $$SettingsRowsTableProcessedTableManager = ProcessedTableManager<
 class $PracticeDatabaseManager {
   final _$PracticeDatabase _db;
   $PracticeDatabaseManager(this._db);
+  $$GuitarDnaProfilesTableTableManager get guitarDnaProfiles =>
+      $$GuitarDnaProfilesTableTableManager(_db, _db.guitarDnaProfiles);
+  $$ProfileInspirationsTableTableManager get profileInspirations =>
+      $$ProfileInspirationsTableTableManager(_db, _db.profileInspirations);
+  $$ProfileInspirationTraitsTableTableManager get profileInspirationTraits =>
+      $$ProfileInspirationTraitsTableTableManager(
+          _db, _db.profileInspirationTraits);
+  $$ProfileStylesTableTableManager get profileStyles =>
+      $$ProfileStylesTableTableManager(_db, _db.profileStyles);
   $$PracticeTagsTableTableManager get practiceTags =>
       $$PracticeTagsTableTableManager(_db, _db.practiceTags);
   $$ExercisesTableTableManager get exercises =>

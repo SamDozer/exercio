@@ -282,6 +282,76 @@ class Observations extends Table with LifecycleColumns {
 ///
 /// [normalizedName] is unique, so 'Metal' and 'metal' are one tag rather than
 /// two. Added in schema v4.
+/// The player's Guitar DNA answers. At most one row.
+///
+/// The ANSWERS are stored; artist weight matrices are not. Presets live in
+/// bundled configuration, so adjusting a recommendation never needs a
+/// migration. [computedWeights] is a snapshot for reproducibility only.
+@DataClassName('GuitarDnaProfileRow')
+class GuitarDnaProfiles extends Table {
+  TextColumn get id => text()();
+  TextColumn get mission => text()();
+  IntColumn get durationMinutes => integer()();
+  IntColumn get daysPerWeek => integer()();
+  TextColumn get experience => text()();
+  TextColumn get weakness => text()();
+  TextColumn get dreamSkill => text()();
+  TextColumn get generatedPathName => text().nullable()();
+  TextColumn get generatedSummary => text().nullable()();
+
+  /// Comma-separated `categoryId=score`. A cache, never the truth.
+  TextColumn get computedWeights => text().nullable()();
+
+  /// Which shape of answers this row holds, so a future question set can be
+  /// read rather than discarded.
+  IntColumn get profileVersion => integer().withDefault(const Constant(1))();
+
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The inspirations chosen, in order, by stable id.
+///
+/// [customDisplayName] holds a typed name so a retired preset — or a guitarist
+/// the app never shipped — keeps their name forever.
+@DataClassName('ProfileInspirationRow')
+class ProfileInspirations extends Table {
+  TextColumn get profileId => text()
+      .references(GuitarDnaProfiles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get inspirationId => text()();
+  TextColumn get customDisplayName => text().nullable()();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, inspirationId, position};
+}
+
+/// Why each inspiration inspires them.
+@DataClassName('ProfileInspirationTraitRow')
+class ProfileInspirationTraits extends Table {
+  TextColumn get profileId => text()
+      .references(GuitarDnaProfiles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get inspirationId => text()();
+  TextColumn get traitId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, inspirationId, traitId};
+}
+
+/// Musical worlds that pull at them. Affinities, never classifications.
+@DataClassName('ProfileStyleRow')
+class ProfileStyles extends Table {
+  TextColumn get profileId => text()
+      .references(GuitarDnaProfiles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get styleId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, styleId};
+}
+
 @DataClassName('PracticeTagRow')
 class PracticeTags extends Table {
   TextColumn get id => text()();

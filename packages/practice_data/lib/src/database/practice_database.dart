@@ -11,6 +11,10 @@ part 'practice_database.g.dart';
 /// supplies a native executor; tests supply an in-memory one.
 @DriftDatabase(
   tables: [
+    GuitarDnaProfiles,
+    ProfileInspirations,
+    ProfileInspirationTraits,
+    ProfileStyles,
     PracticeTags,
     ExerciseTags,
     ExerciseTopics,
@@ -34,7 +38,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -86,6 +90,15 @@ class PracticeDatabase extends _$PracticeDatabase {
             );
 
             await m.addColumn(settingsRows, settingsRows.practiceFields);
+          }
+          if (from < 5) {
+            // Guitar DNA. New tables only — not one existing row is touched,
+            // and an existing user simply has no profile, which is a perfectly
+            // normal state that blocks nothing.
+            await m.createTable(guitarDnaProfiles);
+            await m.createTable(profileInspirations);
+            await m.createTable(profileInspirationTraits);
+            await m.createTable(profileStyles);
           }
           await createPartialIndexes();
         },

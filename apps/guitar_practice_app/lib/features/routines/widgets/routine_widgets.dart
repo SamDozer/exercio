@@ -102,12 +102,16 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.action,
+    this.secondaryAction,
     super.key,
   });
 
   final String title;
   final String message;
   final Widget? action;
+
+  /// A quieter second way out, when there genuinely are two.
+  final Widget? secondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +135,10 @@ class EmptyState extends StatelessWidget {
             if (action != null) ...[
               SizedBox(height: v.spacing.lg),
               action!,
+            ],
+            if (secondaryAction != null) ...[
+              SizedBox(height: v.spacing.sm),
+              secondaryAction!,
             ],
           ],
         ),

@@ -26,6 +26,7 @@ class AppDependencies {
     required this.settings,
     required this.content,
     required this.catalog,
+    required this.dna,
     required this.progress,
     required this.history,
     required this.notes,
@@ -47,6 +48,11 @@ class AppDependencies {
 
   /// Tags and catalog links, and the derived-statistics query beside them.
   final CatalogRepository catalog;
+
+  /// The player's Guitar DNA answers, or nothing at all. Every screen must
+  /// work without one: a profile is an option, never a prerequisite.
+  final DnaRepository dna;
+
   final DriftProgressQuery progress;
   final HistoryRepository history;
   final NotesRepository notes;
@@ -88,6 +94,7 @@ class AppDependencies {
       settings: DriftSettingsRepository(database),
       content: content,
       catalog: DriftCatalogRepository(database),
+      dna: DriftDnaRepository(database),
       progress: DriftProgressQuery(database),
       history: DriftHistoryRepository(database),
       notes: DriftNotesRepository(database),

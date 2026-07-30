@@ -11,6 +11,7 @@ export 'src/mapping.dart'
     show PartialProgressionPolicyException, fromDayKey, toDayKey;
 export 'src/repositories/drift_catalog_repository.dart';
 export 'src/repositories/drift_content_repository.dart';
+export 'src/repositories/drift_dna_repository.dart';
 export 'src/repositories/drift_progress_query.dart';
 export 'src/repositories/drift_history_repository.dart';
 export 'src/repositories/drift_notes_repository.dart';
