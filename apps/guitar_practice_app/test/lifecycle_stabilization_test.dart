@@ -414,7 +414,7 @@ void main() {
       expect(
         h.controller.endTimings.keys,
         containsAll(<String>[
-          'reducer + deadline cancel',
+          'reducer',
           'audio stop',
           'history transaction',
           'TOTAL',

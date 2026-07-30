@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
@@ -60,9 +62,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   Future<void> _end() async {
     await _controller.endSession();
-    await widget.screenWake.release();
+
+    // Best-effort and never blocking the summary: the display returning to
+    // normal is not worth trapping the user on a finished session for.
+    unawaited(widget.screenWake.release());
+
     if (!mounted) return;
 
+    // A failure is shown, not swallowed. The controller stays retryable.
     final summary = _controller.summary;
     if (summary == null) return;
 
@@ -76,9 +83,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
   /// Confirms before ending. The one modal in the practice flow, because this
   /// is the one action that cannot be taken back.
   Future<void> _confirmEnd() async {
-    // One confirmation at a time, and none once finishing has begun: a double
-    // tap or a back gesture during the dialog must not start a second end.
+    // One confirmation at a time, and none while a completion is running. A
+    // FAILED completion is different: the user must be able to try again.
     if (_confirmingEnd || _controller.isFinishing) return;
+    if (_controller.endFailed) return _retryEnd();
     _confirmingEnd = true;
     try {
       await _runConfirmEnd();
@@ -88,6 +96,21 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   bool _confirmingEnd = false;
+
+  /// Retries a failed completion.
+  ///
+  /// No confirmation: the user already confirmed ending, and this is the
+  /// recovery path rather than a fresh decision. Safe because the controller
+  /// never writes history twice.
+  Future<void> _retryEnd() async {
+    if (_confirmingEnd) return;
+    _confirmingEnd = true;
+    try {
+      await _end();
+    } finally {
+      if (mounted) _confirmingEnd = false;
+    }
+  }
 
   Future<void> _runConfirmEnd() async {
     final confirmed = await confirmDestructive(
@@ -128,11 +151,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       children: [
                         _Header(view: view),
                         SizedBox(height: v.spacing.md),
-                        _SectionTimer(view: view),
-                        SizedBox(height: v.spacing.md),
-                        _ProgressBlock(view: view),
+                        _TimerArea(controller: _controller),
                         SizedBox(height: v.spacing.lg),
-                        if (view.isFinishing)
+                        if (view.endFailed)
+                          _EndFailedNote(
+                            message: _controller.endFailure ??
+                                "This session couldn't be saved.",
+                            onRetry: _retryEnd,
+                          )
+                        else if (view.isFinishing)
                           _FinishingNote()
                         else if (view.isFocusActive)
                           _FocusPanel(
@@ -183,20 +210,10 @@ class _Header extends StatelessWidget {
       children: [
         Text(view.routineName, style: v.typography.labelMedium),
         SizedBox(height: v.spacing.xs),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                view.sectionName,
-                key: const Key('practice.sectionName'),
-                style: v.typography.displayMedium,
-              ),
-            ),
-            Text(
-              '${view.sectionIndex + 1}/${view.sectionCount}',
-              style: v.typography.numericMedium,
-            ),
-          ],
+        Text(
+          view.sectionName,
+          key: const Key('practice.sectionName'),
+          style: v.typography.displayMedium,
         ),
         if (view.isPaused)
           Padding(
@@ -212,6 +229,42 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Everything that changes with the clock, and nothing else.
+///
+/// Listens to the controller's tick rather than the controller itself, so a
+/// 1 Hz refresh repaints this area alone. The exercise list, metronome panel
+/// and transport used to rebuild every second for no reason.
+class _TimerArea extends StatelessWidget {
+  const _TimerArea({required this.controller});
+
+  final PracticeSessionController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: ValueListenableBuilder<int>(
+        valueListenable: controller.timerTick,
+        builder: (context, _, __) {
+          final view = controller.view;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionTimer(view: view),
+              if (view.isFocusActive) _FocusLine(view: view),
+              _SessionProgress(view: view),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The one big number on the screen: time spent in this section.
+///
+/// There is deliberately no second large readout and no countdown. A count-down
+/// and a count-up of the same interval are the same fact twice, and the elapsed
+/// figure is the one that keeps its meaning after the target passes.
 class _SectionTimer extends StatelessWidget {
   const _SectionTimer({required this.view});
   final PracticeView view;
@@ -220,6 +273,7 @@ class _SectionTimer extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
     final t = v.timer;
+    final over = view.isOverrunning;
 
     return Container(
       key: const Key('practice.timer'),
@@ -227,40 +281,48 @@ class _SectionTimer extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.surface,
         borderRadius: BorderRadius.circular(t.radius),
-        border: Border.all(color: t.borderColor, width: t.borderWidth),
+        border: Border.all(
+          color: over ? v.colors.warning : t.borderColor,
+          width: t.borderWidth,
+        ),
         boxShadow: t.hasGlow
             ? [BoxShadow(color: t.glowColor!, blurRadius: t.glowRadius)]
             : null,
       ),
       child: Column(
         children: [
-          // FittedBox, not a fixed size: the timer is the one thing that must
-          // stay readable at music-stand distance on any width, and it must
-          // still fit when the user has scaled their text up.
           Semantics(
-            // Announced as speech, not as "12:34" read digit by digit.
-            // `excludeSemantics` only takes effect on a container node.
             container: true,
             label: 'Section time ${spokenClock(view.sectionElapsed)}',
             excludeSemantics: true,
             child: FittedBox(
               child: Text(
                 formatClock(view.sectionElapsed),
+                key: const Key('practice.sectionElapsed'),
                 style: v.typography.timerLarge.copyWith(
-                  color: view.isOverrunning ? v.colors.warning : t.primaryColor,
+                  color: over ? v.colors.warning : t.primaryColor,
                 ),
               ),
             ),
           ),
+          SizedBox(height: v.spacing.sm),
+          ThemedProgress(
+            key: const Key('practice.sectionProgress'),
+            value: view.sectionProgress,
+            tokens: v.progress,
+            color: over ? v.colors.warning : v.progress.sectionColor,
+          ),
           SizedBox(height: v.spacing.xs),
           Text(
-            view.isOverrunning
-                ? 'over by ${formatClock(view.sectionOverrun)} · '
-                    'planned ${formatDuration(view.sectionPlanned)}'
-                : '${formatClock(view.sectionRemaining)} left · '
-                    'planned ${formatDuration(view.sectionPlanned)}',
-            key: const Key('practice.sectionRemaining'),
-            style: v.typography.labelMedium.copyWith(color: t.secondaryColor),
+            over
+                // The target is behind you; say by how much and carry on.
+                ? '+${formatClock(view.sectionOverrun)} over '
+                    '${formatDuration(view.sectionPlanned)} target'
+                : '${formatDuration(view.sectionPlanned)} target',
+            key: const Key('practice.sectionTarget'),
+            style: v.typography.labelMedium.copyWith(
+              color: over ? v.colors.warning : t.secondaryColor,
+            ),
           ),
         ],
       ),
@@ -268,63 +330,153 @@ class _SectionTimer extends StatelessWidget {
   }
 }
 
-class _ProgressBlock extends StatelessWidget {
-  const _ProgressBlock({required this.view});
+/// The focus attempt: secondary to the section, and absent without one.
+class _FocusLine extends StatelessWidget {
+  const _FocusLine({required this.view});
+  final PracticeView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final focus = view.focus;
+
+    final parts = <String>[
+      formatClock(view.focusElapsed),
+      if (view.metronomeEnabled)
+        '${view.metronomeBpm} BPM'
+      else if (focus.stagedBpm != null)
+        '${focus.stagedBpm} BPM',
+      if (focus.tuningLabel != null) focus.tuningLabel!,
+    ];
+
+    return Padding(
+      padding: EdgeInsets.only(top: v.spacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${focus.selectedExerciseName ?? 'Focus'} focus',
+            key: const Key('practice.focusLabel'),
+            style: v.typography.labelMedium,
+          ),
+          Text(
+            parts.join(' · '),
+            key: const Key('practice.focusElapsed'),
+            style: v.typography.numericMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The whole session, as a quiet bar rather than a second clock.
+class _SessionProgress extends StatelessWidget {
+  const _SessionProgress({required this.view});
   final PracticeView view;
 
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Session', style: v.typography.labelMedium),
-            // Flexible, because on a narrow phone with a long planned total
-            // this pair is a few pixels wider than the screen. Secondary
-            // information gives way rather than overflowing.
-            Flexible(
+    return Padding(
+      padding: EdgeInsets.only(top: v.spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            // A container, or the annotation merges into an ancestor and never
+            // becomes a node of its own.
+            container: true,
+            label: 'Session progress',
+            value: '${(view.sessionProgress * 100).round()} percent',
+            child: ThemedProgress(
+              key: const Key('practice.sessionProgress'),
+              value: view.sessionProgress,
+              tokens: v.progress,
+              color: v.progress.sessionColor,
+            ),
+          ),
+          SizedBox(height: v.spacing.xs),
+          Row(
+            children: [
+              Text(
+                'Section ${view.sectionIndex + 1} of ${view.sectionCount}',
+                style: v.typography.bodySmall,
+              ),
+              if (view.nextSectionName != null) ...[
+                const Spacer(),
+                Flexible(
+                  child: Text(
+                    'Next: ${view.nextSectionName}',
+                    textAlign: TextAlign.end,
+                    overflow: TextOverflow.ellipsis,
+                    style: v.typography.bodySmall,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown when completion failed, with the way out of it.
+///
+/// A failed End Session used to look exactly like a working one that had gone
+/// quiet: the button disabled itself and nothing else ever happened.
+class _EndFailedNote extends StatelessWidget {
+  const _EndFailedNote({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Container(
+      key: const Key('practice.endFailed'),
+      padding: EdgeInsets.all(v.spacing.md),
+      decoration: BoxDecoration(
+        color: v.components.elevatedCard.background,
+        borderRadius: BorderRadius.circular(v.shapes.cardRadius),
+        border: Border.all(color: v.colors.failure),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.error_outline, color: v.colors.failure),
+              SizedBox(width: v.spacing.sm),
+              Expanded(
+                child: Text(message, style: v.typography.bodyLarge),
+              ),
+            ],
+          ),
+          SizedBox(height: v.spacing.sm),
+          Text(
+            'Nothing was lost — your practice is still here. Try again.',
+            style: v.typography.bodySmall,
+          ),
+          SizedBox(height: v.spacing.sm),
+          SizedBox(
+            width: double.infinity,
+            height: v.ergonomics.minTouchTarget,
+            child: TextButton(
+              key: const Key('practice.retryEnd'),
+              onPressed: onRetry,
               child: Text(
-                '${formatClock(view.sessionElapsed)} of '
-                '${formatDuration(view.sessionPlanned)}',
-                key: const Key('practice.sessionElapsed'),
-                textAlign: TextAlign.end,
-                overflow: TextOverflow.ellipsis,
-                style: v.typography.labelMedium,
+                'Retry ending session',
+                style: v.typography.labelLarge.copyWith(color: v.colors.accent),
               ),
             ),
-          ],
-        ),
-        SizedBox(height: v.spacing.xs),
-        Semantics(
-          label: 'Session progress',
-          value: '${(view.sessionProgress * 100).round()} percent',
-          child: ThemedProgress(
-            key: const Key('practice.sessionProgress'),
-            value: view.sessionProgress,
-            tokens: v.progress,
-            color: v.progress.sessionColor,
           ),
-        ),
-        SizedBox(height: v.spacing.sm),
-        Semantics(
-          label: 'Section progress',
-          value: '${(view.sectionProgress * 100).round()} percent',
-          child: ThemedProgress(
-            key: const Key('practice.sectionProgress'),
-            value: view.sectionProgress,
-            tokens: v.progress,
-            color: v.progress.sectionColor,
-          ),
-        ),
-        if (view.nextSectionName != null) ...[
-          SizedBox(height: v.spacing.sm),
-          Text('Next: ${view.nextSectionName}', style: v.typography.bodySmall),
         ],
-      ],
+      ),
     );
   }
 }
@@ -406,8 +558,11 @@ class _ExercisePanel extends StatelessWidget {
               key: Key('practice.exercise.${exercise.id}'),
               exercise: exercise,
               selected: exercise.id == selectedId,
-              // Selecting is inert: it stages values and starts nothing.
-              onTap: () => controller.selectExercise(exercise),
+              // Inert either way: selecting stages values and starts nothing,
+              // and tapping the selected row again simply clears it.
+              onTap: view.isEnding
+                  ? null
+                  : () => controller.toggleExercise(exercise),
             ),
           ),
         if (view.hasSelection) ...[
@@ -438,7 +593,7 @@ class _ExerciseRow extends StatelessWidget {
 
   final PlannedExercise exercise;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -453,27 +608,39 @@ class _ExerciseRow extends StatelessWidget {
       if (exercise.config.tuningLabel != null) exercise.config.tuningLabel!,
     ];
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
-        padding: EdgeInsets.all(v.spacing.md),
-        decoration: style.toDecoration(),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(exercise.name, style: v.typography.bodyLarge),
-                  if (details.isNotEmpty)
-                    Text(details.join(' · '), style: v.typography.bodySmall),
-                ],
+    return Semantics(
+      button: true,
+      selected: selected,
+      // Says what the tap will do, which is the part that was invisible.
+      label: selected ? '${exercise.name}, selected' : exercise.name,
+      child: InkWell(
+        onTap: onTap,
+        child: AnimatedContainer(
+          // Short enough to feel instant, long enough to read as a change.
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          constraints: BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+          padding: EdgeInsets.all(v.spacing.md),
+          decoration: style.toDecoration(),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(exercise.name, style: v.typography.bodyLarge),
+                    if (details.isNotEmpty)
+                      Text(details.join(' · '), style: v.typography.bodySmall),
+                  ],
+                ),
               ),
-            ),
-            if (selected)
-              Icon(Icons.check_circle, color: v.colors.selected, size: 22),
-          ],
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: selected ? v.colors.selected : v.colors.unselected,
+                size: 22,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -612,34 +779,13 @@ class _FocusPanel extends StatelessWidget {
             focus.selectedExerciseName ?? '',
             style: v.typography.headingSmall,
           ),
-          SizedBox(height: v.spacing.sm),
-          Center(
-            child: Text(
-              formatClock(view.focusElapsed),
-              key: const Key('practice.focusElapsed'),
-              style: v.typography.numericLarge,
+          if (target != null) ...[
+            SizedBox(height: v.spacing.xs),
+            Text(
+              'target ${formatDuration(target)}',
+              style: v.typography.bodySmall,
             ),
-          ),
-          if (target != null)
-            Center(
-              child: Text(
-                'target ${formatDuration(target)}',
-                style: v.typography.bodySmall,
-              ),
-            ),
-          SizedBox(height: v.spacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (focus.stagedBpm != null)
-                Text('${focus.stagedBpm} BPM',
-                    style: v.typography.labelMedium),
-              if (focus.tuningLabel != null) ...[
-                SizedBox(width: v.spacing.md),
-                Text(focus.tuningLabel!, style: v.typography.labelMedium),
-              ],
-            ],
-          ),
+          ],
           SizedBox(height: v.spacing.md),
           PrimaryActionButton(
             key: const Key('practice.finishFocus'),
@@ -821,7 +967,9 @@ class _Transport extends StatelessWidget {
               // begin a second completion.
               onPressed: view.isFinishing ? null : onEnd,
               child: Text(
-                view.isFinishing ? 'Finishing…' : 'End session',
+                view.isFinishing
+                    ? 'Finishing…'
+                    : (view.endFailed ? 'Retry end session' : 'End session'),
                 style: v.typography.labelLarge.copyWith(
                   color: v.colors.textSecondary,
                 ),

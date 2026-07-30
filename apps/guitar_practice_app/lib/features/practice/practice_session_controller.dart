@@ -34,6 +34,8 @@ class PracticeView {
     required this.metronomeBpm,
     required this.isBpmLocked,
     required this.isFinishing,
+    required this.isEnding,
+    required this.endFailed,
     this.suggestedBpm,
     required this.stagedBpm,
     required this.progression,
@@ -70,6 +72,12 @@ class PracticeView {
 
   /// True while End Session completes; practice controls are disabled.
   final bool isFinishing;
+
+  /// True while ending or already ended.
+  final bool isEnding;
+
+  /// True when ending failed and a retry is offered.
+  final bool endFailed;
 
   /// The selected exercise's recommendation, when it differs from [metronomeBpm].
   final int? suggestedBpm;
@@ -141,6 +149,12 @@ class PracticeSummary {
 /// is on once the platform has confirmed it started.
 enum MetronomeState { off, starting, running, failed }
 
+/// Where a session is in the business of ending.
+///
+/// [failed] is a real, recoverable state: the user is told, and may retry
+/// without any risk of a second copy of the session being written.
+enum EndSessionPhase { idle, finishing, failed, done }
+
 class PracticeSessionController extends ChangeNotifier {
   PracticeSessionController({
     required this.plan,
@@ -200,6 +214,32 @@ class PracticeSessionController extends ChangeNotifier {
 
   /// Deadline ids native has sounded but Dart has not yet reconciled.
   final Set<String> _deliveredByNative = {};
+
+  /// Bumped on every dispatch, including plain ticks.
+  ///
+  /// The timer readouts listen to THIS; the rest of the screen listens to the
+  /// controller. A tick that changes nothing but the clock repaints the timer
+  /// area alone instead of rebuilding the exercise list, the metronome panel
+  /// and the transport once a second.
+  final ValueNotifier<int> timerTick = ValueNotifier<int>(0);
+
+  /// A cheap signature of everything the screen's STRUCTURE depends on.
+  ///
+  /// When it is unchanged, a dispatch was a clock refresh and nothing more.
+  Object _structureSignature() => Object.hashAll([
+        _state.status,
+        _state.currentIndex,
+        _state.focus.status,
+        _state.focus.selectedSlotId,
+        _state.focus.attemptId,
+        _state.autoAdvancePending,
+        _metronomeState,
+        _endPhase,
+        _awaitingRating?.id,
+        _attempts.length,
+        _sessionMetronomeBpm,
+        suggestedBpm,
+      ]);
   final Map<String, String> _details = {};
 
   /// Persists the user's preferred tempo. Called at boundaries, never per
@@ -228,6 +268,9 @@ class PracticeSessionController extends ChangeNotifier {
   bool _startingFocus = false;
   bool _finishingFocus = false;
 
+  /// Guards a rapid double tap on an exercise row from racing itself.
+  bool _selecting = false;
+
   /// The tempo the running attempt was started at.
   int? _attemptBpm;
 
@@ -237,8 +280,14 @@ class PracticeSessionController extends ChangeNotifier {
   /// How long a burst of BPM changes is collapsed before reaching native.
   static const Duration _bpmPushInterval = Duration(milliseconds: 120);
 
-  /// True from the moment End Session is confirmed until it completes.
-  bool _finishing = false;
+  EndSessionPhase _endPhase = EndSessionPhase.idle;
+  String? _endFailure;
+
+  /// Written exactly once, however many times ending is attempted.
+  bool _historyCommitted = false;
+
+  /// Fixed at the first attempt, so a retry records the same end time.
+  DateTime? _endedAtUtc;
 
   /// Coalesces native tempo updates while the user drags the slider.
   Timer? _bpmPush;
@@ -266,8 +315,16 @@ class PracticeSessionController extends ChangeNotifier {
   /// Tempo is fixed for the duration of an attempt, so bpmUsed keeps meaning.
   bool get isBpmLocked => _state.focus.isActive;
 
-  /// True while End Session is completing. Practice controls are disabled.
-  bool get isFinishing => _finishing;
+  /// True while End Session is running. Practice controls are disabled.
+  bool get isFinishing => _endPhase == EndSessionPhase.finishing;
+
+  /// True when ending failed and the user may retry.
+  bool get endFailed => _endPhase == EndSessionPhase.failed;
+
+  /// True while ending or already ended — practice controls stay disabled.
+  bool get isEnding => _endPhase != EndSessionPhase.idle;
+
+  EndSessionPhase get endPhase => _endPhase;
 
   /// The exercise's recommendation, when it differs from the current tempo.
   ///
@@ -308,7 +365,9 @@ class PracticeSessionController extends ChangeNotifier {
       metronomeState: _metronomeState,
       metronomeBpm: _sessionMetronomeBpm,
       isBpmLocked: isBpmLocked,
-      isFinishing: _finishing,
+      isFinishing: isFinishing,
+      isEnding: isEnding,
+      endFailed: endFailed,
       suggestedBpm: suggestedBpm,
       stagedBpm: _stagedBpmOverride ?? _state.focus.stagedBpm,
       progression: _progressionState,
@@ -352,7 +411,7 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> pause() async {
-    if (_finishing) return;
+    if (isEnding) return;
     await _dispatch(const PauseSession());
 
     // Silenced while paused, but remembered: resuming brings it back.
@@ -369,7 +428,7 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> resume() async {
-    if (_finishing) return;
+    if (isEnding) return;
     await _dispatch(const ResumeSession());
 
     if (!_metronomeWasRunning) return;
@@ -383,12 +442,12 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> nextSection() async {
-    if (_finishing) return;
+    if (isEnding) return;
     await _dispatch(AdvanceSection(atUtc: _wall.nowUtc()));
   }
 
   Future<void> previousSection() async {
-    if (_finishing) return;
+    if (isEnding) return;
     await _dispatch(PreviousSection(atUtc: _wall.nowUtc()));
   }
 
@@ -398,12 +457,22 @@ class PracticeSessionController extends ChangeNotifier {
   /// must not be lost. Instrumented with a [Stopwatch] purely for performance
   /// measurement — practice time comes from the monotonic clock and nothing
   /// here contributes to it.
+  /// Ends the session and commits its history.
+  ///
+  /// **Idempotent and retryable.** Each phase records what it did, so a retry
+  /// skips work already completed and can never write a second copy of the
+  /// session. A failure leaves the screen in a recoverable state rather than a
+  /// permanently disabled one.
   Future<void> endSession() async {
-    // One end per session, however many taps or back gestures arrive — and
-    // never from a controller whose screen is already gone.
     if (_disposed) return;
-    if (_finishing || _state.status == SessionStatus.finished) return;
-    _finishing = true;
+    // Already finished and committed: nothing to do, and the summary is ready.
+    if (_endPhase == EndSessionPhase.done) return;
+    // One end at a time — but a FAILED attempt may be retried, which the old
+    // one-way `_finishing` latch made impossible.
+    if (_endPhase == EndSessionPhase.finishing) return;
+
+    _endPhase = EndSessionPhase.finishing;
+    _endFailure = null;
     // Immediately, before any awaited work: the screen shows a finishing state
     // and every practice control disables.
     _notify();
@@ -412,66 +481,95 @@ class PracticeSessionController extends ChangeNotifier {
     final step = Stopwatch();
     endTimings.clear();
 
-    final endedAtUtc = _wall.nowUtc();
-
-    step.start();
-    await _dispatch(EndSession(endedAtUtc: endedAtUtc));
-    endTimings['reducer + deadline cancel'] = step.elapsedMilliseconds;
-
-    _ticker?.cancel();
-    _ticker = null;
-    _bpmPush?.cancel();
-    _bpmPush = null;
-
-    // Stopped before the write so the clicks do not carry on over the summary.
-    step
-      ..reset()
-      ..start();
-    if (_metronomeState != MetronomeState.off) {
-      try {
-        await _audio.stopMetronome();
-      } on AudioException catch (error) {
-        _log('stopMetronome failed while ending', error);
-      }
-      _metronomeState = MetronomeState.off;
-    }
-    endTimings['audio stop'] = step.elapsedMilliseconds;
-
-    // The one thing worth waiting for. Awaited, and awaited BEFORE navigation,
-    // because losing a practised session is not recoverable.
-    step
-      ..reset()
-      ..start();
     try {
-      await _persistCompletedSession(endedAtUtc);
-    } on Object catch (error) {
-      _persistError = 'This session could not be saved.';
-      _log('persistCompletedSession failed', error);
+      final endedAtUtc = _endedAtUtc ??= _wall.nowUtc();
+
+      // 1. The reducer. Idempotent: a finished session transitions to itself,
+      //    so a retry re-runs this harmlessly.
+      step.start();
+      await _dispatch(EndSession(endedAtUtc: endedAtUtc));
+      _recordPhase('reducer', step);
+
+      _ticker?.cancel();
+      _ticker = null;
+      _bpmPush?.cancel();
+      _bpmPush = null;
+
+      // 2. Audio. Bounded: a wedged platform channel must not hold the user in
+      //    a "Finishing…" state forever. Silence is best-effort; the write is
+      //    what matters.
+      step
+        ..reset()
+        ..start();
+      if (_metronomeState != MetronomeState.off) {
+        try {
+          await _audio.stopMetronome().timeout(_platformTimeout);
+        } on Object catch (error) {
+          _log('stopMetronome failed while ending', error);
+        }
+        _metronomeState = MetronomeState.off;
+      }
+      _recordPhase('audio stop', step);
+
+      // 3. The one thing worth waiting for, and the one thing that must not
+      //    happen twice.
+      step
+        ..reset()
+        ..start();
+      if (!_historyCommitted) {
+        await _persistCompletedSession(endedAtUtc);
+        _historyCommitted = true;
+      }
+      _recordPhase('history transaction', step);
+
+      // 4. Off the critical path.
+      step
+        ..reset()
+        ..start();
+      unawaited(
+        _deadlines.cancelAll().catchError(
+              (Object error) => _log('cancelAll failed while ending', error),
+            ),
+      );
+      _recordPhase('deadline cleanup (detached)', step);
+
+      _summary = _buildSummary();
+      _endPhase = EndSessionPhase.done;
+    } on Object catch (error, stack) {
+      // A failure that stops the session being saved must be visible and
+      // recoverable. Previously it left the button disabled and the user with
+      // no way forward.
+      _endPhase = EndSessionPhase.failed;
+      _endFailure = "This session couldn't be saved.";
+      _log('endSession failed in phase ${endTimings.keys.length + 1}', error);
+      developer.log(
+        'end session failure',
+        name: 'practice.session',
+        error: error,
+        stackTrace: stack,
+        level: 1000,
+      );
+    } finally {
+      endTimings['TOTAL'] = total.elapsedMilliseconds;
+      _notify();
     }
-    endTimings['history transaction'] = step.elapsedMilliseconds;
-
-    // Off the critical path: nothing the user is waiting on.
-    step
-      ..reset()
-      ..start();
-    unawaited(
-      _deadlines.cancelAll().catchError(
-            (Object error) => _log('cancelAll failed while ending', error),
-          ),
-    );
-    endTimings['deadline cleanup (detached)'] = step.elapsedMilliseconds;
-
-    _summary = _buildSummary();
-    endTimings['TOTAL'] = total.elapsedMilliseconds;
-    _notify();
   }
+
+  void _recordPhase(String name, Stopwatch step) {
+    endTimings[name] = step.elapsedMilliseconds;
+  }
+
+  /// A wedged platform channel must not trap the user in a finishing state.
+  static const Duration _platformTimeout = Duration(seconds: 3);
 
   /// Millisecond timings from the last End Session, for the diagnostics view.
   final Map<String, int> endTimings = {};
 
-  /// Set when completion could not be written. Never silently swallowed.
-  String? _persistError;
-  String? get persistError => _persistError;
+  /// Why completion failed, in words a guitarist can act on.
+  String? get endFailure => _endFailure;
+
+  /// True once history is safely written. A retry never writes it again.
+  bool get historyCommitted => _historyCommitted;
 
   // --- exercise focus ------------------------------------------------------
 
@@ -479,6 +577,30 @@ class PracticeSessionController extends ChangeNotifier {
   ///
   /// It does compute a progression recommendation and stage it, which is a
   /// display value the user may edit before Start Focus.
+  /// Selects an exercise, or deselects it when it is already selected.
+  ///
+  /// Tapping is a toggle, because selection is inert: it starts nothing and
+  /// changes nothing, so the reverse must be available the same way. Locked
+  /// during an active attempt — the attempt owns the exercise until it ends.
+  Future<void> toggleExercise(PlannedExercise exercise) async {
+    if (_disposed || isEnding) return;
+    // The running attempt owns the selection until Finish Focus (or navigation
+    // auto-finishes it).
+    if (_state.focus.isActive) return;
+    if (_selecting) return;
+    _selecting = true;
+
+    try {
+      if (_state.focus.selectedSlotId == exercise.id) {
+        await clearSelection();
+      } else {
+        await selectExercise(exercise);
+      }
+    } finally {
+      _selecting = false;
+    }
+  }
+
   Future<void> selectExercise(PlannedExercise exercise) async {
     if (_state.focus.isActive) return;
 
@@ -527,7 +649,7 @@ class PracticeSessionController extends ChangeNotifier {
   Future<void> startFocus() async {
     if (_disposed) return;
     if (_state.focus.status != FocusStatus.selected) return;
-    if (_startingFocus || _finishing) return;
+    if (_startingFocus || isEnding) return;
     _startingFocus = true;
 
     try {
@@ -660,7 +782,7 @@ class PracticeSessionController extends ChangeNotifier {
   /// cannot flood the platform channel. Never restarts the engine — tempo
   /// changes on the running stream, preserving beat continuity.
   void setMetronomeBpm(int bpm, {bool commit = false}) {
-    if (isBpmLocked || _finishing) return;
+    if (isBpmLocked || isEnding) return;
 
     final next = MetronomeBpm.clamp(bpm);
     if (next != _sessionMetronomeBpm) {
@@ -713,6 +835,8 @@ class PracticeSessionController extends ChangeNotifier {
   /// ChangeNotifier throws.
   void _notify() {
     if (_disposed) return;
+    // The timer listeners are downstream of every change, not only of ticks.
+    timerTick.value++;
     notifyListeners();
   }
 
@@ -741,9 +865,12 @@ class PracticeSessionController extends ChangeNotifier {
     // Capture the section BEFORE the transition: an attempt auto-finished by
     // navigation belongs to the section being left, not the one arrived at.
     final sectionIndexBefore = _state.currentIndex;
+    final signatureBefore = _structureSignature();
 
     final transition = reduce(_state, event, _now);
     _state = transition.next;
+
+    final structureBefore = signatureBefore;
 
     // Effects are side effects: one failing must not abort the rest, and must
     // never leave the state transition half-applied.
@@ -756,7 +883,14 @@ class PracticeSessionController extends ChangeNotifier {
       }
     }
 
-    _notify();
+    if (_disposed) return;
+
+    // A pure clock refresh repaints the timers; anything else rebuilds.
+    if (_structureSignature() == structureBefore) {
+      timerTick.value++;
+    } else {
+      _notify();
+    }
   }
 
   Future<void> _applyEffect(SessionEffect effect, int sectionIndex) async {
@@ -1002,6 +1136,12 @@ class PracticeSessionController extends ChangeNotifier {
     _ticker = null;
     _bpmPush?.cancel();
     _bpmPush = null;
+
+    // timerTick is deliberately NOT disposed here. A parent State's dispose
+    // runs before its children's, so the widgets listening to it are still
+    // mounted at this point — disposing it would make their own dispose throw
+    // when they detach. It holds nothing but a listener list, and dies with
+    // this object.
 
     // A session abandoned by a disposed screen must not leave alarms armed or
     // the metronome playing over the rest of the app.
