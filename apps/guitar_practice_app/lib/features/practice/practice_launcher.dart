@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
+import '../../audio/metronome_sound_pack.dart';
 import '../../theme/theme_adapter.dart';
 import 'practice_plan.dart';
 import 'practice_screen.dart';
@@ -49,6 +50,9 @@ Future<void> startPractice({
             // The metronome's remembered tempo, and the callback that stores a
             // new one at a boundary rather than per slider frame.
             metronomeBpm: settings.metronomeBpm,
+            // The voice is chosen in settings and is independent of the theme.
+            soundPack:
+                MetronomeSoundPacks.resolve(settings.metronomeSoundPackId),
             onMetronomeBpmChanged: onMetronomeBpmChanged,
             // Read once, at the moment the session is built. Changing the
             // setting mid-session would rewrite the rules under a running

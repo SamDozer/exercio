@@ -101,6 +101,23 @@ final class SetStagedBpm extends SessionEvent {
 }
 
 /// The ONLY trigger for audio side effects.
+/// The one navigation command.
+///
+/// Next, Previous and any future direct section tap all become this, so there
+/// is a single set of bounds checks and a single set of transition rules
+/// rather than one algorithm per button.
+final class GoToSection extends SessionEvent {
+  const GoToSection({required this.index, required this.atUtc});
+
+  /// Rejected unless `0 <= index < sections.length`. Out of range is a no-op,
+  /// never a clamp: clamping made Previous at the first section navigate to
+  /// itself and silently end the running attempt.
+  final int index;
+
+  /// Timestamps an attempt that navigation auto-finishes.
+  final DateTime atUtc;
+}
+
 final class StartFocus extends SessionEvent {
   const StartFocus({required this.startedAtUtc, required this.attemptId});
 

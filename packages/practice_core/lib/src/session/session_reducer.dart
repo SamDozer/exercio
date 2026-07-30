@@ -30,10 +30,20 @@ SessionTransition reduce(
     StartSession() => _start(state, event, monotonicNow),
     PauseSession() => _pause(state, monotonicNow),
     ResumeSession() => _resume(state, monotonicNow),
-    AdvanceSection() =>
-      _navigate(state, monotonicNow, forward: true, atUtc: event.atUtc),
-    PreviousSection() =>
-      _navigate(state, monotonicNow, forward: false, atUtc: event.atUtc),
+    // All three funnel into one command with one set of bounds checks.
+    GoToSection() => _goToSection(state, monotonicNow, event.index, event.atUtc),
+    AdvanceSection() => _goToSection(
+        state,
+        monotonicNow,
+        state.currentIndex + 1,
+        event.atUtc,
+      ),
+    PreviousSection() => _goToSection(
+        state,
+        monotonicNow,
+        state.currentIndex - 1,
+        event.atUtc,
+      ),
     EndSession() => _end(state, event, monotonicNow),
     Tick() => _tick(state, monotonicNow),
     FinishFocus() => _finishFocus(state, event, monotonicNow),
@@ -133,14 +143,31 @@ SessionTransition _resume(SessionState state, Duration monotonicNow) {
 }
 
 /// Advance and previous share everything except the index arithmetic.
-SessionTransition _navigate(
+/// Moves to [targetIndex]. The single navigation pathway.
+///
+/// Out of range is a **no-op**, never a clamp and never a session ending:
+///
+/// - `currentIndex + 1` past the last section used to set `status: finished`,
+///   so tapping Next on the final section silently ended the session without
+///   writing any history and froze the timer.
+/// - `currentIndex - 1` at the first section used to clamp to 0 and "navigate"
+///   to itself, folding the section and auto-finishing the running attempt.
+///
+/// Ending a session is an explicit act. Navigation never performs it.
+SessionTransition _goToSection(
   SessionState state,
-  Duration monotonicNow, {
-  required bool forward,
-  required DateTime atUtc,
-}) {
+  Duration monotonicNow,
+  int targetIndex,
+  DateTime atUtc,
+) {
   if (state.status == SessionStatus.idle ||
       state.status == SessionStatus.finished) {
+    return SessionTransition(state);
+  }
+  if (targetIndex < 0 || targetIndex >= state.sections.length) {
+    return SessionTransition(state);
+  }
+  if (targetIndex == state.currentIndex) {
     return SessionTransition(state);
   }
 
@@ -149,6 +176,7 @@ SessionTransition _navigate(
   ];
 
   // Explicit navigation is sufficient intent: never block on Finish Focus.
+  // Exactly once, because this is the only path that can auto-finish.
   if (state.focus.isActive) {
     effects.addAll(focusAutoFinishEffects(state.focus, atUtc, monotonicNow));
   }
@@ -156,25 +184,15 @@ SessionTransition _navigate(
   final folded = state.currentSection.folded(monotonicNow);
   var next = state.withSection(state.currentIndex, folded);
 
-  if (forward && state.isLastSection) {
-    return SessionTransition(
-      next.copyWith(
-        status: SessionStatus.finished,
-        focus: const FocusState.idle(),
-        autoAdvancePending: false,
-      ),
-      effects,
-    );
-  }
-
-  final targetIndex = forward
-      ? state.currentIndex + 1
-      : (state.currentIndex == 0 ? 0 : state.currentIndex - 1);
-
+  // A revisit resumes accumulated time; it does not restart the section.
   final entered = next.sections[targetIndex].entered(monotonicNow);
   next = next.withSection(targetIndex, entered).copyWith(
         currentIndex: targetIndex,
-        status: SessionStatus.running,
+        // A section whose target already passed is re-entered as overrunning,
+        // not as fresh.
+        status: entered.hasReachedTargetAt(monotonicNow)
+            ? SessionStatus.awaitingAdvance
+            : SessionStatus.running,
         // Focus is scoped to a section; a revisit starts with no selection.
         focus: const FocusState.idle(),
         autoAdvancePending: false,
@@ -254,13 +272,22 @@ SessionTransition _tick(SessionState state, Duration monotonicNow) {
     );
   }
 
+  // The last section has nowhere to advance to. The cue still sounds and the
+  // timer keeps running; ending stays an explicit act.
+  if (next.isLastSection) {
+    return SessionTransition(
+      next.copyWith(status: SessionStatus.awaitingAdvance),
+      effects,
+    );
+  }
+
   // No attempt is running, so nothing needs auto-finishing and the instant is
   // never used.
-  final advanced = _navigate(
+  final advanced = _goToSection(
     next,
     monotonicNow,
-    forward: true,
-    atUtc: next.startedAtUtc ?? DateTime.utc(1970),
+    next.currentIndex + 1,
+    next.startedAtUtc ?? DateTime.utc(1970),
   );
   return SessionTransition(advanced.next, [...effects, ...advanced.effects]);
 }
@@ -278,11 +305,11 @@ SessionTransition _finishFocus(
 
   // The deferred advance happens now that the attempt is complete.
   next = next.copyWith(autoAdvancePending: false);
-  final advanced = _navigate(
+  final advanced = _goToSection(
     next,
     monotonicNow,
-    forward: true,
-    atUtc: event.endedAtUtc,
+    next.currentIndex + 1,
+    event.endedAtUtc,
   );
   return SessionTransition(advanced.next, [...effects, ...advanced.effects]);
 }

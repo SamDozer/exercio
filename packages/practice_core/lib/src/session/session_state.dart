@@ -60,6 +60,27 @@ class SessionState {
   SectionProgress get currentSection => sections[currentIndex];
 
   bool get isLastSection => currentIndex == sections.length - 1;
+  bool get isFirstSection => currentIndex <= 0;
+
+  /// Whether navigation is possible at all in this state.
+  ///
+  /// Derived here so the reducer, the controller and the UI cannot disagree
+  /// about it — three separate opinions is what made the transport unreliable.
+  bool get isNavigable =>
+      status != SessionStatus.idle && status != SessionStatus.finished;
+
+  bool get canGoNext =>
+      isNavigable && sections.isNotEmpty && currentIndex + 1 < sections.length;
+
+  bool get canGoPrevious =>
+      isNavigable && sections.isNotEmpty && currentIndex > 0;
+
+  /// Whether [index] names a section that can be moved to.
+  bool canGoToSection(int index) =>
+      isNavigable &&
+      index >= 0 &&
+      index < sections.length &&
+      index != currentIndex;
 
   Duration get plannedDuration => sections.fold(
         Duration.zero,

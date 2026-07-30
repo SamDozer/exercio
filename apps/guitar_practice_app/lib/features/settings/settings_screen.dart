@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../audio/metronome_sound_pack.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
@@ -51,6 +52,11 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsSection(
                   title: 'Theme',
                   child: _ThemePicker(controller: controller),
+                ),
+                SizedBox(height: v.spacing.lg),
+                _SettingsSection(
+                  title: 'Metronome sound',
+                  child: _SoundPackPicker(controller: controller),
                 ),
                 SizedBox(height: v.spacing.lg),
                 _SettingsSection(
@@ -245,6 +251,88 @@ class _ThemeSwatch extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The metronome's voice, chosen independently of the visual theme.
+class _SoundPackPicker extends StatelessWidget {
+  const _SoundPackPicker({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final selectedId = controller.soundPack.id;
+
+    return Column(
+      children: [
+        for (final pack in MetronomeSoundPacks.all)
+          Padding(
+            padding: EdgeInsets.only(bottom: v.spacing.sm),
+            child: Semantics(
+              button: true,
+              selected: pack.id == selectedId,
+              label: '${pack.displayName}. ${pack.description}',
+              child: InkWell(
+                key: Key('settings.soundPack.${pack.id}'),
+                onTap: () => controller.setSoundPack(pack.id),
+                borderRadius: BorderRadius.circular(v.shapes.cardRadius),
+                child: Container(
+                  constraints:
+                      BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+                  padding: EdgeInsets.all(v.spacing.md),
+                  decoration: (pack.id == selectedId
+                          ? v.components.selectedCard
+                          : v.components.card)
+                      .toDecoration(),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(pack.displayName,
+                                style: v.typography.bodyLarge),
+                            SizedBox(height: v.spacing.xs),
+                            Text(pack.description,
+                                style: v.typography.bodySmall),
+                          ],
+                        ),
+                      ),
+                      // Hear it before committing to it. A one-shot preview,
+                      // never a running metronome.
+                      SizedBox(
+                        height: v.ergonomics.minTouchTarget,
+                        child: TextButton(
+                          key: Key('settings.soundPack.${pack.id}.preview'),
+                          onPressed: () => controller.previewSoundPack(pack),
+                          child: Text(
+                            'Preview',
+                            style: v.typography.labelMedium
+                                .copyWith(color: v.colors.accent),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        pack.id == selectedId
+                            ? Icons.check_circle
+                            : Icons.circle_outlined,
+                        color: pack.id == selectedId
+                            ? v.colors.selected
+                            : v.colors.unselected,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Text(
+          'Takes effect the next time the metronome starts.',
+          style: v.typography.bodySmall,
+        ),
+      ],
     );
   }
 }

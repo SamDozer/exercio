@@ -3,6 +3,7 @@ import 'package:practice_core/practice_core.dart';
 
 import '../theme/audio_resolver.dart';
 import '../theme/practice_theme.dart';
+import 'metronome_sound_pack.dart';
 
 /// Maps semantic practice cues onto playable audio, using the active theme.
 ///
@@ -53,27 +54,63 @@ class PracticeAudioBinding {
   ///
   /// The accent pattern is supplied by the caller, never derived from a bar
   /// length inside the engine.
+  /// Builds a metronome specification.
+  ///
+  /// The BEAT sounds come from the [MetronomeSoundPack], not the visual theme:
+  /// how the app looks and how the click sounds are independent choices. Target
+  /// cues still come from the theme's audio profile.
+  ///
+  /// The accent pattern is supplied by the caller, never derived from a bar
+  /// length inside the engine.
   MetronomeSpec specFor({
     required PracticeTheme theme,
     required int bpm,
     required AccentPattern accentPattern,
+    MetronomeSoundPack? pack,
   }) {
+    final voice = pack ?? MetronomeSoundPacks.defaultPack;
     return MetronomeSpec(
       bpm: bpm,
       accentPattern: accentPattern,
-      regularBeat: AudioResolver.resolve(theme, AudioCueId.regularBeat),
-      accentedBeat: AudioResolver.resolve(theme, AudioCueId.accentedBeat),
+      regularBeat: _playable(voice.regularBeat, theme, AudioCueId.regularBeat),
+      accentedBeat:
+          _playable(voice.accentedBeat, theme, AudioCueId.accentedBeat),
     );
   }
+
+  /// A pack sound, or the theme's equivalent if the pack's is unrenderable.
+  ///
+  /// Same per-role fallback rule as the cues: an unplayable sound must never
+  /// reach the engine, because that is a silent metronome.
+  SoundSource _playable(SoundSource candidate, PracticeTheme theme,
+          AudioCueId role) =>
+      AudioResolver.isPlayable(candidate)
+          ? candidate
+          : AudioResolver.resolve(theme, role);
 
   Future<void> startMetronome({
     required PracticeTheme theme,
     required int bpm,
     required AccentPattern accentPattern,
+    MetronomeSoundPack? pack,
   }) =>
       _metronome.start(
-        specFor(theme: theme, bpm: bpm, accentPattern: accentPattern),
+        specFor(
+          theme: theme,
+          bpm: bpm,
+          accentPattern: accentPattern,
+          pack: pack,
+        ),
       );
+
+  /// Plays one beat and one accent, so a pack can be heard before choosing it.
+  ///
+  /// Uses the one-shot cue path: previewing must never start a continuous
+  /// metronome, and it releases as soon as the sounds have played.
+  Future<void> previewPack(MetronomeSoundPack pack) async {
+    await _cuePlayer.play(AudioCueId.accentedBeat, pack.accentedBeat);
+    await _cuePlayer.play(AudioCueId.regularBeat, pack.regularBeat);
+  }
 
   Future<void> stopMetronome() => _metronome.stop();
 

@@ -150,6 +150,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       padding: EdgeInsets.all(v.spacing.md),
                       children: [
                         _Header(view: view),
+                        SizedBox(height: v.spacing.sm),
+                        _SectionStrip(controller: _controller, view: view),
                         SizedBox(height: v.spacing.md),
                         _TimerArea(controller: _controller),
                         SizedBox(height: v.spacing.lg),
@@ -181,8 +183,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                   _Transport(
                     view: view,
-                    onPause: _controller.pause,
-                    onResume: _controller.resume,
+                    onTogglePause: _controller.togglePause,
                     onPrevious: _controller.previousSection,
                     onNext: _controller.nextSection,
                     onEnd: _confirmEnd,
@@ -225,6 +226,77 @@ class _Header extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The sections, in order, with the current one marked.
+///
+/// Tapping one calls **the same** goToSection the transport calls. There is no
+/// second navigation algorithm here.
+class _SectionStrip extends StatelessWidget {
+  const _SectionStrip({required this.controller, required this.view});
+
+  final PracticeSessionController controller;
+  final PracticeView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    if (view.sectionNames.length < 2) return const SizedBox.shrink();
+
+    return SizedBox(
+      height: v.ergonomics.minTouchTarget,
+      child: ListView.separated(
+        key: const Key('practice.sectionStrip'),
+        scrollDirection: Axis.horizontal,
+        itemCount: view.sectionNames.length,
+        separatorBuilder: (_, __) => SizedBox(width: v.spacing.xs),
+        itemBuilder: (context, index) {
+          final current = index == view.sectionIndex;
+          final reachable = controller.canGoToSection(index);
+
+          return Semantics(
+            button: true,
+            selected: current,
+            enabled: current || reachable,
+            label: view.sectionNames[index],
+            child: InkWell(
+              key: Key('practice.section.$index'),
+              onTap: reachable ? () => controller.goToSection(index) : null,
+              borderRadius: BorderRadius.circular(v.shapes.controlRadius),
+              child: Opacity(
+                opacity: current || reachable ? 1 : 0.4,
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+                  decoration: BoxDecoration(
+                    color: current
+                        ? v.colors.selected.withValues(alpha: 0.18)
+                        : v.components.chip.background,
+                    borderRadius:
+                        BorderRadius.circular(v.shapes.controlRadius),
+                    border: Border.all(
+                      color: current ? v.colors.selected : v.colors.border,
+                      width: current
+                          ? v.shapes.selectedBorderWidth
+                          : v.shapes.borderWidth,
+                    ),
+                  ),
+                  child: Text(
+                    view.sectionNames[index],
+                    style: v.typography.labelMedium.copyWith(
+                      color: current
+                          ? v.colors.textPrimary
+                          : v.colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -560,9 +632,9 @@ class _ExercisePanel extends StatelessWidget {
               selected: exercise.id == selectedId,
               // Inert either way: selecting stages values and starts nothing,
               // and tapping the selected row again simply clears it.
-              onTap: view.isEnding
-                  ? null
-                  : () => controller.toggleExercise(exercise),
+              onTap: view.canSelectExercise
+                  ? () => controller.toggleExercise(exercise)
+                  : null,
             ),
           ),
         if (view.hasSelection) ...[
@@ -575,7 +647,7 @@ class _ExercisePanel extends StatelessWidget {
             key: const Key('practice.startFocus'),
             label: 'Start Focus',
             icon: Icons.play_arrow,
-            onPressed: view.isFinishing ? null : controller.startFocus,
+            onPressed: view.canStartFocus ? controller.startFocus : null,
           ),
         ],
       ],
@@ -897,16 +969,16 @@ class _RatingPrompt extends StatelessWidget {
 class _Transport extends StatelessWidget {
   const _Transport({
     required this.view,
-    required this.onPause,
-    required this.onResume,
+    required this.onTogglePause,
     required this.onPrevious,
     required this.onNext,
     required this.onEnd,
   });
 
   final PracticeView view;
-  final VoidCallback onPause;
-  final VoidCallback onResume;
+
+  /// One control with two labels, never two independent buttons.
+  final VoidCallback onTogglePause;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onEnd;
@@ -927,9 +999,9 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.previous'),
                   label: 'Previous',
                   icon: Icons.skip_previous,
-                  onPressed: view.isFinishing || view.sectionIndex == 0
-                      ? null
-                      : onPrevious,
+                  // Literally null at the first section, so there is nothing
+                  // for a rapid tap to reach.
+                  onPressed: view.canGoPrevious ? onPrevious : null,
                 ),
               ),
               SizedBox(width: v.spacing.sm),
@@ -938,9 +1010,9 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.pause'),
                   label: view.isPaused ? 'Resume' : 'Pause',
                   icon: view.isPaused ? Icons.play_arrow : Icons.pause,
-                  onPressed: view.isFinishing
-                      ? null
-                      : (view.isPaused ? onResume : onPause),
+                  onPressed: (view.isPaused ? view.canResume : view.canPause)
+                      ? onTogglePause
+                      : null,
                 ),
               ),
               SizedBox(width: v.spacing.sm),
@@ -949,7 +1021,7 @@ class _Transport extends StatelessWidget {
                   key: const Key('practice.next'),
                   label: 'Next',
                   icon: Icons.skip_next,
-                  onPressed: view.isFinishing ? null : onNext,
+                  onPressed: view.canGoNext ? onNext : null,
                 ),
               ),
             ],
@@ -965,7 +1037,7 @@ class _Transport extends StatelessWidget {
               key: const Key('practice.end'),
               // Disabled the moment finishing starts, so a second tap cannot
               // begin a second completion.
-              onPressed: view.isFinishing ? null : onEnd,
+              onPressed: view.canEnd ? onEnd : null,
               child: Text(
                 view.isFinishing
                     ? 'Finishing…'
@@ -1001,24 +1073,39 @@ class _TransportButton extends StatelessWidget {
     final style =
         enabled ? v.components.secondaryButton : v.components.disabledButton;
 
-    return InkWell(
-      onTap: onPressed,
-      child: Container(
-        height: v.ergonomics.primaryControlHeight,
-        decoration: BoxDecoration(
-          color: style.background,
-          borderRadius: BorderRadius.circular(style.radius),
-          border: Border.all(color: style.borderColor, width: style.borderWidth),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: style.foreground, size: 22),
-            Text(
-              label,
-              style: v.typography.labelMedium.copyWith(color: style.foreground),
+    return Semantics(
+      button: true,
+      // Reported disabled, not merely painted differently.
+      enabled: enabled,
+      label: label,
+      child: InkWell(
+        onTap: onPressed,
+        child: Opacity(
+          // The theme's disabled tokens carry the colours; this makes the
+          // difference unmistakable rather than a subtle tint.
+          opacity: enabled ? 1 : 0.4,
+          child: Container(
+            height: v.ergonomics.primaryControlHeight,
+            decoration: BoxDecoration(
+              color: style.background,
+              borderRadius: BorderRadius.circular(style.radius),
+              border: Border.all(
+                color: style.borderColor,
+                width: style.borderWidth,
+              ),
             ),
-          ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: style.foreground, size: 22),
+                Text(
+                  label,
+                  style:
+                      v.typography.labelMedium.copyWith(color: style.foreground),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

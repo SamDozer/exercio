@@ -31,7 +31,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +46,11 @@ class PracticeDatabase extends _$PracticeDatabase {
             // The metronome gained its own tempo. Existing installs keep every
             // other setting and adopt the default for this one.
             await m.addColumn(settingsRows, settingsRows.metronomeBpm);
+          }
+          if (from < 3) {
+            // The metronome gained a selectable voice. Existing installs keep
+            // every other setting and adopt the default pack.
+            await m.addColumn(settingsRows, settingsRows.metronomeSoundPackId);
           }
           await createPartialIndexes();
         },

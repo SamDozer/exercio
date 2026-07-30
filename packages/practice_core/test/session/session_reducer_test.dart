@@ -114,18 +114,94 @@ void main() {
           contains(const CancelPracticeDeadline('section:sec-1')));
     });
 
-    test('advancing past the last section finishes the session', () {
+    test('advancing past the last section does nothing at all', () {
       var state = _running();
       state = reduce(state, AdvanceSection(atUtc: _utc),
               const Duration(minutes: 10))
           .next;
-      final finished = reduce(
+      expect(state.isLastSection, isTrue);
+
+      final beyond = reduce(
         state,
         AdvanceSection(atUtc: _utc),
         const Duration(minutes: 40),
       );
 
-      expect(finished.next.status, SessionStatus.finished);
+      // It used to end the session here — silently, with no history written
+      // and the timer frozen. Ending is an explicit act; Next is not it.
+      expect(beyond.next.status, SessionStatus.running);
+      expect(beyond.next.currentIndex, state.currentIndex);
+      expect(beyond.effects, isEmpty);
+      expect(beyond.next.canGoNext, isFalse);
+    });
+
+    test('going back from the first section does nothing at all', () {
+      final state = _running();
+      expect(state.currentIndex, 0);
+
+      final before = reduce(
+        state,
+        PreviousSection(atUtc: _utc),
+        const Duration(minutes: 4),
+      );
+
+      // It used to clamp to index 0 and "navigate" to itself, folding the
+      // section and auto-finishing any running attempt.
+      expect(before.next.currentIndex, 0);
+      expect(before.effects, isEmpty);
+      expect(before.next.canGoPrevious, isFalse);
+    });
+
+    test('an out-of-range jump is rejected rather than clamped', () {
+      final state = _running();
+
+      for (final index in [-1, -99, 2, 99]) {
+        final result = reduce(
+          state,
+          GoToSection(index: index, atUtc: _utc),
+          const Duration(minutes: 3),
+        );
+        expect(result.next.currentIndex, 0, reason: 'index $index');
+        expect(result.effects, isEmpty, reason: 'index $index');
+      }
+    });
+
+    test('every control funnels through the same command', () {
+      final state = _running();
+
+      final viaNext =
+          reduce(state, AdvanceSection(atUtc: _utc), const Duration(minutes: 3));
+      final viaJump = reduce(
+        state,
+        GoToSection(index: 1, atUtc: _utc),
+        const Duration(minutes: 3),
+      );
+
+      // Next is goToSection(current + 1). One algorithm, not two.
+      expect(viaJump.next.currentIndex, viaNext.next.currentIndex);
+      expect(viaJump.effects.length, viaNext.effects.length);
+    });
+
+    test('navigating away auto-finishes the attempt exactly once', () {
+      var state = _running();
+      state = reduce(state, _selectLegato, const Duration(minutes: 1)).next;
+      state = reduce(
+        state,
+        StartFocus(startedAtUtc: _utc, attemptId: 'attempt-1'),
+        const Duration(minutes: 1),
+      ).next;
+
+      final moved = reduce(
+        state,
+        GoToSection(index: 1, atUtc: _utc),
+        const Duration(minutes: 4),
+      );
+
+      expect(moved.effects.whereType<RecordAttempt>(), hasLength(1));
+      expect(moved.next.focus.isActive, isFalse);
+      expect(moved.next.focus.selectedSlotId, isNull,
+          reason: 'focus is scoped to the section it belonged to');
+      expect(moved.next.currentIndex, 1);
     });
   });
 

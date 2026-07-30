@@ -6,6 +6,7 @@ import 'package:practice_audio_api/practice_audio_api.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../audio/metronome_sound_pack.dart';
 import '../../audio/practice_audio_binding.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/audio_resolver.dart';
@@ -36,6 +37,16 @@ class PracticeView {
     required this.isFinishing,
     required this.isEnding,
     required this.endFailed,
+    required this.canGoNext,
+    required this.canGoPrevious,
+    required this.canPause,
+    required this.canResume,
+    required this.canEnd,
+    required this.canStartFocus,
+    required this.canFinishFocus,
+    required this.canSelectExercise,
+    required this.isNavigating,
+    required this.sectionNames,
     this.suggestedBpm,
     required this.stagedBpm,
     required this.progression,
@@ -78,6 +89,22 @@ class PracticeView {
 
   /// True when ending failed and a retry is offered.
   final bool endFailed;
+
+  // Derived capabilities. The transport renders from these and holds no
+  // opinion of its own, so no control can be enabled for a state the
+  // controller would refuse.
+  final bool canGoNext;
+  final bool canGoPrevious;
+  final bool canPause;
+  final bool canResume;
+  final bool canEnd;
+  final bool canStartFocus;
+  final bool canFinishFocus;
+  final bool canSelectExercise;
+  final bool isNavigating;
+
+  /// Every section in running order, for the section strip.
+  final List<String> sectionNames;
 
   /// The selected exercise's recommendation, when it differs from [metronomeBpm].
   final int? suggestedBpm;
@@ -167,11 +194,13 @@ class PracticeSessionController extends ChangeNotifier {
     PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
     int metronomeBpm = MetronomeBpm.defaultBpm,
+    MetronomeSoundPack? soundPack,
     this.onMetronomeBpmChanged,
     Uuid? uuid,
     Duration tickInterval = const Duration(seconds: 1),
   })  : _completionMode = completionMode,
         _sessionMetronomeBpm = MetronomeBpm.clamp(metronomeBpm),
+        _soundPack = soundPack ?? MetronomeSoundPacks.defaultPack,
         _deadlines = deadlines,
         _monotonic = monotonic,
         _wall = wall,
@@ -255,6 +284,10 @@ class PracticeSessionController extends ChangeNotifier {
   /// carries no BPM. An exercise's BPM is a recommendation the user may copy in.
   int _sessionMetronomeBpm;
 
+  /// The metronome's voice for this session. Chosen in settings, not by the
+  /// visual theme.
+  final MetronomeSoundPack _soundPack;
+
   MetronomeState _metronomeState = MetronomeState.off;
   String? _metronomeError;
 
@@ -270,6 +303,12 @@ class PracticeSessionController extends ChangeNotifier {
 
   /// Guards a rapid double tap on an exercise row from racing itself.
   bool _selecting = false;
+
+  /// True while a section change is executing.
+  bool _navigating = false;
+
+  /// Guards Pause and Resume, which are one control with two labels.
+  bool _pauseInFlight = false;
 
   /// The tempo the running attempt was started at.
   int? _attemptBpm;
@@ -326,6 +365,49 @@ class PracticeSessionController extends ChangeNotifier {
 
   EndSessionPhase get endPhase => _endPhase;
 
+  // --- capabilities --------------------------------------------------------
+  //
+  // Every transport control renders from these. The UI holds no opinion of its
+  // own about what is possible, so a button can never be enabled for a state
+  // the controller would refuse.
+
+  bool get isNavigating => _navigating;
+
+  /// True once ending has begun. Nothing may mutate the session after that.
+  bool get _locked => isEnding || _disposed;
+
+  bool get canGoNext => !_locked && !_navigating && _state.canGoNext;
+
+  bool get canGoPrevious => !_locked && !_navigating && _state.canGoPrevious;
+
+  bool canGoToSection(int index) =>
+      !_locked && !_navigating && _state.canGoToSection(index);
+
+  bool get canPause =>
+      !_locked && !_pauseInFlight && _state.status != SessionStatus.paused &&
+      _state.isNavigable;
+
+  bool get canResume =>
+      !_locked && !_pauseInFlight && _state.status == SessionStatus.paused;
+
+  /// A failed completion may be retried; a finished one may not be re-ended.
+  bool get canEnd =>
+      !_disposed &&
+      _endPhase != EndSessionPhase.finishing &&
+      _endPhase != EndSessionPhase.done;
+
+  bool get canSelectExercise =>
+      !_locked && !_navigating && !_selecting && !_state.focus.isActive;
+
+  bool get canStartFocus =>
+      !_locked &&
+      !_navigating &&
+      !_startingFocus &&
+      _state.focus.status == FocusStatus.selected;
+
+  bool get canFinishFocus =>
+      !_disposed && !_finishingFocus && _state.focus.isActive;
+
   /// The exercise's recommendation, when it differs from the current tempo.
   ///
   /// Offered as an explicit action; selecting an exercise never changes the
@@ -368,6 +450,16 @@ class PracticeSessionController extends ChangeNotifier {
       isFinishing: isFinishing,
       isEnding: isEnding,
       endFailed: endFailed,
+      canGoNext: canGoNext,
+      canGoPrevious: canGoPrevious,
+      canPause: canPause,
+      canResume: canResume,
+      canEnd: canEnd,
+      canStartFocus: canStartFocus,
+      canFinishFocus: canFinishFocus,
+      canSelectExercise: canSelectExercise,
+      isNavigating: isNavigating,
+      sectionNames: [for (final section in _state.sections) section.name],
       suggestedBpm: suggestedBpm,
       stagedBpm: _stagedBpmOverride ?? _state.focus.stagedBpm,
       progression: _progressionState,
@@ -410,8 +502,23 @@ class PracticeSessionController extends ChangeNotifier {
     }
   }
 
+  /// One control, two labels. Rapid taps cannot interleave pause and resume.
+  Future<void> togglePause() =>
+      _state.status == SessionStatus.paused ? resume() : pause();
+
   Future<void> pause() async {
-    if (isEnding) return;
+    if (!canPause) return;
+    _pauseInFlight = true;
+    _notify();
+    try {
+      await _pause();
+    } finally {
+      _pauseInFlight = false;
+      _notify();
+    }
+  }
+
+  Future<void> _pause() async {
     await _dispatch(const PauseSession());
 
     // Silenced while paused, but remembered: resuming brings it back.
@@ -428,7 +535,18 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> resume() async {
-    if (isEnding) return;
+    if (!canResume) return;
+    _pauseInFlight = true;
+    _notify();
+    try {
+      await _resume();
+    } finally {
+      _pauseInFlight = false;
+      _notify();
+    }
+  }
+
+  Future<void> _resume() async {
     await _dispatch(const ResumeSession());
 
     if (!_metronomeWasRunning) return;
@@ -441,15 +559,31 @@ class PracticeSessionController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> nextSection() async {
-    if (isEnding) return;
-    await _dispatch(AdvanceSection(atUtc: _wall.nowUtc()));
+  /// The one navigation pathway.
+  ///
+  /// Next, Previous and any direct section tap all arrive here, so there is a
+  /// single guard, a single set of bounds checks and a single in-flight lock —
+  /// rather than one algorithm per button, which is what made the transport
+  /// unreliable.
+  Future<void> goToSection(int index) async {
+    if (!canGoToSection(index)) return;
+
+    // Ten taps must not enqueue ten navigations.
+    _navigating = true;
+    _notify();
+    try {
+      await _dispatch(GoToSection(index: index, atUtc: _wall.nowUtc()));
+    } finally {
+      // Restored even on failure: a thrown navigation must never leave the
+      // transport permanently disabled.
+      _navigating = false;
+      _notify();
+    }
   }
 
-  Future<void> previousSection() async {
-    if (isEnding) return;
-    await _dispatch(PreviousSection(atUtc: _wall.nowUtc()));
-  }
+  Future<void> nextSection() => goToSection(_state.currentIndex + 1);
+
+  Future<void> previousSection() => goToSection(_state.currentIndex - 1);
 
   /// Ends the session and commits its history.
   ///
@@ -583,11 +717,7 @@ class PracticeSessionController extends ChangeNotifier {
   /// changes nothing, so the reverse must be available the same way. Locked
   /// during an active attempt — the attempt owns the exercise until it ends.
   Future<void> toggleExercise(PlannedExercise exercise) async {
-    if (_disposed || isEnding) return;
-    // The running attempt owns the selection until Finish Focus (or navigation
-    // auto-finishes it).
-    if (_state.focus.isActive) return;
-    if (_selecting) return;
+    if (!canSelectExercise) return;
     _selecting = true;
 
     try {
@@ -648,8 +778,7 @@ class PracticeSessionController extends ChangeNotifier {
 
   Future<void> startFocus() async {
     if (_disposed) return;
-    if (_state.focus.status != FocusStatus.selected) return;
-    if (_startingFocus || isEnding) return;
+    if (!canStartFocus) return;
     _startingFocus = true;
 
     try {
@@ -675,8 +804,7 @@ class PracticeSessionController extends ChangeNotifier {
   }
 
   Future<void> finishFocus() async {
-    if (!_state.focus.isActive) return;
-    if (_finishingFocus) return;
+    if (!canFinishFocus) return;
     _finishingFocus = true;
 
     try {
@@ -761,6 +889,7 @@ class PracticeSessionController extends ChangeNotifier {
         theme: _theme,
         bpm: _sessionMetronomeBpm,
         accentPattern: AccentPattern.firstOfBar(4),
+        pack: _soundPack,
       );
       _lastPushedBpm = _sessionMetronomeBpm;
       return true;

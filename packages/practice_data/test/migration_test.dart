@@ -10,11 +10,11 @@ import 'support/test_database.dart';
 
 /// A future schema version, used only to prove the migration mechanism still
 /// works for versions beyond the current one.
-class _V3Database extends PracticeDatabase {
-  _V3Database(super.e);
+class _V4Database extends PracticeDatabase {
+  _V4Database(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -23,6 +23,9 @@ class _V3Database extends PracticeDatabase {
             await m.addColumn(settingsRows, settingsRows.metronomeBpm);
           }
           if (from < 3) {
+            await m.addColumn(settingsRows, settingsRows.metronomeSoundPackId);
+          }
+          if (from < 4) {
             await customStatement(
               'ALTER TABLE exercises ADD COLUMN migration_probe TEXT;',
             );
@@ -116,13 +119,13 @@ void main() {
     test('reports the current schema version', () async {
       final row =
           await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(row.read<int>('user_version'), 2);
+      expect(row.read<int>('user_version'), 3);
     });
 
-    test('a fresh install gets the metronome tempo column with its default',
-        () async {
+    test('a fresh install gets the metronome defaults', () async {
       final settings = await DriftSettingsRepository(db).load();
       expect(settings.metronomeBpm, MetronomeBpm.defaultBpm);
+      expect(settings.metronomeSoundPackId, 'studio_click');
     });
   });
 
@@ -139,8 +142,8 @@ void main() {
       if (await tempDir.exists()) await tempDir.delete(recursive: true);
     });
 
-    test('upgrading a real v1 database to v2 adds the metronome tempo and '
-        'keeps every existing setting', () async {
+    test('upgrading a real v1 database adds every later column and keeps '
+        'every existing setting', () async {
       // 1. A real database on disk, rewritten into the shape v1 actually had.
       final seed = PracticeDatabase(NativeDatabase(file));
       final content = DriftContentRepository(seed);
@@ -163,7 +166,7 @@ void main() {
       final v2 = PracticeDatabase(NativeDatabase(file));
       final version =
           await v2.customSelect('PRAGMA user_version;').getSingle();
-      expect(version.read<int>('user_version'), 2, reason: 'upgrade ran');
+      expect(version.read<int>('user_version'), 3, reason: 'upgrade ran');
 
       // 3. Every pre-existing setting survived, and the new one defaulted.
       final settings = await DriftSettingsRepository(v2).load();
@@ -172,6 +175,8 @@ void main() {
       expect(settings.keepScreenOn, isFalse);
       expect(settings.metronomeBpm, MetronomeBpm.defaultBpm,
           reason: 'an upgraded install adopts the default tempo');
+      expect(settings.metronomeSoundPackId, 'studio_click',
+          reason: 'and the default metronome voice');
 
       // 4. And nothing else was touched.
       final exercise = await DriftContentRepository(v2).findExercise('ex-1');
@@ -188,7 +193,7 @@ void main() {
           await v2.customSelect("PRAGMA table_info('settings_rows');").get();
       expect(
         columns.map((c) => c.read<String>('name')),
-        contains('metronome_bpm'),
+        containsAll(<String>['metronome_bpm', 'metronome_sound_pack_id']),
       );
 
       await v2.close();
@@ -202,13 +207,13 @@ void main() {
       final sizeBefore = await file.length();
       expect(sizeBefore, greaterThan(0));
 
-      final v2 = _V3Database(NativeDatabase(file));
+      final v2 = _V4Database(NativeDatabase(file));
       await v2.customSelect('SELECT 1;').get();
       await v2.close();
 
       expect(await file.exists(), isTrue);
       final rows = await () async {
-        final reopened = _V3Database(NativeDatabase(file));
+        final reopened = _V4Database(NativeDatabase(file));
         final result = await reopened
             .customSelect('SELECT COUNT(*) AS c FROM exercises;')
             .getSingle();

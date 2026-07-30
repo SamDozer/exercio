@@ -30,6 +30,7 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
       SettingsController(
         widget.dependencies.settings,
         deadlines: widget.dependencies.deadlines,
+        audio: widget.dependencies.audio,
       );
 
   @override

@@ -1,6 +1,10 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../audio/metronome_sound_pack.dart';
+import '../../audio/practice_audio_binding.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_registry.dart';
@@ -14,10 +18,15 @@ class SettingsController extends ChangeNotifier {
   SettingsController(
     this._repository, {
     PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
-  }) : _deadlines = deadlines;
+    PracticeAudioBinding? audio,
+  })  : _deadlines = deadlines,
+        _audio = audio;
 
   final SettingsRepository _repository;
   final PracticeDeadlineScheduler _deadlines;
+
+  /// Optional: only needed to preview a sound pack.
+  final PracticeAudioBinding? _audio;
 
   bool _disposed = false;
 
@@ -111,6 +120,37 @@ class SettingsController extends ChangeNotifier {
       _update(_settings.copyWith(metronomeBpm: MetronomeBpm.clamp(bpm)));
 
   int get metronomeBpm => _settings.metronomeBpm;
+
+  /// The chosen metronome voice. An unknown or retired id resolves to Studio
+  /// Click rather than leaving the user without a metronome.
+  MetronomeSoundPack get soundPack =>
+      MetronomeSoundPacks.resolve(_settings.metronomeSoundPackId);
+
+  bool get soundPackFellBack =>
+      !MetronomeSoundPacks.isRegistered(_settings.metronomeSoundPackId);
+
+  Future<void> setSoundPack(String packId) =>
+      _update(_settings.copyWith(metronomeSoundPackId: packId));
+
+  /// Plays one accent and one beat from [pack].
+  ///
+  /// A one-shot preview: it never starts a continuous metronome, and it changes
+  /// nothing until the user actually selects the pack.
+  Future<void> previewSoundPack(MetronomeSoundPack pack) async {
+    final audio = _audio;
+    if (audio == null) return;
+    try {
+      await audio.previewPack(pack);
+    } on Object catch (error) {
+      _error = "That sound couldn't be played.";
+      developer.log(
+        'sound pack preview failed',
+        name: 'practice.settings',
+        error: error,
+      );
+      _notify();
+    }
+  }
 
   /// Applies optimistically, then persists.
   ///

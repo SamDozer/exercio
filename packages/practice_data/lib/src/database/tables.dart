@@ -271,6 +271,11 @@ class SettingsRows extends Table {
   IntColumn get metronomeBpm =>
       integer().withDefault(const Constant(120))();
 
+  /// Which metronome voice to use. Independent of [themeId] — a visual theme
+  /// and a click sound are separate choices. Added in schema v3.
+  TextColumn get metronomeSoundPackId =>
+      text().withDefault(const Constant('studio_click'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

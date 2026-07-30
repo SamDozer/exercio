@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guitar_practice_app/audio/metronome_sound_pack.dart';
 import 'package:guitar_practice_app/audio/practice_audio_binding.dart';
 import 'package:guitar_practice_app/theme/practice_theme.dart';
 import 'package:guitar_practice_app/theme/theme_registry.dart';
@@ -54,15 +55,22 @@ void main() {
         expect(cues.played.single.sound, theme.audio.sectionTargetCue);
       });
 
-      test('${theme.displayName} supplies its own beat sounds', () {
-        final spec = binding.specFor(
-          theme: theme,
-          bpm: 120,
-          accentPattern: AccentPattern.firstOfBar(4),
-        );
+      test('${theme.displayName} does not dictate the beat sounds', () {
+        // Beats come from the chosen sound pack, not the visual theme: how the
+        // app looks and how the click sounds are independent choices.
+        for (final pack in MetronomeSoundPacks.all) {
+          final spec = binding.specFor(
+            theme: theme,
+            bpm: 120,
+            accentPattern: AccentPattern.firstOfBar(4),
+            pack: pack,
+          );
 
-        expect(spec.regularBeat, theme.audio.regularBeat);
-        expect(spec.accentedBeat, theme.audio.accentedBeat);
+          expect(spec.regularBeat, pack.regularBeat,
+              reason: '${theme.displayName} + ${pack.displayName}');
+          expect(spec.accentedBeat, pack.accentedBeat,
+              reason: '${theme.displayName} + ${pack.displayName}');
+        }
       });
     }
 

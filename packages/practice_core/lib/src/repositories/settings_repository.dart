@@ -15,6 +15,7 @@ class AppSettings {
     this.themeId = 'default',
     this.keepScreenOn = true,
     this.metronomeBpm = MetronomeBpm.defaultBpm,
+    this.metronomeSoundPackId = 'studio_click',
   });
 
   /// Manual by default: the application assists practice, it does not dictate.
@@ -34,11 +35,19 @@ class AppSettings {
   /// tempo actually chosen.
   final int metronomeBpm;
 
+  /// The metronome's voice.
+  ///
+  /// Deliberately separate from [themeId]: what the app looks like and what the
+  /// click sounds like are independent choices. Only the id is stored; the pack
+  /// itself lives in the app, like the themes.
+  final String metronomeSoundPackId;
+
   AppSettings copyWith({
     SectionCompletionMode? sectionCompletionMode,
     String? themeId,
     bool? keepScreenOn,
     int? metronomeBpm,
+    String? metronomeSoundPackId,
   }) {
     return AppSettings(
       sectionCompletionMode:
@@ -46,6 +55,8 @@ class AppSettings {
       themeId: themeId ?? this.themeId,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       metronomeBpm: metronomeBpm ?? this.metronomeBpm,
+      metronomeSoundPackId:
+          metronomeSoundPackId ?? this.metronomeSoundPackId,
     );
   }
 
@@ -55,9 +66,15 @@ class AppSettings {
       other.sectionCompletionMode == sectionCompletionMode &&
       other.themeId == themeId &&
       other.keepScreenOn == keepScreenOn &&
-      other.metronomeBpm == metronomeBpm;
+      other.metronomeBpm == metronomeBpm &&
+      other.metronomeSoundPackId == metronomeSoundPackId;
 
   @override
-  int get hashCode =>
-      Object.hash(sectionCompletionMode, themeId, keepScreenOn, metronomeBpm);
+  int get hashCode => Object.hash(
+        sectionCompletionMode,
+        themeId,
+        keepScreenOn,
+        metronomeBpm,
+        metronomeSoundPackId,
+      );
 }
