@@ -12,6 +12,7 @@ MetronomeSpec spec({int bpm = 120, AccentPattern? pattern}) => MetronomeSpec(
     );
 
 void main() {
+  _statusDiagnostics();
   group('MetronomeSpec', () {
     test('is valid with a sane configuration', () {
       expect(spec().isValid, isTrue);
@@ -231,6 +232,91 @@ void main() {
       );
       expect(AudioException.failureFromCode('who_knows'), AudioFailure.unknown);
       expect(AudioException.failureFromCode(null), AudioFailure.unknown);
+    });
+  });
+}
+
+/// Stage 11: the diagnostics that make a silent metronome explainable.
+void _statusDiagnostics() {
+  group('status diagnostics', () {
+    test('a healthy running engine reports no failure', () {
+      final status = MetronomeStatus.fromWire(const {
+        'isRunning': true,
+        'bpm': 120,
+        'beatCount': 8,
+        'sampleRate': 48000,
+        'bufferFrames': 1920,
+        'underrunCount': 0,
+        'writeError': 0,
+        'foregroundService': true,
+      });
+
+      expect(status.isRunning, isTrue);
+      expect(status.writeError, 0);
+      expect(status.foregroundService, isTrue);
+      expect(status.failedSilently, isFalse);
+    });
+
+    test('a dead output is distinguishable from an ordinary stop', () {
+      // ERROR_DEAD_OBJECT. The engine has cleared isRunning itself, so without
+      // the error code this would look exactly like the user pressing stop.
+      final died = MetronomeStatus.fromWire(const {
+        'isRunning': false,
+        'bpm': 120,
+        'beatCount': 40,
+        'sampleRate': 0,
+        'bufferFrames': 0,
+        'underrunCount': 3,
+        'writeError': -6,
+      });
+      expect(died.failedSilently, isTrue);
+
+      final stopped = MetronomeStatus.fromWire(const {
+        'isRunning': false,
+        'bpm': 120,
+        'beatCount': 40,
+        'sampleRate': 0,
+        'bufferFrames': 0,
+        'underrunCount': 0,
+        'writeError': 0,
+      });
+      expect(stopped.failedSilently, isFalse);
+    });
+
+    test('a running engine is never reported as having failed', () {
+      final status = MetronomeStatus.fromWire(const {
+        'isRunning': true,
+        'bpm': 120,
+        'beatCount': 4,
+        'sampleRate': 48000,
+        'bufferFrames': 1920,
+        'underrunCount': 0,
+        'writeError': -6,
+      });
+      expect(status.failedSilently, isFalse,
+          reason: 'it recovered, or the error is stale');
+    });
+
+    test('an older platform that reports neither field still parses', () {
+      final status = MetronomeStatus.fromWire(const {
+        'isRunning': true,
+        'bpm': 100,
+        'beatCount': 1,
+        'sampleRate': 44100,
+        'bufferFrames': 1024,
+        'underrunCount': 0,
+      });
+
+      expect(status.writeError, 0);
+      expect(status.foregroundService, isFalse);
+      expect(status.failedSilently, isFalse);
+    });
+
+    test('a stopped status carries no diagnostics of its own', () {
+      const status = MetronomeStatus.stopped();
+      expect(status.writeError, 0);
+      expect(status.foregroundService, isFalse);
+      expect(status.failedSilently, isFalse);
     });
   });
 }

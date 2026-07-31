@@ -607,12 +607,18 @@ class _BackgroundCueRow extends StatelessWidget {
           ),
           SizedBox(height: v.spacing.xs),
           Text(
+            // Says what is actually lost. Until Android 17 a refusal only cost
+            // precision; from Android 17 the system silences background audio
+            // outright unless it is an alarm stream from an app holding this
+            // permission — so with the metronome off, a locked-screen cue does
+            // not sound late, it does not sound at all.
             capability == DeadlineCapability.available
                 ? 'Section and focus target sounds play even when the screen '
                     'is locked.'
                 : 'Allow precise practice alerts so section and focus target '
-                    'sounds can play while the screen is locked. Practice '
-                    'works either way.',
+                    'sounds can play while the screen is locked. Without this, '
+                    'a locked screen may stay silent unless the metronome is '
+                    'running. Practice itself works either way.',
             style: v.typography.bodySmall,
           ),
           if (capability == DeadlineCapability.needsPermission) ...[

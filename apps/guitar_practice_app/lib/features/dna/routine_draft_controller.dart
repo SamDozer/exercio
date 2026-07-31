@@ -29,6 +29,20 @@ class RoutineDraftController extends ChangeNotifier {
   bool _isSaving = false;
   String? _error;
 
+  /// A save can outlive the screen: the user leaves while it is writing.
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   ContentRepository get _content => _repositories.content;
   CatalogRepository get _catalog => _repositories.catalog;
 
@@ -57,7 +71,7 @@ class RoutineDraftController extends ChangeNotifier {
     final trimmed = value.trim();
     if (trimmed.isEmpty) return;
     _name = trimmed;
-    notifyListeners();
+    _notify();
   }
 
   /// Back to what the answers suggest, discarding every edit.
@@ -65,7 +79,7 @@ class RoutineDraftController extends ChangeNotifier {
     _draft = RoutineGenerator.generate(_profile);
     _name = _draft.name;
     _error = null;
-    notifyListeners();
+    _notify();
   }
 
   void setMinutes(int index, int minutes) {
@@ -145,13 +159,13 @@ class RoutineDraftController extends ChangeNotifier {
   Future<String?> save() async {
     if (sections.isEmpty) {
       _error = 'Add at least one section before saving.';
-      notifyListeners();
+      _notify();
       return null;
     }
 
     _isSaving = true;
     _error = null;
-    notifyListeners();
+    _notify();
 
     try {
       final nowUtc = _now();
@@ -202,7 +216,7 @@ class RoutineDraftController extends ChangeNotifier {
       return null;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -242,6 +256,6 @@ class RoutineDraftController extends ChangeNotifier {
       sections: next,
       totalMinutes: _draft.totalMinutes,
     );
-    notifyListeners();
+    _notify();
   }
 }

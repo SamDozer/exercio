@@ -15,6 +15,8 @@ class MetronomeStatus {
     required this.sampleRate,
     required this.bufferFrames,
     required this.underrunCount,
+    this.writeError = 0,
+    this.foregroundService = false,
   });
 
   const MetronomeStatus.stopped()
@@ -23,7 +25,9 @@ class MetronomeStatus {
         beatCount = 0,
         sampleRate = 0,
         bufferFrames = 0,
-        underrunCount = 0;
+        underrunCount = 0,
+        writeError = 0,
+        foregroundService = false;
 
   final bool isRunning;
   final int bpm;
@@ -40,6 +44,24 @@ class MetronomeStatus {
   /// the buffer is too small for the device under its current load.
   final int underrunCount;
 
+  /// The last negative return from the platform's audio write, or 0.
+  ///
+  /// Non-zero means the output died under the engine — a mediaserver restart,
+  /// a route change, or a platform restriction silencing the stream. The
+  /// engine treats it as "no longer running" so the next start rebuilds.
+  /// `-6` is Android's `ERROR_DEAD_OBJECT`.
+  final int writeError;
+
+  /// Whether playback also holds a foreground service.
+  ///
+  /// Diagnostic. False means the metronome is audible now but has no right to
+  /// continue once the app is backgrounded on Android 17.
+  final bool foregroundService;
+
+  /// True when the engine stopped because the output failed, rather than
+  /// because anybody asked it to.
+  bool get failedSilently => !isRunning && writeError != 0;
+
   /// Frames between beats at the current tempo. Zero when stopped or unknown.
   int get framesPerBeat =>
       (bpm <= 0 || sampleRate <= 0) ? 0 : (sampleRate * 60 / bpm).round();
@@ -53,6 +75,8 @@ class MetronomeStatus {
       beatCount: intOf('beatCount'),
       sampleRate: intOf('sampleRate'),
       bufferFrames: intOf('bufferFrames'),
+      writeError: intOf('writeError'),
+      foregroundService: wire['foregroundService'] as bool? ?? false,
       underrunCount: intOf('underrunCount'),
     );
   }

@@ -24,6 +24,32 @@ import kotlin.math.roundToInt
  *
  * Provisional: AudioTrack is isolated behind `practice_audio_api` so it can be
  * replaced after physical validation without touching callers.
+ *
+ * ## Interruptions
+ *
+ * There is deliberately **no audio focus handling** in the MVP. A metronome is
+ * a tool, not media: pausing it because a notification chimed would interrupt
+ * practice, and ducking a click track makes it useless. So the engine neither
+ * requests focus nor listens for focus changes.
+ *
+ * The exact behaviour, so it is a decision rather than an oversight:
+ *
+ * - **Incoming call / another app takes focus** — the metronome keeps
+ *   playing. The system may duck or mute it at the mixer; nothing here reacts.
+ *   When the interruption ends, the beat is still where it was.
+ * - **Headphones unplugged, Bluetooth connected or dropped** — playback
+ *   follows the new route. `ACTION_AUDIO_BECOMING_NOISY` is not handled, so
+ *   the click continues on the speaker rather than pausing.
+ * - **The track dies** — a mediaserver restart, a route change, or a platform
+ *   restriction can make [AudioTrack.write] return a negative error. The
+ *   render loop then clears `running` and releases the track, so the engine
+ *   reports itself stopped and the next [start] builds a fresh one. This is
+ *   the recovery that matters: leaving `running` set would make every later
+ *   start take the reconfigure path against a dead track, and the metronome
+ *   could never be recovered without killing the app.
+ * - **Backgrounding** — playback continues inside [MetronomeService]. If the
+ *   service could not start, [foregroundService] is false and Android 17 may
+ *   silence the stream once the app is no longer visible.
  */
 object MetronomeEngine {
 
@@ -62,6 +88,22 @@ object MetronomeEngine {
     @Volatile private var beatCount: Long = 0
     @Volatile private var underrunCount: Int = 0
 
+    /**
+     * The last negative return from [AudioTrack.write], or 0.
+     *
+     * Reported through [status] so a silent metronome can be diagnosed as a
+     * dead track rather than guessed at. `ERROR_DEAD_OBJECT` is -6.
+     */
+    @Volatile private var writeError: Int = 0
+
+    /**
+     * Whether the last start also got a foreground service.
+     *
+     * Diagnostic only. False means playback is alive but loses the right to
+     * continue once the app is backgrounded on Android 17.
+     */
+    @Volatile var foregroundService: Boolean = false
+
     val isRunning: Boolean get() = running.get()
 
     fun status(): Map<String, Any> = mapOf(
@@ -70,7 +112,9 @@ object MetronomeEngine {
         "beatCount" to beatCount.toInt(),
         "sampleRate" to if (running.get()) sampleRate else 0,
         "bufferFrames" to if (running.get()) bufferFrames else 0,
-        "underrunCount" to underrunCount
+        "underrunCount" to underrunCount,
+        "writeError" to writeError,
+        "foregroundService" to foregroundService
     )
 
     private fun framesPerBeat(currentBpm: Int): Int =
@@ -132,11 +176,21 @@ object MetronomeEngine {
         track = audioTrack
         beatCount = 0
         underrunCount = 0
+        writeError = 0
         pendingCues.clear()
 
-        running.set(true)
-        audioTrack.play()
+        // Running is claimed only once the track is actually playing. Setting
+        // it first would leave the engine believing it was live after a failed
+        // play(), and every later start would then take the reconfigure path.
+        try {
+            audioTrack.play()
+        } catch (error: Throwable) {
+            track = null
+            runCatching { audioTrack.release() }
+            throw error
+        }
 
+        running.set(true)
         writer = Thread({ renderLoop(audioTrack) }, "practice-audio-writer")
             .also {
                 it.priority = Thread.MAX_PRIORITY
@@ -290,7 +344,21 @@ object MetronomeEngine {
 
             mixInto(buffer, active)
 
-            if (audioTrack.write(buffer, 0, buffer.size) < 0) break
+            val written = audioTrack.write(buffer, 0, buffer.size)
+            if (written < 0) {
+                // The track died under us: ERROR_DEAD_OBJECT after a mediaserver
+                // restart, a route change, or Android 17 audio hardening
+                // silencing a write. Leaving `running` set here was the bug —
+                // start() would then take the "already running, reconfigure the
+                // live stream" path forever and the metronome could never be
+                // recovered without killing the app.
+                //
+                // Clearing it means the next start builds a fresh track.
+                writeError = written
+                running.set(false)
+                break
+            }
+            writeError = 0
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 underrunCount = audioTrack.underrunCount
@@ -300,6 +368,15 @@ object MetronomeEngine {
         // The loop owns the track's end of life: stop() hands it over rather
         // than waiting, which is what keeps the platform thread free.
         releaseTrack(audioTrack)
+        // Drop the engine's own references only if they still point at THIS
+        // track — a stop that already handed over has cleared them, and a
+        // restart may already have installed a newer one.
+        synchronized(this) {
+            if (track === audioTrack) {
+                track = null
+                writer = null
+            }
+        }
     }
 
     /** Additive mix with clipping, so a cue over a beat never wraps around. */

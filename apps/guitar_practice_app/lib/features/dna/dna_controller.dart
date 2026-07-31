@@ -18,6 +18,24 @@ class DnaController extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
 
+  /// Set the moment this is thrown away.
+  ///
+  /// An in-flight load can outlive the screen that asked for it — the user
+  /// leaves Settings while the database is still answering — and notifying a
+  /// disposed ChangeNotifier throws.
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   GuitarDNAProfile? get profile => _profile;
   bool get hasProfile => _profile != null;
   bool get isLoading => _isLoading;
@@ -35,7 +53,7 @@ class DnaController extends ChangeNotifier {
   Future<void> load() async {
     _isLoading = true;
     _error = null;
-    notifyListeners();
+    _notify();
     try {
       _profile = await _repository.load();
     } on Object catch (error) {
@@ -43,7 +61,7 @@ class DnaController extends ChangeNotifier {
       _profile = null;
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -53,11 +71,11 @@ class DnaController extends ChangeNotifier {
       await _repository.save(profile);
       _profile = profile;
       _error = null;
-      notifyListeners();
+      _notify();
       return profile;
     } on Object catch (error) {
       _error = 'Could not save your Guitar DNA: $error';
-      notifyListeners();
+      _notify();
       return null;
     }
   }
@@ -87,6 +105,6 @@ class DnaController extends ChangeNotifier {
     } on Object catch (error) {
       _error = 'Could not reset your Guitar DNA: $error';
     }
-    notifyListeners();
+    _notify();
   }
 }

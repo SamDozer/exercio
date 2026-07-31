@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 
 /**
  * Keeps the process foregrounded so the metronome survives screen lock and
@@ -29,17 +30,31 @@ class MetronomeService : Service() {
         const val ACTION_START = "io.github.samdozer.practice_audio.START"
         const val ACTION_STOP = "io.github.samdozer.practice_audio.STOP"
 
+        private const val TAG = "MetronomeService"
         private const val CHANNEL_ID = "practice_metronome"
         private const val NOTIFICATION_ID = 5101
 
-        fun start(context: Context) {
+        /**
+         * Starts the service, reporting whether it actually started.
+         *
+         * From Android 12 a background start throws
+         * `ForegroundServiceStartNotAllowedException`; from Android 14 a
+         * mismatched type throws too. Neither should stop a visible app from
+         * making a sound, so the caller gets a boolean rather than an
+         * exception.
+         */
+        fun start(context: Context): Boolean {
             val intent = Intent(context, MetronomeService::class.java)
                 .setAction(ACTION_START)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            return runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            }.onFailure {
+                Log.w(TAG, "Foreground service refused; playback stays in-app", it)
+            }.isSuccess
         }
 
         fun stop(context: Context) {
@@ -62,12 +77,20 @@ class MetronomeService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            else -> promoteToForeground()
+            else -> if (!promoteToForeground()) {
+                // Could not become a foreground service. Stopping immediately
+                // is required: a service started with startForegroundService()
+                // that never calls startForeground() is killed with an ANR.
+                // The metronome itself is unaffected — it just loses the right
+                // to keep sounding once the app is backgrounded.
+                stopSelf()
+                return START_NOT_STICKY
+            }
         }
         return START_STICKY
     }
 
-    private fun promoteToForeground() {
+    private fun promoteToForeground(): Boolean {
         createChannel()
 
         val stopIntent = PendingIntent.getService(
@@ -91,20 +114,27 @@ class MetronomeService : Service() {
         // The notification is required regardless of POST_NOTIFICATIONS: from
         // API 33 that permission controls VISIBILITY only. Audio must never be
         // gated on it, so nothing here checks whether it was granted.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        }.onFailure {
+            // API 31+ ForegroundServiceStartNotAllowedException, API 34+
+            // type/permission exceptions. None of them may crash the app.
+            Log.w(TAG, "Could not promote to foreground", it)
+        }.isSuccess
     }
 
+    /** Idempotent, and safe to call on every start. */
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = getSystemService(NotificationManager::class.java)
+        val manager = getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
             NotificationChannel(

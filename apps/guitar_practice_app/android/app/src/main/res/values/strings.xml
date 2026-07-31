@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The launcher name. A string resource rather than a literal label so it
+      can be translated later without touching the manifest.
+
+      The Dart package and the applicationId deliberately still say
+      "guitarpractice": changing an applicationId makes the build a DIFFERENT
+      app to Android, so an existing install would not upgrade and the user
+      would end up with two icons and one empty database.
+    -->
+    <string name="app_name">Exercio</string>
+</resources>

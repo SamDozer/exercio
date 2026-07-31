@@ -84,9 +84,18 @@ class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandle
             return result.error(ERROR_CONFIG, "Invalid beat sound", null)
         }
 
-        // Foreground first: audio must be inside the service before it starts,
-        // or Android may kill playback when the app backgrounds.
-        MetronomeService.start(context)
+        // Foreground first: from Android 17 an app in the background may only
+        // write audio while a while-in-use foreground service is running, and
+        // the service only gains that capability if it was started while the
+        // app was visible. Starting it before playback is what buys the
+        // metronome the right to keep sounding once the screen locks.
+        //
+        // Failure here is NOT fatal to playback. Android 12+ refuses a
+        // background service start outright, and a visible app can still make
+        // a noise — refusing to start the metronome as well would turn a
+        // backgrounding restriction into a silent metronome in the user's
+        // hands.
+        MetronomeEngine.foregroundService = MetronomeService.start(context)
         MetronomeEngine.start(context, bpm, pattern, regular, accented)
         result.success(null)
     }

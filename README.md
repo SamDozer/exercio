@@ -1,4 +1,4 @@
-# Guitar Practice
+# Exercio
 
 An open-source, offline-first Android application for structuring, running, and
 tracking focused guitar practice sessions.
@@ -7,14 +7,21 @@ tracking focused guitar practice sessions.
 features. Sections such as "Triads" or "Alternate Picking" are user-editable
 content, never hard-coded screens.
 
-> The product name is provisional. Display name, logo, and artwork are supplied
-> by the branding profile of the theme system and can change without touching
-> application logic.
+Everything works with no network. There is no account, no cloud, no telemetry,
+and no model: the routine generator is a deterministic local function of the
+answers you give it.
 
 ## Status
 
-Under active development. Stage 0 of 11 — see
-[the architecture spec](docs/superpowers/specs/2026-07-27-guitar-practice-design.md).
+Stage 11 of 11 complete — the MVP feature set is frozen and the release
+candidate is built. Physical validation on hardware is outstanding.
+
+See [the architecture spec](docs/superpowers/specs/2026-07-27-guitar-practice-design.md).
+
+The Dart package directories and the Android `applicationId` still read
+`guitar_practice`. That is deliberate: an `applicationId` is an app's identity
+to Android, so changing it would make the next build a different app and an
+existing install would not upgrade.
 
 ## Toolchain
 
@@ -45,14 +52,53 @@ dart analyze
 dart run tools/arch_check/bin/arch_check.dart
 ```
 
-To produce an Android artifact:
+To produce Android artifacts:
 
 ```bash
-flutter build apk --debug
+flutter build apk --release --split-per-abi
 ```
 
-Install it on a device yourself. This project deliberately does not deploy
+```bash
+flutter build appbundle --release
+```
+
+Install them on a device yourself. This project deliberately does not deploy
 builds automatically to physical hardware.
+
+## Release signing
+
+Release builds are signed with a keystore this repository never contains.
+Create `apps/guitar_practice_app/android/key.properties` — already gitignored —
+with:
+
+    storeFile=/absolute/path/to/exercio-release.jks
+    storePassword=...
+    keyAlias=exercio
+    keyPassword=...
+
+Without it the release build falls back to the debug keys so compatibility
+testing still works, and says so during the build. A debug-signed artifact is
+installable but **not publishable**.
+
+## Android support
+
+| | |
+|---|---|
+| minSdk | 24 (Android 7.0) — Flutter's supported floor |
+| targetSdk | 36 (Android 16) — meets Google Play's 31 Aug 2026 requirement |
+| compileSdk | 36 |
+| ABIs | armeabi-v7a, arm64-v8a, x86_64 |
+
+Two platform behaviours are worth knowing about:
+
+- **The metronome** runs in a `mediaPlayback` foreground service started while
+  the app is visible, which is what lets it keep sounding after the screen
+  locks under [Android 17 background audio
+  hardening](https://developer.android.com/about/versions/17/changes/bg-audio).
+- **Background target cues** are `USAGE_ALARM` sounds from an `AlarmManager`
+  broadcast. On Android 17 that path needs the user-granted
+  `SCHEDULE_EXACT_ALARM` permission to be audible while the app is backgrounded
+  and the metronome is off. Denied, foreground practice is unaffected.
 
 ## Licence
 

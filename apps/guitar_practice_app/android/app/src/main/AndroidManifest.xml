@@ -9,16 +9,31 @@
 
       SCHEDULE_EXACT_ALARM is the user-grantable equivalent: it covers the
       broader set of use cases, the user can revoke it, and the app checks
-      canScheduleExactAlarms() before every exact schedule. Denied, background
-      cues fall back to setAndAllowWhileIdle — later, but still delivered — and
-      foreground practice is completely unaffected.
+      canScheduleExactAlarms() before every exact schedule.
+
+      What a refusal costs, precisely:
+
+        - Foreground practice is completely unaffected. The reducers deliver
+          every cue from their own tick.
+        - The alarm still fires. Denied exact access falls back to
+          setAndAllowWhileIdle, which is later but still delivered.
+        - From Android 17 (API 37) the CUE ITSELF may be silent. Background
+          audio hardening lets a backgrounded app write audio only from a
+          while-in-use foreground service, and waives that only for USAGE_ALARM
+          streams from an app HOLDING THIS PERMISSION. So with the screen
+          locked, the metronome stopped and this permission denied, the cue is
+          dropped silently — no exception, no error.
+          https://developer.android.com/about/versions/17/changes/bg-audio
+        - With the metronome running the cue is mixed into its stream, which
+          lives inside the mediaPlayback foreground service, so it sounds
+          regardless of this permission.
 
       Not requested at launch. Only from an explicit tap in Settings.
     -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
-        android:label="guitar_practice_app"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -51,7 +51,7 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
       listenable: _settings,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Guitar Practice',
+          title: 'Exercio',
           debugShowCheckedModeBanner: false,
           // A stored theme that no longer exists resolves to the default
           // rather than crashing — see ThemeRegistry.resolve.
