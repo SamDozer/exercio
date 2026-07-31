@@ -35,6 +35,7 @@ export 'src/progression/attempt_outcome.dart';
 export 'src/repositories/catalog_repository.dart';
 export 'src/repositories/content_repository.dart';
 export 'src/repositories/dna_repository.dart';
+export 'src/repositories/recent_exercise_query.dart';
 export 'src/repositories/practice_fields.dart';
 export 'src/repositories/history_repository.dart';
 export 'src/repositories/notes_repository.dart';

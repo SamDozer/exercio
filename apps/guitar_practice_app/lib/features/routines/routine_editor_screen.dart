@@ -279,7 +279,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       // one searches all 147.
       scopeCategoryId: section.section.catalogCategoryId,
       topicsOnly: true,
-      existingNames: [for (final exercise in _model.library) exercise.name],
+      recentQuery: widget.repositories.recent,
     );
     if (choice == null || !mounted) return;
 
@@ -288,7 +288,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       return;
     }
 
-    // Anything typed, or an existing library name reused.
+    // One of the user's own, chosen by identity. No name lookup: two exercises
+    // deliberately called the same thing must stay two exercises.
+    final chosenId = choice.exerciseId;
+    if (chosenId != null) {
+      await _model.addExerciseToSection(
+        sectionId: section.id,
+        exerciseId: chosenId,
+        nowUtc: _now,
+      );
+      return;
+    }
+
+    // Anything typed.
     final name = choice.name.trim();
     if (name.isEmpty) return;
 

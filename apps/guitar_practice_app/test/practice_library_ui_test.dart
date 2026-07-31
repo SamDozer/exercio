@@ -14,6 +14,8 @@ import 'package:practice_core/practice_core.dart';
 import 'package:guitar_practice_app/app/seed_content.dart';
 import 'package:practice_data/practice_data.dart';
 
+import 'support/fake_recent_exercises.dart';
+
 final _utc = DateTime.utc(2026, 7, 30, 20);
 
 class _InMemorySettings implements SettingsRepository {
@@ -348,15 +350,20 @@ void main() {
     testWidgets('existing exercises are offered before creating more',
         (tester) async {
       await tester.pumpWidget(
-        under(const CatalogPickerSheet(
-          title: 'Add exercise',
-          topicsOnly: true,
-          existingNames: ['Paul Gilbert Sixes', '16th-note String Crossing'],
-        )),
+        under(
+          CatalogPickerSheet(
+            title: 'Add exercise',
+            topicsOnly: true,
+            recentQuery: FakeRecentExerciseQuery([
+              RecentExercise(id: 'ex-1', name: 'Paul Gilbert Sixes'),
+              RecentExercise(id: 'ex-2', name: '16th-note String Crossing'),
+            ]),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Your exercises'), findsOneWidget);
+      expect(find.text('Recent exercises'), findsOneWidget);
       expect(find.text('Paul Gilbert Sixes'), findsOneWidget);
     });
   });

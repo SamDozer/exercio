@@ -6,11 +6,21 @@ import 'package:practice_core/practice_core.dart';
 /// never sees drift, and swapping the persistence implementation touches
 /// nothing above this line.
 class RoutineRepositories {
-  const RoutineRepositories({required this.content, required this.catalog});
+  const RoutineRepositories({
+    required this.content,
+    required this.catalog,
+    this.recent,
+  });
 
   final ContentRepository content;
 
   /// Tags and catalog associations. Separate because they are relationships
   /// around content rather than the content itself.
   final CatalogRepository catalog;
+
+  /// The user's own exercises, ordered by how likely they are to be wanted.
+  ///
+  /// Optional: a picker without it simply offers no recents, which is what
+  /// isolated editing tests want.
+  final RecentExerciseQuery? recent;
 }

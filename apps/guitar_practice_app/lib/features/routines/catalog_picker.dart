@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 
 /// What the user chose from the picker.
@@ -12,20 +13,32 @@ import '../../theme/theme_adapter.dart';
 class CatalogChoice {
   const CatalogChoice.category(this.category)
       : topic = null,
-        customName = null;
+        customName = null,
+        exerciseId = null;
 
   const CatalogChoice.topic(this.topic, {this.category})
-      : customName = null;
+      : customName = null,
+        exerciseId = null;
 
   const CatalogChoice.custom(String this.customName)
+      : category = null,
+        topic = null,
+        exerciseId = null;
+
+  /// One of the user's own exercises, chosen by identity rather than by name.
+  ///
+  /// Matching by name would silently merge two exercises a user deliberately
+  /// called the same thing.
+  const CatalogChoice.exercise(String this.exerciseId, String this.customName)
       : category = null,
         topic = null;
 
   final PracticeCategory? category;
   final PracticeTopic? topic;
   final String? customName;
+  final String? exerciseId;
 
-  bool get isCustom => customName != null;
+  bool get isCustom => customName != null && exerciseId == null;
 
   /// The name this choice would give a section or exercise.
   String get name => customName ?? topic?.name ?? category?.name ?? '';
@@ -35,12 +48,17 @@ class CatalogChoice {
 ///
 /// Used for both Add Section and Add Exercise: the difference is what is
 /// offered, not how choosing works.
+///
+/// Two lists, kept conceptually apart. **Recommended** is the Practice Library
+/// — things the user could practise. **Recent** is their own exercises — things
+/// they already have. Merging them into one list would make it impossible to
+/// tell which was which.
 class CatalogPickerSheet extends StatefulWidget {
   const CatalogPickerSheet({
     required this.title,
     this.scopeCategoryId,
     this.topicsOnly = false,
-    this.existingNames = const [],
+    this.recentQuery,
     super.key,
   });
 
@@ -53,8 +71,15 @@ class CatalogPickerSheet extends StatefulWidget {
   /// True for Add Exercise: categories are not offered as exercises.
   final bool topicsOnly;
 
-  /// Reusable exercises already in the library, offered before creating more.
-  final List<String> existingNames;
+  /// The user's own exercises. Absent means they are simply not offered, which
+  /// is what Add Section wants.
+  final RecentExerciseQuery? recentQuery;
+
+  /// How many of the user's own exercises are shown before the fold.
+  ///
+  /// Nineteen rows of "Recent" buries the recommendations underneath them and
+  /// turns a two-second decision into a scroll.
+  static const int collapsedRecentCount = 3;
 
   @override
   State<CatalogPickerSheet> createState() => _CatalogPickerSheetState();
@@ -65,16 +90,96 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
   String _query = '';
   PracticeCategory? _openCategory;
 
+  RecentExercisePage _recent = RecentExercisePage.empty;
+  List<RecentExercise> _searchResults = const [];
+  bool _expanded = false;
+  bool _loading = false;
+
+  /// Guards against a slow query landing after a newer one.
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _openCategory = PracticeCatalog.findCategory(widget.scopeCategoryId);
+    // Collapsed by definition: the sheet is built fresh every time it opens,
+    // so nothing has to reset expansion — there is no state to persist.
+    _loadRecent();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  static const int _collapsed = CatalogPickerSheet.collapsedRecentCount;
+
+  /// Expanding asks for the whole library, whose size the collapsed page
+  /// already reported — so "Show all 19" fetches nineteen, not a guess.
+  int get _expandedLimit => _recent.total > 0 ? _recent.total : _collapsed;
+
+  bool get _isSearching => _query.trim().isNotEmpty;
+
+  String? get _relevanceCategoryId => _openCategory?.id;
+
+  Future<void> _loadRecent() async {
+    final query = widget.recentQuery;
+    if (query == null) return;
+
+    final request = ++_requestId;
+    setState(() => _loading = true);
+    try {
+      final page = await query.recentExercises(
+        categoryId: _relevanceCategoryId,
+        // Expanded asks for everything the library holds; collapsed asks for
+        // three rows, and gets the total without fetching the rest.
+        limit: _expanded ? _expandedLimit : _collapsed,
+      );
+      if (!mounted || request != _requestId) return;
+      setState(() {
+        _recent = page;
+        _loading = false;
+      });
+    } on Object {
+      if (!mounted || request != _requestId) return;
+      // A picker that cannot read history still has to let the user add an
+      // exercise. Recents are a convenience, never a prerequisite.
+      setState(() {
+        _recent = RecentExercisePage.empty;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _runSearch(String value) async {
+    final query = widget.recentQuery;
+    if (query == null) return;
+
+    final request = ++_requestId;
+    try {
+      final results = await query.searchExercises(
+        value,
+        categoryId: _relevanceCategoryId,
+      );
+      if (!mounted || request != _requestId) return;
+      setState(() => _searchResults = results);
+    } on Object {
+      if (!mounted || request != _requestId) return;
+      setState(() => _searchResults = const []);
+    }
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+    // Searching never requires expanding first: a typed query reaches the whole
+    // library directly.
+    value.trim().isEmpty ? _loadRecent() : _runSearch(value);
+  }
+
+  void _toggleExpanded() {
+    setState(() => _expanded = !_expanded);
+    _loadRecent();
   }
 
   void _choose(CatalogChoice choice) => Navigator.of(context).pop(choice);
@@ -94,21 +199,25 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
     return CatalogSearch.search(_query);
   }
 
-  List<String> get _matchingExisting {
-    if (widget.existingNames.isEmpty) return const [];
-    final needle = _query.trim().toLowerCase();
-    return [
-      for (final name in widget.existingNames)
-        if (needle.isEmpty || name.toLowerCase().contains(needle)) name,
-    ];
-  }
+  /// The exercise rows to draw right now.
+  List<RecentExercise> get _visibleExercises =>
+      _isSearching ? _searchResults : _recent.items;
 
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
     final typed = _controller.text.trim();
     final results = _results;
-    final existing = _matchingExisting;
+    final exercises = _visibleExercises;
+    final showExpandControl =
+        !_isSearching && !_loading && _recent.total > _collapsed;
+
+    final scope = _openCategory?.name;
+    final recentLabel = _isSearching
+        ? 'Your exercises'
+        : scope == null
+            ? 'Recent exercises'
+            : 'Recent in $scope';
 
     return SafeArea(
       child: Padding(
@@ -130,8 +239,13 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                           key: const Key('picker.back'),
                           icon: const Icon(Icons.arrow_back),
                           tooltip: 'All categories',
-                          onPressed: () =>
-                              setState(() => _openCategory = null),
+                          onPressed: () {
+                            setState(() {
+                              _openCategory = null;
+                              _expanded = false;
+                            });
+                            _loadRecent();
+                          },
                         ),
                       Expanded(
                         child: Text(
@@ -149,6 +263,8 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                     ),
                   ],
                   SizedBox(height: v.spacing.sm),
+                  // Always above the lists, and never gated behind expanding
+                  // anything.
                   TextField(
                     key: const Key('picker.search'),
                     controller: _controller,
@@ -159,102 +275,245 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                       prefixIcon: const Icon(Icons.search),
                       labelStyle: v.typography.labelMedium,
                     ),
-                    onChanged: (value) => setState(() => _query = value),
+                    onChanged: _onQueryChanged,
                   ),
                 ],
               ),
             ),
 
             Flexible(
-              child: ListView(
+              // Slivers, not a ListView of children: every row below the fold
+              // must stay unbuilt, whether the library holds ten exercises or a
+              // thousand.
+              child: CustomScrollView(
                 key: const Key('picker.results'),
                 shrinkWrap: true,
-                padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
-                children: [
-                  // Typing wins. Whatever the catalog suggests, the user's own
-                  // words are always one tap away.
-                  if (typed.isNotEmpty)
-                    _PickerRow(
-                      key: const Key('picker.custom'),
-                      label: 'Create "$typed"',
-                      icon: Icons.add,
-                      emphasised: true,
-                      onTap: () => _choose(CatalogChoice.custom(typed)),
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+                    sliver: SliverList.list(
+                      children: [
+                        // Typing wins. Whatever the catalog suggests, the
+                        // user's own words are always one tap away.
+                        if (typed.isNotEmpty)
+                          _PickerRow(
+                            key: const Key('picker.custom'),
+                            label: 'Create "$typed"',
+                            icon: Icons.add,
+                            emphasised: true,
+                            onTap: () =>
+                                _choose(CatalogChoice.custom(typed)),
+                          ),
+                        if (_openCategory != null && !widget.topicsOnly)
+                          _PickerRow(
+                            key: const Key('picker.useCategory'),
+                            label: 'Use ${_openCategory!.name} as section',
+                            icon: Icons.folder_outlined,
+                            emphasised: true,
+                            onTap: () =>
+                                _choose(CatalogChoice.category(_openCategory!)),
+                          ),
+                      ],
                     ),
+                  ),
 
-                  if (_openCategory != null && !widget.topicsOnly)
-                    _PickerRow(
-                      key: const Key('picker.useCategory'),
-                      label: 'Use ${_openCategory!.name} as section',
-                      icon: Icons.folder_outlined,
-                      emphasised: true,
-                      onTap: () =>
-                          _choose(CatalogChoice.category(_openCategory!)),
-                    ),
-
-                  if (existing.isNotEmpty) ...[
-                    _SectionLabel('Your exercises'),
-                    for (final name in existing)
-                      _PickerRow(
-                        key: Key('picker.existing.$name'),
-                        label: name,
-                        icon: Icons.history,
-                        onTap: () => _choose(CatalogChoice.custom(name)),
-                      ),
+                  // Recommendations come first when they are ABOUT something:
+                  // ten Technique topics beat repeating what you already own.
+                  // Unscoped they are the whole catalog, and burying the user's
+                  // own exercises under 147 generic rows helps nobody — so
+                  // there, recents lead.
+                  if (_recommendationsLead) ...[
+                    ..._recommendationSlivers(v, results, scope),
+                    ..._recentSlivers(v, exercises, recentLabel,
+                        showExpandControl),
+                  ] else ...[
+                    ..._recentSlivers(v, exercises, recentLabel,
+                        showExpandControl),
+                    ..._recommendationSlivers(v, results, scope),
                   ],
 
-                  if (results.isNotEmpty)
-                    _SectionLabel(
-                      _openCategory != null && _query.isEmpty
-                          ? 'Topics'
-                          : 'Recommended',
-                    ),
-                  for (final result in results)
-                    _PickerRow(
-                      key: Key('picker.result.${result.id}'),
-                      label: result.name,
-                      // The category is part of what a topic means: "Triads"
-                      // under Chords is not "Triads" under Fretboard Knowledge.
-                      detail: result.isTopic ? result.categoryName : null,
-                      icon: result.isTopic
-                          ? Icons.local_offer_outlined
-                          : Icons.folder_outlined,
-                      trailing: result.isTopic
-                          ? null
-                          : const Icon(Icons.chevron_right, size: 20),
-                      onTap: () {
-                        if (result.isTopic) {
-                          final topic = PracticeCatalog.findTopic(result.id)!;
-                          _choose(
-                            CatalogChoice.topic(
-                              topic,
-                              category: PracticeCatalog.categoryOf(topic),
-                            ),
-                          );
-                        } else {
-                          setState(() {
-                            _openCategory =
-                                PracticeCatalog.findCategory(result.id);
-                            _controller.clear();
-                            _query = '';
-                          });
-                        }
-                      },
-                    ),
-
-                  if (results.isEmpty && existing.isEmpty && typed.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.all(v.spacing.md),
-                      child: Text(
-                        'Nothing matches. Type a name to create your own.',
-                        style: v.typography.bodySmall,
+                  if (results.isEmpty && exercises.isEmpty && typed.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(v.spacing.md),
+                        child: Text(
+                          'Nothing matches. Type a name to create your own.',
+                          style: v.typography.bodySmall,
+                        ),
                       ),
                     ),
-                  SizedBox(height: v.spacing.md),
+                  SliverToBoxAdapter(child: SizedBox(height: v.spacing.md)),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Whether the Practice Library goes above the user's own exercises.
+  ///
+  /// Only when it is a short, specific list: a section classified as Technique
+  /// recommends about ten topics, and those belong at the top.
+  bool get _recommendationsLead => _openCategory != null && !_isSearching;
+
+  List<Widget> _recommendationSlivers(
+    VisualProfile v,
+    List<CatalogResult> results,
+    String? scope,
+  ) =>
+      [
+        if (results.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+            sliver: SliverToBoxAdapter(
+              child: _SectionLabel(
+                scope != null && _query.isEmpty
+                    ? 'Recommended for $scope'
+                    : 'Recommended',
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+          sliver: SliverList.builder(
+            itemCount: results.length,
+            itemBuilder: (context, index) => _buildResult(results[index]),
+          ),
+        ),
+      ];
+
+  List<Widget> _recentSlivers(
+    VisualProfile v,
+    List<RecentExercise> exercises,
+    String label,
+    bool showExpandControl,
+  ) =>
+      [
+        if (exercises.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+            sliver: SliverToBoxAdapter(child: _SectionLabel(label)),
+          ),
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+          sliver: SliverList.builder(
+            itemCount: exercises.length,
+            itemBuilder: (context, index) => _buildExercise(exercises[index]),
+          ),
+        ),
+        if (showExpandControl)
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+            sliver: SliverToBoxAdapter(
+              child: _ExpandControl(
+                expanded: _expanded,
+                total: _recent.total,
+                onTap: _toggleExpanded,
+              ),
+            ),
+          ),
+      ];
+
+  Widget _buildResult(CatalogResult result) => _PickerRow(
+        key: Key('picker.result.${result.id}'),
+        label: result.name,
+        // The category is part of what a topic means: "Triads" under Chords is
+        // not "Triads" under Fretboard Knowledge.
+        detail: result.isTopic ? result.categoryName : null,
+        icon: result.isTopic
+            ? Icons.local_offer_outlined
+            : Icons.folder_outlined,
+        trailing:
+            result.isTopic ? null : const Icon(Icons.chevron_right, size: 20),
+        onTap: () {
+          if (result.isTopic) {
+            final topic = PracticeCatalog.findTopic(result.id)!;
+            _choose(
+              CatalogChoice.topic(
+                topic,
+                category: PracticeCatalog.categoryOf(topic),
+              ),
+            );
+          } else {
+            setState(() {
+              _openCategory = PracticeCatalog.findCategory(result.id);
+              _controller.clear();
+              _query = '';
+              _expanded = false;
+            });
+            _loadRecent();
+          }
+        },
+      );
+
+  Widget _buildExercise(RecentExercise exercise) => _PickerRow(
+        key: Key('picker.exercise.${exercise.id}'),
+        label: exercise.name,
+        // Says plainly where an unrelated one came from, rather than quietly
+        // implying it belongs to this category.
+        detail: _openCategory == null || exercise.matchesCategory
+            ? null
+            : 'From your other practice',
+        icon: Icons.history,
+        onTap: () =>
+            _choose(CatalogChoice.exercise(exercise.id, exercise.name)),
+      );
+}
+
+/// "Show all 19" / "Show less".
+class _ExpandControl extends StatelessWidget {
+  const _ExpandControl({
+    required this.expanded,
+    required this.total,
+    required this.onTap,
+  });
+
+  final bool expanded;
+  final int total;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final label = expanded ? 'Show less' : 'Show all $total';
+
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      label: label,
+      excludeSemantics: true,
+      container: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const Key('picker.recent.expand'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(v.shapes.controlRadius),
+          child: Container(
+            constraints:
+                BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+            padding: EdgeInsets.symmetric(
+              horizontal: v.spacing.md,
+              vertical: v.spacing.sm,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  label,
+                  style: v.typography.labelLarge
+                      .copyWith(color: v.colors.primary),
+                ),
+                SizedBox(width: v.spacing.xs),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 20,
+                  color: v.colors.primary,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -341,7 +600,7 @@ Future<CatalogChoice?> showCatalogPicker(
   required String title,
   String? scopeCategoryId,
   bool topicsOnly = false,
-  List<String> existingNames = const [],
+  RecentExerciseQuery? recentQuery,
 }) {
   return showModalBottomSheet<CatalogChoice>(
     context: context,
@@ -352,7 +611,7 @@ Future<CatalogChoice?> showCatalogPicker(
       title: title,
       scopeCategoryId: scopeCategoryId,
       topicsOnly: topicsOnly,
-      existingNames: existingNames,
+      recentQuery: recentQuery,
     ),
   );
 }

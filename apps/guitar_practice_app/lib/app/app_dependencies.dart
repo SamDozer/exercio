@@ -90,6 +90,7 @@ class AppDependencies {
       routines: RoutineRepositories(
         content: content,
         catalog: DriftCatalogRepository(database),
+        recent: DriftRecentExerciseQuery(database),
       ),
       settings: DriftSettingsRepository(database),
       content: content,
