@@ -4,10 +4,19 @@
 
 **Offline-first guitar practice, routine building and progress tracking.**
 
+[![Latest release](https://img.shields.io/github/v/release/SamDozer/exercio?include_prereleases&label=latest&color=black)](https://github.com/SamDozer/exercio/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-black.svg)](#android-support)
 [![Built with Flutter](https://img.shields.io/badge/built%20with-Flutter-black.svg)](https://flutter.dev)
-[![Status](https://img.shields.io/badge/status-public%20beta-black.svg)](#project-status)
+[![Downloads](https://img.shields.io/github/downloads/SamDozer/exercio/total?label=downloads&color=black)](https://github.com/SamDozer/exercio/releases)
+
+<br>
+
+<a href="https://github.com/SamDozer/exercio/releases/latest">
+<img src="https://img.shields.io/badge/Download%20for%20Android-APK-1DB954?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42">
+</a>
+
+<sub>Free · no account · works offline · ~21 MB</sub>
 
 </div>
 
@@ -136,21 +145,49 @@ A theme decides colour, type, shape, motion **and** the metronome's voice — bu
 no screen ever asks which theme is active. Every widget reads tokens, so adding
 a theme changes no feature code.
 
-## Installation
+## Download
 
-Download an APK from the [latest release](../../releases) and install it.
+<div align="center">
 
-| Your phone | Download |
-|---|---|
-| Most phones since ~2017 | `arm64-v8a` |
-| Older 32-bit phones | `armeabi-v7a` |
-| Emulators, x86 Chromebooks | `x86_64` |
-| Not sure | `universal` (larger, works everywhere) |
+### [⬇ Download the latest release](https://github.com/SamDozer/exercio/releases/latest)
 
-Android will warn you about installing outside the Play Store. That is expected
-for a sideloaded APK.
+</div>
 
-There is no Play Store listing yet.
+Or pick the build that matches your phone:
+
+| Your phone | Download | Size |
+|---|---|---|
+| **Most phones since ~2017** | [**arm64-v8a**](https://github.com/SamDozer/exercio/releases/download/v0.1.0-beta.1/Exercio-v0.1.0-beta.1-arm64-v8a.apk) | 21 MB |
+| Older 32-bit phones | [armeabi-v7a](https://github.com/SamDozer/exercio/releases/download/v0.1.0-beta.1/Exercio-v0.1.0-beta.1-armeabi-v7a.apk) | 18 MB |
+| Emulators, x86 Chromebooks | [x86_64](https://github.com/SamDozer/exercio/releases/download/v0.1.0-beta.1/Exercio-v0.1.0-beta.1-x86_64.apk) | 22 MB |
+| Not sure | [universal](https://github.com/SamDozer/exercio/releases/download/v0.1.0-beta.1/Exercio-v0.1.0-beta.1-universal.apk) | 58 MB |
+
+Android 7.0 or newer. Android will warn you about installing outside the Play
+Store — that is expected for a sideloaded APK. There is no Play Store listing
+yet.
+
+<details>
+<summary>Verifying your download</summary>
+
+Every Exercio release is signed with the same certificate:
+
+    SHA-256  3E:BE:A6:F5:88:5F:53:AD:DF:35:E2:B8:E1:41:0D:A1
+             39:72:C7:AB:DC:21:5A:17:20:5F:B8:99:DD:C5:27:E3
+
+```bash
+apksigner verify --print-certs Exercio-v0.1.0-beta.1-arm64-v8a.apk
+```
+
+And check the file arrived intact, against `SHA256SUMS.txt` on the release page:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+If an APK claiming to be Exercio shows a different fingerprint, it did not come
+from here.
+
+</details>
 
 ## Privacy
 
