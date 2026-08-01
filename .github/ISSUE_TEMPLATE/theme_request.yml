@@ -1,0 +1,48 @@
+name: Theme or sound pack idea
+description: Suggest a visual theme or a metronome sound pack
+labels: ["theme", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Themes are cheap to add by design — a theme changes colour, type, shape,
+        motion and the metronome's voice without touching any feature code.
+
+        [CONTRIBUTING.md](https://github.com/SamDozer/exercio/blob/main/CONTRIBUTING.md)
+        has the steps if you would like to build it yourself.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you suggesting?
+      options:
+        - A visual theme
+        - A metronome sound pack
+        - Both
+    validations:
+      required: true
+
+  - type: textarea
+    id: feel
+    attributes:
+      label: What should it feel like?
+      placeholder: >
+        Warm and paper-like, for practising late at night without the screen
+        glaring.
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: >
+        Colours, images, or a description of the sound. Please only link things
+        you are allowed to share.
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: I would like to try implementing this myself

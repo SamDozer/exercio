@@ -52,7 +52,8 @@ class DnaResultScreen extends StatelessWidget {
                   icon: const Icon(Icons.auto_awesome),
                   label: Text(
                     'Build my routine',
-                    style: v.typography.labelLarge,
+                    style: v.typography.labelLarge
+                        .copyWith(color: v.colors.onPrimary),
                   ),
                 ),
               ),

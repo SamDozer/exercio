@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The adaptive icon's background layer.
+
+      The Exercio mark is near-black ink on a light ground; keeping that ground
+      here is what stops the mark disappearing on a dark launcher wallpaper.
+    -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

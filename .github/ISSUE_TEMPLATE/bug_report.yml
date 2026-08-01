@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in Exercio does not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Exercio has been tested on very few phones, so a
+        report from yours is genuinely useful.
+
+        **Please do not attach your practice database.** Nobody needs your data
+        to fix a bug.
+
+  - type: input
+    id: version
+    attributes:
+      label: Exercio version
+      description: The release you downloaded
+      placeholder: v0.1.0-beta.1
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: Android 15
+    validations:
+      required: true
+
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      placeholder: Samsung Galaxy S20 FE
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      description: Some problems only appear under one theme
+      options:
+        - Studio Dark
+        - Prism Echo
+        - Alien Velocity
+        - Handmade Dream
+        - Practice Cartridge
+        - Memento Chrome
+        - Not sure / not relevant
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a routine
+        2. Start practice
+        3. Tap Next twice quickly
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: >
+        Screenshots or a screen recording help a lot. Please crop out anything
+        personal first.

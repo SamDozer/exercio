@@ -4,7 +4,7 @@
 
 **Goal:** Stand up a buildable, testable, CI-verified Dart pub workspace containing five empty-but-real packages, with the architectural dependency rules mechanically enforced from the first commit.
 
-**Architecture:** A Dart pub workspace (`resolution: workspace`, no Melos) rooted at `C:\Users\Hossam\guitar_practice`. Four pure-Dart packages (`practice_core`, `practice_audio_api`, `practice_data`, `tools/arch_check`), one Flutter plugin (`practice_audio_android`), one Flutter app (`apps/guitar_practice_app`). A custom `arch_check` tool parses every member pubspec and fails CI on any forbidden dependency edge, so the layering defined in the frozen Method cannot rot.
+**Architecture:** A Dart pub workspace (`resolution: workspace`, no Melos) rooted at `<repo>`. Four pure-Dart packages (`practice_core`, `practice_audio_api`, `practice_data`, `tools/arch_check`), one Flutter plugin (`practice_audio_android`), one Flutter app (`apps/guitar_practice_app`). A custom `arch_check` tool parses every member pubspec and fails CI on any forbidden dependency edge, so the layering defined in the frozen Method cannot rot.
 
 **Tech Stack:** Flutter (latest stable), Dart SDK ^3.6.0 (minimum for pub workspaces), `test`, `lints`, `yaml`, GitHub Actions.
 
@@ -112,18 +112,18 @@ Expected: a line naming the Samsung device with an `android-arm64` target. If it
 ## Task 2: Repository root, git, licence, ignores
 
 **Files:**
-- Create: `C:\Users\Hossam\guitar_practice\.gitignore`
-- Create: `C:\Users\Hossam\guitar_practice\LICENSE`
+- Create: `<repo>\.gitignore`
+- Create: `<repo>\LICENSE`
 
 The `docs/` directory and its two documents already exist and are not created here.
 
 - [ ] **Step 1: Initialise the repository**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git init -b main
+cd <repo> && git init -b main
 ```
 
-Expected: `Initialized empty Git repository in C:/Users/Hossam/guitar_practice/.git/`
+Expected: `Initialized empty Git repository in <repo>/.git/`
 
 - [ ] **Step 2: Create `.gitignore`**
 
@@ -325,7 +325,7 @@ git add pubspec.yaml analysis_options.yaml README.md && git commit -m "chore: ad
 - [ ] **Step 1: Generate the package**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart create -t package packages/practice_core --no-pub
+cd <repo> && dart create -t package packages/practice_core --no-pub
 ```
 
 Expected: `Created project practice_core in packages/practice_core!`
@@ -373,7 +373,7 @@ This is a scaffolding smoke test proving the package resolves, exports, and runs
 - [ ] **Step 4: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test
+cd <repo>/packages/practice_core && dart test
 ```
 
 Expected: FAIL — `Undefined name 'practiceCorePackageName'`.
@@ -396,7 +396,7 @@ const String practiceCorePackageName = 'practice_core';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test
+cd <repo>/packages/practice_core && dart test
 ```
 
 Expected: `All tests passed!` (1 test)
@@ -404,7 +404,7 @@ Expected: `All tests passed!` (1 test)
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): scaffold practice_core pure Dart package"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): scaffold practice_core pure Dart package"
 ```
 
 ---
@@ -420,7 +420,7 @@ cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git comm
 - [ ] **Step 1: Generate the package**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart create -t package packages/practice_audio_api --no-pub
+cd <repo> && dart create -t package packages/practice_audio_api --no-pub
 ```
 
 Expected: `Created project practice_audio_api in packages/practice_audio_api!`
@@ -461,7 +461,7 @@ void main() {
 - [ ] **Step 4: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_audio_api && dart test
+cd <repo>/packages/practice_audio_api && dart test
 ```
 
 Expected: FAIL — `Undefined name 'practiceAudioApiPackageName'`.
@@ -485,7 +485,7 @@ const String practiceAudioApiPackageName = 'practice_audio_api';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_audio_api && dart test
+cd <repo>/packages/practice_audio_api && dart test
 ```
 
 Expected: `All tests passed!` (1 test)
@@ -493,7 +493,7 @@ Expected: `All tests passed!` (1 test)
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_audio_api && git commit -m "feat(audio): scaffold practice_audio_api contracts package"
+cd <repo> && git add packages/practice_audio_api && git commit -m "feat(audio): scaffold practice_audio_api contracts package"
 ```
 
 ---
@@ -509,7 +509,7 @@ cd /c/Users/Hossam/guitar_practice && git add packages/practice_audio_api && git
 - [ ] **Step 1: Generate the package**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart create -t package packages/practice_data --no-pub
+cd <repo> && dart create -t package packages/practice_data --no-pub
 ```
 
 Expected: `Created project practice_data in packages/practice_data!`
@@ -560,7 +560,7 @@ void main() {
 - [ ] **Step 4: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_data && dart test
+cd <repo>/packages/practice_data && dart test
 ```
 
 Expected: FAIL — `Undefined name 'practiceDataPackageName'`.
@@ -583,7 +583,7 @@ const String practiceDataPackageName = 'practice_data';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_data && dart test
+cd <repo>/packages/practice_data && dart test
 ```
 
 Expected: `All tests passed!` (2 tests)
@@ -591,7 +591,7 @@ Expected: `All tests passed!` (2 tests)
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_data && git commit -m "feat(data): scaffold practice_data package depending on practice_core"
+cd <repo> && git add packages/practice_data && git commit -m "feat(data): scaffold practice_data package depending on practice_core"
 ```
 
 ---
@@ -606,7 +606,7 @@ cd /c/Users/Hossam/guitar_practice && git add packages/practice_data && git comm
 - [ ] **Step 1: Generate the plugin**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && flutter create --template=plugin --platforms=android --org io.github.samdozer packages/practice_audio_android
+cd <repo> && flutter create --template=plugin --platforms=android --org io.github.samdozer packages/practice_audio_android
 ```
 
 Expected: a summary listing the generated plugin files, including `android/src/main/kotlin/...`.
@@ -663,7 +663,7 @@ void main() {
 - [ ] **Step 4: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_audio_android && flutter test
+cd <repo>/packages/practice_audio_android && flutter test
 ```
 
 Expected: FAIL — the target of the `practice_audio_api` import does not resolve, because the workspace has not been resolved yet. This passes after Task 8's `flutter pub get`.
@@ -671,7 +671,7 @@ Expected: FAIL — the target of the `practice_audio_api` import does not resolv
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_audio_android && git commit -m "feat(audio): scaffold practice_audio_android plugin"
+cd <repo> && git add packages/practice_audio_android && git commit -m "feat(audio): scaffold practice_audio_android plugin"
 ```
 
 ---
@@ -687,7 +687,7 @@ cd /c/Users/Hossam/guitar_practice && git add packages/practice_audio_android &&
 - [ ] **Step 1: Generate the app**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && flutter create --project-name guitar_practice_app --org io.github.samdozer --platforms=android apps/guitar_practice_app
+cd <repo> && flutter create --project-name guitar_practice_app --org io.github.samdozer --platforms=android apps/guitar_practice_app
 ```
 
 Expected: a summary ending with instructions to `flutter run`.
@@ -714,7 +714,7 @@ android {
 Leave every other generated value untouched. Verify afterwards:
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && grep -rn "io.github.samdozer" apps/guitar_practice_app/android/app/build.gradle*
+cd <repo> && grep -rn "io.github.samdozer" apps/guitar_practice_app/android/app/build.gradle*
 ```
 
 Expected: two matches, both reading `io.github.samdozer.guitarpractice`.
@@ -753,7 +753,7 @@ flutter:
 - [ ] **Step 3: Resolve the whole workspace**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && flutter pub get
+cd <repo> && flutter pub get
 ```
 
 Expected: `Resolving dependencies in the workspace...` followed by `Got dependencies!`. Every member package resolves in one pass. If a member is missing from the root `workspace:` list, pub names it here.
@@ -777,7 +777,7 @@ void main() {
 - [ ] **Step 5: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter test
+cd <repo>/apps/guitar_practice_app && flutter test
 ```
 
 Expected: FAIL — `Undefined name 'GuitarPracticeApp'`.
@@ -812,7 +812,7 @@ class GuitarPracticeApp extends StatelessWidget {
 - [ ] **Step 7: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter test
+cd <repo>/apps/guitar_practice_app && flutter test
 ```
 
 Expected: `All tests passed!` (1 test)
@@ -820,7 +820,7 @@ Expected: `All tests passed!` (1 test)
 - [ ] **Step 8: Verify the plugin test now passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_audio_android && flutter test
+cd <repo>/packages/practice_audio_android && flutter test
 ```
 
 Expected: `All tests passed!` (1 test). The Task 7 Step 4 failure is now resolved by workspace resolution.
@@ -833,7 +833,7 @@ Expected: `All tests passed!` (1 test). The Task 7 Step 4 failure is now resolve
 > approval.
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/apps/guitar_practice_app && flutter build apk --debug
+cd <repo>/apps/guitar_practice_app && flutter build apk --debug
 ```
 
 Expected: `√ Built build\app\outputs\flutter-apk\app-debug.apk`. The first run also downloads the Gradle distribution, the NDK, and CMake, so allow 15–20 minutes.
@@ -851,7 +851,7 @@ Expected: `package: name='io.github.samdozer.guitarpractice'` and `launchable-ac
 - [ ] **Step 10: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add apps && git commit -m "feat(app): scaffold Flutter app and resolve the full workspace"
+cd <repo> && git add apps && git commit -m "feat(app): scaffold Flutter app and resolve the full workspace"
 ```
 
 ---
@@ -870,7 +870,7 @@ This is the task that makes the architecture enforceable rather than aspirationa
 - [ ] **Step 1: Generate the package**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart create -t package tools/arch_check --no-pub
+cd <repo> && dart create -t package tools/arch_check --no-pub
 ```
 
 Expected: `Created project arch_check in tools/arch_check!`
@@ -1023,7 +1023,7 @@ void main() {
 - [ ] **Step 4: Run the tests to verify they fail**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/tools/arch_check && dart test
+cd <repo>/tools/arch_check && dart test
 ```
 
 Expected: FAIL — `Undefined name 'findViolations'`.
@@ -1135,7 +1135,7 @@ List<String> findViolations({
 - [ ] **Step 6: Run the tests to verify they pass**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/tools/arch_check && dart test
+cd <repo>/tools/arch_check && dart test
 ```
 
 Expected: `All tests passed!` (12 tests)
@@ -1204,7 +1204,7 @@ Iterable<String>? _keysOf(Object? node) {
 - [ ] **Step 8: Run the checker against the real workspace**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart run tools/arch_check/bin/arch_check.dart
+cd <repo> && dart run tools/arch_check/bin/arch_check.dart
 ```
 
 Expected: `arch_check: 5 packages checked, no violations.`
@@ -1214,7 +1214,7 @@ Expected: `arch_check: 5 packages checked, no violations.`
 Temporarily add `practice_audio_api: ^0.1.0` under `dependencies:` in `packages/practice_core/pubspec.yaml`, then:
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart run tools/arch_check/bin/arch_check.dart
+cd <repo> && dart run tools/arch_check/bin/arch_check.dart
 ```
 
 Expected: exit code 1 and `- practice_core must not depend on practice_audio_api`.
@@ -1222,7 +1222,7 @@ Expected: exit code 1 and `- practice_core must not depend on practice_audio_api
 **Revert that pubspec change before continuing.** Confirm with:
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git diff --stat packages/practice_core
+cd <repo> && git diff --stat packages/practice_core
 ```
 
 Expected: no output.
@@ -1230,7 +1230,7 @@ Expected: no output.
 - [ ] **Step 10: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add tools && git commit -m "feat(tooling): add arch_check dependency direction enforcement"
+cd <repo> && git add tools && git commit -m "feat(tooling): add arch_check dependency direction enforcement"
 ```
 
 ---
@@ -1300,7 +1300,7 @@ jobs:
 - [ ] **Step 2: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add .github && git commit -m "ci: analyze, enforce dependency direction, and test every package"
+cd <repo> && git add .github && git commit -m "ci: analyze, enforce dependency direction, and test every package"
 ```
 
 ---
@@ -1312,7 +1312,7 @@ cd /c/Users/Hossam/guitar_practice && git add .github && git commit -m "ci: anal
 - [ ] **Step 1: Clean resolve from the workspace root**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && flutter pub get
+cd <repo> && flutter pub get
 ```
 
 Expected: `Got dependencies!` with no warnings about missing workspace members.
@@ -1320,7 +1320,7 @@ Expected: `Got dependencies!` with no warnings about missing workspace members.
 - [ ] **Step 2: Analyze the entire workspace**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart analyze
+cd <repo> && dart analyze
 ```
 
 Expected: `No issues found!`
@@ -1328,7 +1328,7 @@ Expected: `No issues found!`
 - [ ] **Step 3: Enforce dependency direction**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart run tools/arch_check/bin/arch_check.dart
+cd <repo> && dart run tools/arch_check/bin/arch_check.dart
 ```
 
 Expected: `arch_check: 5 packages checked, no violations.`
@@ -1336,7 +1336,7 @@ Expected: `arch_check: 5 packages checked, no violations.`
 - [ ] **Step 4: Run every test suite**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test && cd ../practice_audio_api && dart test && cd ../practice_data && dart test && cd ../../tools/arch_check && dart test && cd ../../packages/practice_audio_android && flutter test && cd ../../apps/guitar_practice_app && flutter test
+cd <repo>/packages/practice_core && dart test && cd ../practice_audio_api && dart test && cd ../practice_data && dart test && cd ../../tools/arch_check && dart test && cd ../../packages/practice_audio_android && flutter test && cd ../../apps/guitar_practice_app && flutter test
 ```
 
 Expected: `All tests passed!` six times — 1, 1, 2, 12, 1, 1 tests respectively.
@@ -1354,7 +1354,7 @@ Expected: the device listed with state `device` (not `unauthorized`). If adb rep
 - [ ] **Step 6: Confirm a clean working tree**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git status --short
+cd <repo> && git status --short
 ```
 
 Expected: no output.

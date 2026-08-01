@@ -97,7 +97,7 @@ Every file has one responsibility and stays small enough to hold in context at o
 - [ ] **Step 1: Remove the Stage 0 placeholder test**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && rm packages/practice_core/test/practice_core_test.dart
+cd <repo> && rm packages/practice_core/test/practice_core_test.dart
 ```
 
 The `practiceCorePackageName` smoke test existed only to prove the package resolved. Real tests replace it now.
@@ -121,7 +121,7 @@ library;
 - [ ] **Step 3: Verify the package still analyzes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart analyze packages/practice_core
+cd <repo> && dart analyze packages/practice_core
 ```
 
 Expected: `No issues found!`
@@ -129,7 +129,7 @@ Expected: `No issues found!`
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "chore(core): clear Stage 0 placeholder ahead of the domain"
+cd <repo> && git add packages/practice_core && git commit -m "chore(core): clear Stage 0 placeholder ahead of the domain"
 ```
 
 ---
@@ -345,7 +345,7 @@ SessionTemplate sessionTemplateFixture({
 - [ ] **Step 3: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/content/content_models_test.dart
+cd <repo>/packages/practice_core && dart test test/content/content_models_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'TempoProgressionPolicy'` and similar.
@@ -624,7 +624,7 @@ export 'src/content/tempo_progression_policy.dart';
 - [ ] **Step 11: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/content/content_models_test.dart
+cd <repo>/packages/practice_core && dart test test/content/content_models_test.dart
 ```
 
 Expected: `All tests passed!` (8 tests)
@@ -632,7 +632,7 @@ Expected: `All tests passed!` (8 tests)
 - [ ] **Step 12: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add lifecycle metadata and the content tier"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add lifecycle metadata and the content tier"
 ```
 
 ---
@@ -788,7 +788,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/content/effective_config_test.dart
+cd <repo>/packages/practice_core && dart test test/content/effective_config_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'resolveExerciseConfig'`.
@@ -871,7 +871,7 @@ export 'src/content/effective_config.dart';
 - [ ] **Step 5: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/content/effective_config_test.dart
+cd <repo>/packages/practice_core && dart test test/content/effective_config_test.dart
 ```
 
 Expected: `All tests passed!` (9 tests)
@@ -879,7 +879,7 @@ Expected: `All tests passed!` (9 tests)
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): resolve effective exercise configuration"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): resolve effective exercise configuration"
 ```
 
 ---
@@ -1100,7 +1100,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/progression/progression_evaluator_test.dart
+cd <repo>/packages/practice_core && dart test test/progression/progression_evaluator_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'evaluateProgression'`.
@@ -1236,7 +1236,7 @@ export 'src/progression/progression_state.dart';
 - [ ] **Step 7: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/progression/progression_evaluator_test.dart
+cd <repo>/packages/practice_core && dart test test/progression/progression_evaluator_test.dart
 ```
 
 Expected: `All tests passed!` (14 tests)
@@ -1244,7 +1244,7 @@ Expected: `All tests passed!` (14 tests)
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add attempt outcomes and the tempo progression evaluator"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add attempt outcomes and the tempo progression evaluator"
 ```
 
 ---
@@ -1429,7 +1429,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/history/history_models_test.dart
+cd <repo>/packages/practice_core && dart test test/history/history_models_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'ExerciseAttempt'`.
@@ -1727,7 +1727,7 @@ export 'src/notes/session_note.dart';
 - [ ] **Step 8: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/history/history_models_test.dart
+cd <repo>/packages/practice_core && dart test test/history/history_models_test.dart
 ```
 
 Expected: `All tests passed!` (9 tests)
@@ -1735,7 +1735,7 @@ Expected: `All tests passed!` (9 tests)
 - [ ] **Step 9: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add history tier and user-authored tier"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add history tier and user-authored tier"
 ```
 
 ---
@@ -1815,7 +1815,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/common/clocks_test.dart
+cd <repo>/packages/practice_core && dart test test/common/clocks_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'FakeMonotonicClock'`.
@@ -1914,7 +1914,7 @@ export 'src/common/clocks.dart';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/common/clocks_test.dart
+cd <repo>/packages/practice_core && dart test test/common/clocks_test.dart
 ```
 
 Expected: `All tests passed!` (6 tests)
@@ -1922,7 +1922,7 @@ Expected: `All tests passed!` (6 tests)
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add clock contracts and manually advanced fakes"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add clock contracts and manually advanced fakes"
 ```
 
 ---
@@ -1996,7 +1996,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/effects_test.dart
+cd <repo>/packages/practice_core && dart test test/session/effects_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'PracticeCue'`.
@@ -2293,7 +2293,7 @@ export 'src/session/session_event.dart';
 - [ ] **Step 9: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/effects_test.dart
+cd <repo>/packages/practice_core && dart test test/session/effects_test.dart
 ```
 
 Expected: `All tests passed!` (3 tests)
@@ -2301,7 +2301,7 @@ Expected: `All tests passed!` (3 tests)
 - [ ] **Step 10: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add semantic cues, deadlines, effects, and events"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add semantic cues, deadlines, effects, and events"
 ```
 
 ---
@@ -2450,7 +2450,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/section_progress_test.dart
+cd <repo>/packages/practice_core && dart test test/session/section_progress_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'SectionProgress'`.
@@ -2619,7 +2619,7 @@ export 'src/session/section_progress.dart';
 - [ ] **Step 5: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/section_progress_test.dart
+cd <repo>/packages/practice_core && dart test test/session/section_progress_test.dart
 ```
 
 Expected: `All tests passed!` (11 tests)
@@ -2627,7 +2627,7 @@ Expected: `All tests passed!` (11 tests)
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add section visit-accumulation timing model"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add section visit-accumulation timing model"
 ```
 
 ---
@@ -2893,7 +2893,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/focus_reducer_test.dart
+cd <repo>/packages/practice_core && dart test test/session/focus_reducer_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'FocusState'`.
@@ -3263,7 +3263,7 @@ export 'src/session/focus_state.dart';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/focus_reducer_test.dart
+cd <repo>/packages/practice_core && dart test test/session/focus_reducer_test.dart
 ```
 
 Expected: `All tests passed!` (17 tests)
@@ -3271,7 +3271,7 @@ Expected: `All tests passed!` (17 tests)
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): add exercise focus state machine"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): add exercise focus state machine"
 ```
 
 ---
@@ -3584,7 +3584,7 @@ void main() {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/session_reducer_test.dart
+cd <repo>/packages/practice_core && dart test test/session/session_reducer_test.dart
 ```
 
 Expected: FAIL — `Undefined name 'SessionState'`.
@@ -3995,7 +3995,7 @@ export 'src/session/session_state.dart';
 - [ ] **Step 6: Run the test to verify it passes**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/session_reducer_test.dart
+cd <repo>/packages/practice_core && dart test test/session/session_reducer_test.dart
 ```
 
 Expected: `All tests passed!` (18 tests)
@@ -4005,7 +4005,7 @@ If `_navigate` fails the auto-finish tests because `DateTime.now()` appears in i
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "feat(core): compose section and focus machines into the session reducer"
+cd <repo> && git add packages/practice_core && git commit -m "feat(core): compose section and focus machines into the session reducer"
 ```
 
 ---
@@ -4175,7 +4175,7 @@ void main() {
 - [ ] **Step 2: Run the lifecycle test**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test test/session/session_lifecycle_test.dart
+cd <repo>/packages/practice_core && dart test test/session/session_lifecycle_test.dart
 ```
 
 Expected: `All tests passed!` (1 test). If any assertion about accumulated durations fails, the test's arithmetic is the specification — fix the reducer, not the expectation, unless the expectation is provably wrong.
@@ -4183,7 +4183,7 @@ Expected: `All tests passed!` (1 test). If any assertion about accumulated durat
 - [ ] **Step 3: Run the whole stage**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice/packages/practice_core && dart test
+cd <repo>/packages/practice_core && dart test
 ```
 
 Expected: all tests pass, total run under two seconds. No test sleeps.
@@ -4191,7 +4191,7 @@ Expected: all tests pass, total run under two seconds. No test sleeps.
 - [ ] **Step 4: Verify the architecture is still clean**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && dart analyze && dart run tools/arch_check/bin/arch_check.dart
+cd <repo> && dart analyze && dart run tools/arch_check/bin/arch_check.dart
 ```
 
 Expected: `No issues found!` and `arch_check: 5 packages checked, no violations.`
@@ -4199,7 +4199,7 @@ Expected: `No issues found!` and `arch_check: 5 packages checked, no violations.
 - [ ] **Step 5: Confirm the package is still pure**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && grep -rn "flutter\|dart:io\|dart:ui" packages/practice_core/lib/ || echo "practice_core is pure"
+cd <repo> && grep -rn "flutter\|dart:io\|dart:ui" packages/practice_core/lib/ || echo "practice_core is pure"
 ```
 
 Expected: `practice_core is pure`.
@@ -4207,7 +4207,7 @@ Expected: `practice_core is pure`.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /c/Users/Hossam/guitar_practice && git add packages/practice_core && git commit -m "test(core): add the full session lifecycle test"
+cd <repo> && git add packages/practice_core && git commit -m "test(core): add the full session lifecycle test"
 ```
 
 ---

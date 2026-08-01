@@ -407,7 +407,8 @@ class _Actions extends StatelessWidget {
                 ),
                 child: Text(
                   isSaving ? 'Saving…' : 'Save routine',
-                  style: v.typography.labelLarge,
+                  style: v.typography.labelLarge
+                      .copyWith(color: v.colors.onPrimary),
                 ),
               ),
             ),

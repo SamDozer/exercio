@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest something Exercio should do
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the
+        [roadmap](https://github.com/SamDozer/exercio/blob/main/ROADMAP.md)
+        first — it may already be there.
+
+        Two constraints apply to everything: the app must keep working fully
+        offline, and no account may ever be required to practise.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: >
+        The practice problem, not the solution. This is the most useful box on
+        the form.
+      placeholder: >
+        I want to send my teacher the routine I built, and right now there is no
+        way to get it off the phone.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What did you have in mind?
+    validations:
+      required: false
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How do you cope today?
+    validations:
+      required: false

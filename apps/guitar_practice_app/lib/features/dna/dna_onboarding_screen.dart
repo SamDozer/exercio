@@ -168,7 +168,11 @@ class _Footer extends StatelessWidget {
           ),
           child: Text(
             isLast ? 'See my Guitar DNA' : 'Continue',
-            style: v.typography.labelLarge,
+            // The button owns the foreground colour; labelLarge carries
+            // textPrimary, which would override it and render light on light.
+            style: v.typography.labelLarge.copyWith(
+              color: canAdvance ? v.colors.onPrimary : v.colors.textDisabled,
+            ),
           ),
         ),
       ),

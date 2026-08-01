@@ -1,0 +1,100 @@
+# Changelog
+
+All notable changes to Exercio are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
+
+## [0.1.0-beta.1] — 2026-07-31
+
+First public release. The MVP, feature-complete and tested on real hardware.
+
+### Added
+
+**Routines**
+- Routine editor: create, rename, delete, reorder sections, set durations
+- Reusable exercise library; the same exercise can sit in many sections, each
+  placement with its own tempo, tuning and target overrides
+- Soft deletion throughout, so history that references deleted content stays
+  readable
+
+**Practice mode**
+- Section timer and a separate focus timer for one exercise at a time
+- Manual and auto-advance section completion
+- Next / Previous / Pause / Resume, and a section strip for jumping directly
+- Controls disable themselves when they cannot apply — Previous on the first
+  section, Next on the last
+- End Session is idempotent and retryable
+- Overrunning a target is reported, never enforced
+
+**Metronome**
+- Sample-scheduled audio engine; tempo comes from the sample clock, not a UI timer
+- Its own persisted tempo, independent of any exercise tempo
+- Slider, ± steppers, and press-and-hold with acceleration
+- Six original synthesized sound packs, selected separately from the visual theme
+- Runs inside a `mediaPlayback` foreground service, so it survives screen lock
+- Accent patterns come entirely from a pattern array — 4/4 is not hard-coded
+
+**Practice Library**
+- 15 categories and 147 recommended topics
+- Search across categories, topics, tags and your own exercises
+- Typing your own name is always available; the library recommends, never restricts
+- Optional practice fields — difficulty, tags, video reference, tuning — each
+  shown or hidden from Settings
+
+**Guitar DNA**
+- Eight-question onboarding, entirely skippable and re-runnable
+- 14 built-in guitarists as weight matrices, plus a general trait set so anyone
+  not shipped with the app can still be named and still shape the result
+- Deterministic local recommendation engine: no model, no network, no randomness
+- Radar chart over eight display dimensions, with a full text equivalent
+- Generates an editable routine draft that adds up to exactly the chosen length
+- Every section explains itself in words
+- Saved routines are ordinary routines; deleting the profile leaves them working
+
+**Progress and history**
+- Practice history with per-session review
+- Per-attempt outcome, quality and fatigue ratings, and free-text notes
+- Current tempo, target tempo, clean streaks and a progress graph, all derived
+  from history rather than stored
+- Tempo progression recommendations
+
+**Themes**
+- Six visual themes: Studio Dark, Prism Echo, Alien Velocity, Handmade Dream,
+  Practice Cartridge, Memento Chrome
+- A theme decides colour, type, shape, motion and the metronome's voice; no
+  screen ever branches on which theme is active
+
+**Background cues**
+- Section and focus target cues delivered by `AlarmManager` while the screen is
+  locked, using the user-grantable `SCHEDULE_EXACT_ALARM` permission
+- Denied, foreground practice is completely unaffected
+
+**Platform**
+- Android 7.0 (API 24) through Android 16 (API 36), targeting API 36
+- armeabi-v7a, arm64-v8a and x86_64
+- Offline-first local database with versioned migrations, currently schema v5
+
+### Known limitations
+
+- **Android only.** No iOS, no web, no desktop.
+- **No cloud sync.** Everything is local to one device.
+- **No routine sharing.** A routine cannot leave the phone yet.
+- **No account system**, by design for now.
+- **No backup or export.** Uninstalling deletes your practice history
+  permanently. This is the first thing on the roadmap after sharing.
+- **Production signing may still be pending.** A debug-signed APK is
+  installable but is not a publishable artifact; check the release notes for
+  the artifact you are downloading.
+- **Locked-screen target cues depend on Android's precise-alarm access.** From
+  Android 17, with the permission denied and the metronome stopped, a
+  background cue may not sound at all — Android silences background audio
+  without warning in that case. Foreground practice is unaffected.
+- **Tested by one person on one phone.** That is what "beta" means here.
+
+[Unreleased]: https://github.com/SamDozer/exercio/compare/v0.1.0-beta.1...HEAD
+[0.1.0-beta.1]: https://github.com/SamDozer/exercio/releases/tag/v0.1.0-beta.1

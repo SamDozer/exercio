@@ -38,3 +38,30 @@ dart devtools --appSizeBase=<path to the json>
 Release builds fall back to debug keys unless
 `apps/guitar_practice_app/android/key.properties` exists. See the repository
 README. That file, and any keystore, must never be committed.
+
+## Release notes
+
+Per-release notes live beside this file, e.g.
+[v0.1.0-beta.1.md](v0.1.0-beta.1.md). They are the text used for the GitHub
+release.
+
+## Screenshots
+
+Screenshots are rendered from the real widgets, never mocked up:
+
+```bash
+cd apps/guitar_practice_app && flutter test test/screenshots_test.dart --tags screenshots --update-goldens
+```
+
+```bash
+python tool/optimize_screenshots.py
+```
+
+## Publishing checklist
+
+1. Configure signing (above) and rebuild the artifacts
+2. Generate `SHA256SUMS.txt` next to them
+3. Update [CHANGELOG.md](../../CHANGELOG.md)
+4. Tag, and attach the split APKs, the universal APK and the checksums
+5. Keep the release a prerelease until it has been installed and opened from
+   the published artifact, not from a local build

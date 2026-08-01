@@ -16,13 +16,26 @@ doc/api/
 **/android/app/release/
 **/android/.cxx/
 *.jks
+*.keystore
+*.p12
 key.properties
+local.properties
 
 # IDE
 .idea/
 .vscode/
 *.iml
 *.iws
+
+# Secrets and machine-local configuration
+.env
+.env.*
+
+# Generated analysis and scratch artifacts
+*.sqlite
+*.sqlite-journal
+apk-code-size-analysis*.json
+*.log
 
 # OS
 Thumbs.db

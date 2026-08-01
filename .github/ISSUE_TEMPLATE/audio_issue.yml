@@ -1,0 +1,93 @@
+name: Android audio issue
+description: Metronome, sound packs, or target cues
+labels: ["audio", "android", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Audio behaviour varies enormously between manufacturers, so your phone
+        model and Android version matter more here than anywhere else.
+
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      placeholder: Samsung Galaxy S20 FE
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: Android 15
+    validations:
+      required: true
+
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: What is wrong?
+      options:
+        - No sound at all
+        - Sound stops after a while
+        - Sound stops when the screen locks
+        - Timing drifts or stutters
+        - A target cue did not sound
+        - Wrong sound, or the sound pack did not change
+        - Audio broke after a call, headphones or Bluetooth
+        - Something else
+    validations:
+      required: true
+
+  - type: dropdown
+    id: route
+    attributes:
+      label: How were you listening?
+      options:
+        - Phone speaker
+        - Wired headphones
+        - Bluetooth headphones or speaker
+        - Changed between them while it happened
+    validations:
+      required: true
+
+  - type: dropdown
+    id: state
+    attributes:
+      label: Was the app visible?
+      options:
+        - Visible, in Practice mode
+        - Backgrounded
+        - Screen locked
+    validations:
+      required: true
+
+  - type: dropdown
+    id: exact
+    attributes:
+      label: "Settings: Background target cues"
+      description: Settings, near the bottom
+      options:
+        - "On"
+        - Needs permission
+        - Not available on this device
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: >
+        If you can capture one, adb logcat filtered to MetronomeService,
+        CueSounder or PracticeDeadlines is extremely useful. Please check it for
+        anything personal before pasting.

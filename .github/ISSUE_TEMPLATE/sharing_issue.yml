@@ -1,0 +1,55 @@
+name: Routine sharing / import issue
+description: A problem exporting, importing or sharing a routine
+labels: ["routine-sharing", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Routine sharing is **planned for v0.2** and does not exist yet in
+        v0.1.0-beta.1. If you are on the beta and looking for it, that is why.
+
+        Use this template once sharing ships, or to report a problem with a
+        development build of it.
+
+  - type: input
+    id: version
+    attributes:
+      label: Exercio version
+    validations:
+      required: true
+
+  - type: dropdown
+    id: direction
+    attributes:
+      label: What were you doing?
+      options:
+        - Exporting a routine
+        - Importing a routine
+        - Sharing through the Android share sheet
+        - Previewing a routine before import
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: >
+        If a routine imported incorrectly, describe the difference — a missing
+        section, a wrong duration, a duplicated exercise.
+    validations:
+      required: true
+
+  - type: textarea
+    id: routine
+    attributes:
+      label: The routine's shape
+      description: >
+        Section names and durations are enough. Please do not paste an export
+        file containing personal notes.
+      placeholder: |
+        Fusion Warmup
+        Chromatics       5 min
+        Triads          10 min
+        Legato          15 min
+        Improvisation   20 min
