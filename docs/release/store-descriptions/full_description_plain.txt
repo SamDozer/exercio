@@ -1,0 +1,27 @@
+Exercio is a free, open-source guitar practice app for Android. Build structured routines, practise with dual timers and a rock-steady metronome, log every attempt, and watch your tempo improve. It works offline with no account, ads, analytics, or internet permission.
+
+CUSTOM ROUTINES
+Split practice into sections with target lengths and exercises. Create, rename, reorder, or delete sections freely, and reuse the same exercise across routines with different tempos or targets. Deleting a routine or exercise keeps past history intact.
+
+147 TOPICS IN 15 CATEGORIES — OR YOUR OWN
+Search built-in topics covering picking, legato, rhythm, improvisation, fretboard, ear training, harmony, and creativity, or type any custom exercise name.
+
+GUITAR DNA
+Answer eight quick questions about your playing, goals, time, and influences. Exercio matches your answers locally against 14 built-in guitarist profiles (plus custom influences you add), shows an eight-axis radar chart with a text summary, and generates an editable routine matching your exact target length. Every section explains why it is there — deterministic and on-device, with no cloud or AI. Skip, re-run, or edit everything before saving.
+
+PRACTICE MODE
+Run a section timer beside a separate focus timer for one exercise. Jump between sections from the top strip, move manually or with auto-advance, and pause or resume anytime. A cue sounds at your target time without cutting you off.
+
+SAMPLE-ACCURATE METRONOME
+Driven by the audio sample clock rather than a UI timer, so timing stays tight with the screen locked. It runs as a foreground service with a Stop button in the notification, saves its own tempo separately from exercises, and offers a slider, ± steppers, and press-and-hold acceleration. Supports custom accent patterns beyond 4/4 and six synthesized sound packs, picked independently of your theme.
+
+TEMPO PROGRESSION & HISTORY
+Set start and target BPMs. Rate attempts Clean, Shaky, or Failed, score quality and fatigue, and add notes. After enough clean attempts, Exercio suggests the next tempo step from your latest history. Finished sessions appear immediately in History with active/paused time, notes, clean streaks, and a tempo graph.
+
+SIX OFFLINE THEMES & OPTIONAL CUES
+Choose Studio Dark, Prism Echo, Alien Velocity, Handmade Dream, Practice Cartridge, or Memento Chrome — all with bundled SIL OFL fonts. Optionally allow exact-alarm permission in Settings for locked-screen cues when the metronome is off; foreground practice works without it.
+
+YOUR DATA & PRIVACY
+Export everything to one file, import it on a new phone, or wipe it in Settings. Exercio has no internet permission; if Android's Google backup is enabled, Android may include its data in your encrypted backup.
+
+Free, MIT-licensed, Android 7.0+ (API 24+): https://github.com/SamDozer/exercio
