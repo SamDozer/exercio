@@ -56,6 +56,7 @@ object MetronomeEngine {
     private const val DEFAULT_SAMPLE_RATE = 48_000
 
     @Volatile private var sampleRate = DEFAULT_SAMPLE_RATE
+    private var sampleRateKnown = false
     @Volatile private var bufferFrames = 0
 
     private val running = AtomicBoolean(false)
@@ -78,7 +79,14 @@ object MetronomeEngine {
     /** Rendered cue sounds, by [io.flutter] cue name. */
     private val cueCache = HashMap<String, ShortArray>()
 
-    private var track: AudioTrack? = null
+    /**
+     * The track the engine currently owns.
+     *
+     * Each writer runs only while this is still ITS track. The `running` flag
+     * alone is not enough: switched off and on again quickly, an old writer
+     * would see it true once more and carry on beside the new one.
+     */
+    @Volatile private var track: AudioTrack? = null
     private var writer: Thread? = null
 
     /** Guards [releaseTrack] so a track is never released twice. */
@@ -135,9 +143,7 @@ object MetronomeEngine {
         regular: SoundSpec,
         accented: SoundSpec
     ) {
-        if (sampleRate == DEFAULT_SAMPLE_RATE) {
-            sampleRate = queryNativeSampleRate(context)
-        }
+        outputRate(context)
 
         bpm.set(startBpm.coerceIn(20, 400))
         if (pattern.isNotEmpty()) accentPattern.set(pattern)
@@ -291,6 +297,22 @@ object MetronomeEngine {
     @Synchronized
     fun clearCueCache() = cueCache.clear()
 
+    /**
+     * The device's own output rate, asked for once.
+     *
+     * Everything that renders or plays samples uses this one value. Cues used
+     * to be rendered at the 48 kHz default and then played at the device rate,
+     * which shifts their pitch on a 44.1 kHz phone.
+     */
+    @Synchronized
+    fun outputRate(context: Context): Int {
+        if (!sampleRateKnown) {
+            sampleRate = queryNativeSampleRate(context)
+            sampleRateKnown = true
+        }
+        return sampleRate
+    }
+
     private fun queryNativeSampleRate(context: Context): Int {
         val manager =
             context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -307,7 +329,7 @@ object MetronomeEngine {
         var framesToNextBeat = 0
         val active = ArrayList<ActiveSound>(8)
 
-        while (running.get()) {
+        while (running.get() && track === audioTrack) {
             java.util.Arrays.fill(buffer, 0)
 
             var offset = 0
@@ -354,8 +376,14 @@ object MetronomeEngine {
                 // recovered without killing the app.
                 //
                 // Clearing it means the next start builds a fresh track.
-                writeError = written
-                running.set(false)
+                synchronized(this) {
+                    // A newer track may already be playing. Its state is not
+                    // this writer's to change.
+                    if (track === audioTrack) {
+                        writeError = written
+                        running.set(false)
+                    }
+                }
                 break
             }
             writeError = 0

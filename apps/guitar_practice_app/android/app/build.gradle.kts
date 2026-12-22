@@ -46,6 +46,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Google's encrypted dependency list. Nobody else can read it, so F-Droid
+    // refuses APKs that carry it.
+    dependenciesInfo {
+        includeInApk = false
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

@@ -22,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
     required this.controller,
     this.dna,
     this.repositories,
+    this.system,
     super.key,
   });
 
@@ -33,6 +34,10 @@ class SettingsScreen extends StatelessWidget {
 
   /// Needed only to build a routine from the profile.
   final RoutineRepositories? repositories;
+
+  /// The System section, built by the shell because it acts on data every
+  /// screen shares.
+  final Widget? system;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +106,10 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (system != null) ...[
+                  SizedBox(height: v.spacing.lg),
+                  _SettingsSection(title: 'System', child: system!),
+                ],
                 SizedBox(height: v.spacing.xl),
               ],
             );
@@ -150,7 +159,7 @@ class _SettingsSection extends StatelessWidget {
     final v = context.practiceTheme.visual;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(title, style: v.typography.headingSmall),
         SizedBox(height: v.spacing.sm),
@@ -340,12 +349,9 @@ class _PracticeFieldsPicker extends StatelessWidget {
                 (x) => fields.copyWith(streak: x)),
           ]),
           group('Exercise info', [
-            toggle('difficulty', 'Difficulty', fields.difficulty,
-                (x) => fields.copyWith(difficulty: x)),
-            toggle('tags', 'Tags', fields.tags,
-                (x) => fields.copyWith(tags: x)),
-            toggle('videoReference', 'Video reference', fields.videoReference,
-                (x) => fields.copyWith(videoReference: x)),
+            // Difficulty, tags and video references are stored but nothing in
+            // the app can enter them yet, so offering to show them would be a
+            // switch that does nothing.
             toggle('techniquesTrained', 'Techniques trained',
                 fields.techniquesTrained,
                 (x) => fields.copyWith(techniquesTrained: x)),

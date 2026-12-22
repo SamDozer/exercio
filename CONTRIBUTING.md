@@ -98,14 +98,14 @@ Screenshots are rendered from the real widgets over deterministic demo data.
 They are never mockups.
 
 ```bash
-cd apps/guitar_practice_app && flutter test test/screenshots_test.dart --tags screenshots --update-goldens
+cd apps/guitar_practice_app && flutter test tool/screenshots_test.dart --update-goldens
 ```
 
 ```bash
 python tool/optimize_screenshots.py
 ```
 
-The demo content lives in `test/screenshots_test.dart` — a fictional "Modern
+The demo content lives in `tool/screenshots_test.dart` — a fictional "Modern
 Fusion Practice" routine with six sessions of history. Never commit a
 screenshot containing real personal data.
 

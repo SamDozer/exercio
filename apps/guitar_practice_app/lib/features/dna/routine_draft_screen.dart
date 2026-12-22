@@ -351,7 +351,8 @@ class _DraftSectionCard extends StatelessWidget {
             if (section.reasons.isNotEmpty) ...[
               SizedBox(height: v.spacing.xs),
               Text(
-                'Because of ${section.reasons.first.detail.toLowerCase()}',
+                // As written: lowercasing it also lowercased guitarists' names.
+                '${section.reasons.first}',
                 style: v.typography.bodySmall
                     .copyWith(color: v.colors.textSecondary),
               ),

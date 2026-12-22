@@ -15,21 +15,19 @@ Two rules constrain everything below:
 
 ---
 
-## CURRENT — v0.1 Public Beta
+## CURRENT — v0.2
 
-The MVP, released and in use.
+Released.
 
-- [x] Public GitHub release
-- [x] Official logo and branding
-- [ ] Permanent release signing — currently debug-signed, which is installable
-      but not publishable
-- [ ] Community feedback
+- [x] Permanent release signing
+- [x] Export and import all data as one JSON file
+- [x] About, What's new, Report a bug and Delete everything in Settings
 - [ ] Bug fixes from real use on phones that are not the one it was tested on
-- [ ] Accessibility and performance improvements
+- [ ] Accessibility review with a real screen reader
 
 ---
 
-## NEXT — v0.2 Routine Sharing
+## NEXT — v0.3 Routine Sharing
 
 The one feature most obviously missing. You build a good routine and there is
 currently no way to give it to anyone.
@@ -64,7 +62,7 @@ it. Probably none. A shared routine is a plan, not someone else's progress.
 
 ---
 
-## NEXT / LATER — v0.3 Optional Cloud Sync
+## NEXT / LATER — v0.4 Optional Cloud Sync
 
 Only worth doing after sharing, because sharing solves the smaller problem
 first and teaches us the data format.
@@ -89,18 +87,6 @@ feature, not after it.
 
 ---
 
-## LATER — Backups
-
-Smaller than sync and useful immediately, especially to anyone who has put
-hundreds of hours into a practice log.
-
-- Export everything to JSON
-- Import from JSON
-- Restore onto a new phone without a server involved
-
-Knowing your history cannot vanish is worth more than most features.
-
----
 
 ## LATER — More Themes and Sound Packs
 

@@ -515,9 +515,36 @@ class PracticeSessionController extends ChangeNotifier {
     _tickInFlight = true;
     try {
       await _dispatch(const Tick());
+      await _syncMetronome();
     } finally {
       _tickInFlight = false;
     }
+  }
+
+  /// Notices an engine that stopped without being asked to from here: Stop
+  /// pressed on the notification, or the audio output dying. Without this the
+  /// switch stayed on over silence.
+  Future<void> _syncMetronome() async {
+    if (_disposed || _metronomeState != MetronomeState.running) return;
+
+    final MetronomeStatus status;
+    try {
+      status = await _audio.metronomeStatus();
+    } on Object catch (error) {
+      _log('metronome status failed', error);
+      return;
+    }
+
+    if (_disposed || _metronomeState != MetronomeState.running) return;
+    if (status.isRunning) return;
+
+    if (status.failedSilently) {
+      _metronomeState = MetronomeState.failed;
+      _metronomeError = 'The metronome stopped.';
+    } else {
+      _metronomeState = MetronomeState.off;
+    }
+    _notify();
   }
 
   /// One control, two labels. Rapid taps cannot interleave pause and resume.

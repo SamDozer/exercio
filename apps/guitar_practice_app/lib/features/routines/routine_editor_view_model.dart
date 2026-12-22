@@ -375,6 +375,10 @@ class RoutineEditorViewModel extends ChangeNotifier {
       position: section.position,
       description: section.description,
       notes: section.notes,
+      // Leaving these out unclassified the section on every rename or
+      // duration change, which turned off its exercise recommendations.
+      catalogCategoryId: section.catalogCategoryId,
+      catalogTopicId: section.catalogTopicId,
       lifecycle: section.lifecycle.touched(nowUtc),
     );
   }

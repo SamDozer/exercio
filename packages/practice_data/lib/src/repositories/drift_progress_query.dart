@@ -38,13 +38,17 @@ class DriftProgressQuery {
         : 'a.exercise_id = ?';
     final rows = await _db.customSelect(
       '''
-SELECT a.started_at_utc AS at, a.bpm_used AS bpm, s.outcome AS outcome
-FROM exercise_attempts a
-LEFT JOIN attempt_assessments s
-  ON s.exercise_attempt_id = a.id AND s.deleted_at_utc IS NULL
-WHERE $where
-ORDER BY a.started_at_utc ASC
-LIMIT ?;
+SELECT at, bpm, outcome FROM (
+  SELECT a.started_at_utc AS at, a.bpm_used AS bpm, s.outcome AS outcome
+  FROM exercise_attempts a
+  LEFT JOIN attempt_assessments s
+    ON s.exercise_attempt_id = a.id AND s.deleted_at_utc IS NULL
+  WHERE $where
+  -- Newest first so the limit keeps recent attempts. Limiting an ascending
+  -- query kept the OLDEST ones, which froze the card for good.
+  ORDER BY a.started_at_utc DESC
+  LIMIT ?
+) ORDER BY at ASC;
 ''',
       variables: [
         Variable.withString(exerciseSlotId ?? exerciseId!),

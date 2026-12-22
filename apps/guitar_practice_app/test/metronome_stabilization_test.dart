@@ -141,6 +141,20 @@ Future<_Harness> harness({
 }
 
 void main() {
+  test('Stop on the notification turns the switch off here too', () async {
+    final h = await harness();
+    addTearDown(h.close);
+    await h.controller.startSession();
+    await h.controller.setMetronomeEnabled(true);
+    expect(h.controller.metronomeEnabled, isTrue);
+
+    // The engine stops without the app asking, as the notification does it.
+    await h.fake.stop();
+    await h.controller.tick();
+
+    expect(h.controller.metronomeState, MetronomeState.off);
+  });
+
   group('the metronome owns its tempo', () {
     test('a section with no exercises can still start it', () async {
       // The reported P0: nothing selected, nothing selectable, and the

@@ -1,0 +1,24 @@
+Exercio is a free guitar practice app. Build a routine, practise it with a timer and a metronome, and see how your playing changes over time. It works offline and needs no account.
+
+<b>Routines</b>
+Split your practice time into sections, each with its own exercises and target length. Pick from 147 topics in 15 categories, or type your own.
+
+<b>Guitar DNA</b>
+Answer eight questions about your playing, your influences and your time. Exercio suggests a routine that fits, and tells you why each section is there. You can change anything before you save it.
+
+<b>Practice mode</b>
+A timer for the section, a second timer for the exercise you are working on, and a sound when you reach the target. The app never cuts you off.
+
+<b>Metronome</b>
+Six sound packs. It keeps playing with the screen locked, and has its own tempo.
+
+<b>Tempo progression</b>
+Set a start and a target BPM. After enough clean attempts, the app suggests the next step.
+
+<b>History</b>
+Every session and attempt, with ratings, notes and a tempo graph.
+
+<b>Your data</b>
+Export everything to one file, import it on a new phone, or delete it all.
+
+No ads, no analytics and no internet permission. The source code is on GitHub under the MIT licence.

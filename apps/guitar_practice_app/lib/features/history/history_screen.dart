@@ -10,9 +10,17 @@ import 'session_review_screen.dart';
 
 /// Completed sessions, newest first.
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({required this.dependencies, super.key});
+  const HistoryScreen({
+    required this.dependencies,
+    this.isActive = true,
+    super.key,
+  });
 
   final AppDependencies dependencies;
+
+  /// Whether the user is looking at this tab. The shell keeps the screen alive
+  /// behind the others, so becoming active is the moment to look again.
+  final bool isActive;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -26,6 +34,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void initState() {
     super.initState();
     _controller.load();
+  }
+
+  @override
+  void didUpdateWidget(HistoryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) _controller.load();
   }
 
   @override
@@ -100,6 +114,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       summary: session,
                       onTap: () => _open(session),
                     ),
+                  ),
+                if (_controller.hasMore)
+                  TextButton(
+                    key: const Key('history.more'),
+                    onPressed: _controller.loadMore,
+                    child: const Text('Show older sessions'),
                   ),
               ],
             );

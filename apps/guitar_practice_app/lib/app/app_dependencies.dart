@@ -8,6 +8,7 @@ import 'package:practice_data/practice_data.dart';
 
 import '../audio/practice_audio_binding.dart';
 import '../features/routines/routine_repository_bundle.dart';
+import '../runtime/app_system.dart';
 import '../runtime/platform_monotonic_clock.dart';
 import '../runtime/android_practice_deadline_scheduler.dart';
 import '../runtime/practice_deadline_scheduler.dart';
@@ -36,6 +37,8 @@ class AppDependencies {
     required this.wall,
     required this.screenWake,
     required this.deadlines,
+    required this.backup,
+    required this.system,
   });
 
   final PracticeDatabase database;
@@ -68,6 +71,10 @@ class AppDependencies {
   /// Arms background target cues. Sound only — never practice state.
   final PracticeDeadlineScheduler deadlines;
 
+  /// Export, import and erase, for the whole database at once.
+  final DriftDataBackup backup;
+  final AppSystem system;
+
   /// Opens the on-device database and seeds it on first launch.
   ///
   /// `practice_data` stays Flutter-free; the platform executor is supplied
@@ -80,6 +87,7 @@ class AppDependencies {
     WallClock? wallOverride,
     ScreenWakeService? screenWakeOverride,
     PracticeDeadlineScheduler? deadlineOverride,
+    AppSystem? systemOverride,
   }) async {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
@@ -109,6 +117,8 @@ class AppDependencies {
       wall: wallOverride ?? const SystemWallClock(),
       screenWake: screenWakeOverride ?? PlatformScreenWake(),
       deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
+      backup: DriftDataBackup(database),
+      system: systemOverride ?? const PlatformAppSystem(),
     );
 
     // Anything a previous run armed is stale by definition: there is no

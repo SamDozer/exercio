@@ -87,7 +87,9 @@ class MetronomeService : Service() {
                 return START_NOT_STICKY
             }
         }
-        return START_STICKY
+        // Not sticky: a restarted service has no engine behind it, and would
+        // only show "Playing" over silence.
+        return START_NOT_STICKY
     }
 
     private fun promoteToForeground(): Boolean {
@@ -100,8 +102,22 @@ class MetronomeService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val notification: Notification =
+        val openIntent = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            PendingIntent.getActivity(this, 1, it, PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        // The channel constructor only exists from API 26. Calling it on
+        // Android 7 crashed the app the moment the metronome was switched on.
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+
+        val notification: Notification =
+            builder
+                .setContentIntent(openIntent)
                 .setContentTitle("Metronome")
                 .setContentText("Playing")
                 .setSmallIcon(android.R.drawable.ic_media_play)
