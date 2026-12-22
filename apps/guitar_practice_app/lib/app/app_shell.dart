@@ -5,8 +5,10 @@ import '../features/history/history_screen.dart';
 import '../features/routines/routine_list_screen.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/system_section.dart';
 import '../theme/theme_adapter.dart';
 import 'app_dependencies.dart';
+import 'seed_content.dart';
 
 /// Top-level destinations.
 ///
@@ -28,7 +30,24 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  static const int _historyIndex = 1;
+
   int _index = 0;
+
+  /// Bumped when an import or a wipe replaces the database underneath the
+  /// screens. It is part of their keys, so they start again from the new data.
+  int _dataGeneration = 0;
+
+  Future<void> _onDataReplaced() async {
+    // An emptied app is a new app, example routine included.
+    await SeedContent.seedIfEmpty(
+      widget.dependencies.content,
+      DateTime.now().toUtc(),
+    );
+    await widget.settings.load();
+    await _dna.load();
+    if (mounted) setState(() => _dataGeneration++);
+  }
 
   /// One controller for the whole app, so answering the questions on the
   /// Practice tab is reflected on the Settings tab without a reload.
@@ -53,16 +72,26 @@ class _AppShellState extends State<AppShell> {
         index: _index,
         children: [
           RoutineListScreen(
+            key: ValueKey('routines.$_dataGeneration'),
             repositories: widget.dependencies.routines,
             dependencies: widget.dependencies,
             settings: widget.settings,
             dna: _dna,
           ),
-          HistoryScreen(dependencies: widget.dependencies),
+          HistoryScreen(
+            key: ValueKey('history.$_dataGeneration'),
+            dependencies: widget.dependencies,
+            isActive: _index == _historyIndex,
+          ),
           SettingsScreen(
             controller: widget.settings,
             dna: _dna,
             repositories: widget.dependencies.routines,
+            system: SystemSection(
+              backup: widget.dependencies.backup,
+              system: widget.dependencies.system,
+              onDataReplaced: _onDataReplaced,
+            ),
           ),
         ],
       ),

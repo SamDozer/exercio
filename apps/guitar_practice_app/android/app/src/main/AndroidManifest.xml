@@ -32,7 +32,14 @@
     -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!--
+      allowBackup is stated rather than left to its default, because the
+      privacy policy describes it: someone who has Google backup switched on
+      gets a copy of their practice in their own Google account, and gets it
+      back on a new phone. Change this and PRIVACY.md changes with it.
+    -->
     <application
+        android:allowBackup="true"
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

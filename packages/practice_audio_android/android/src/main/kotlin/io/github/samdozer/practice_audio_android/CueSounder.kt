@@ -3,7 +3,6 @@ package io.github.samdozer.practice_audio_android
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
-import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
@@ -27,7 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 object CueSounder {
 
     private const val TAG = "CueSounder"
-    private const val FALLBACK_SAMPLE_RATE = 48_000
 
     /** Longest a one-shot cue may hold a track before it is reclaimed. */
     private const val MAX_CUE_MS = 4_000L
@@ -80,7 +78,7 @@ object CueSounder {
         key: String,
         spec: SoundSpec
     ): Boolean {
-        val sampleRate = nativeSampleRate(context)
+        val sampleRate = MetronomeEngine.outputRate(context)
         val samples = MetronomeEngine.renderFor(key, spec)
             ?: spec.render(sampleRate)
         if (samples.isEmpty()) return false
@@ -145,12 +143,4 @@ object CueSounder {
 
     private fun handler(): Handler =
         Handler(Looper.myLooper() ?: Looper.getMainLooper())
-
-    private fun nativeSampleRate(context: Context): Int {
-        val manager =
-            context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                ?: return FALLBACK_SAMPLE_RATE
-        return manager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
-            ?.toIntOrNull() ?: FALLBACK_SAMPLE_RATE
-    }
 }

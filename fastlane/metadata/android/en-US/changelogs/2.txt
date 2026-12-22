@@ -1,0 +1,6 @@
+- Export your data to a file, and import it on a new phone
+- Finished sessions appear in History straight away
+- Tempo advice and graphs keep up after 50 attempts
+- No more metronome crash on Android 7
+- History shows every session
+- About, Report a bug and Delete everything in Settings

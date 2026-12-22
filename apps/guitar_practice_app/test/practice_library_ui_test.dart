@@ -55,6 +55,29 @@ void main() {
     return model;
   }
 
+  test('renaming or resizing a section keeps its category', () async {
+    final model = await editor();
+    final section = await model.addSection(
+      name: 'Picking',
+      plannedDuration: const Duration(minutes: 10),
+      nowUtc: _utc,
+      catalogCategoryId: 'category:picking',
+      catalogTopicId: 'topic:picking:alternate-picking',
+    );
+
+    await model.renameSection(section.id, 'Right hand', _utc);
+    await model.setSectionDuration(
+      section.id,
+      const Duration(minutes: 20),
+      _utc,
+    );
+
+    final saved = model.sections.single.section;
+    expect(saved.name, 'Right hand');
+    expect(saved.catalogCategoryId, 'category:picking');
+    expect(saved.catalogTopicId, 'topic:picking:alternate-picking');
+  });
+
   group('adding a section from the catalog', () {
     test('a category becomes a section with its provenance', () async {
       final model = await editor();
@@ -524,9 +547,6 @@ void main() {
         'currentBpm',
         'progressGraph',
         'streak',
-        'difficulty',
-        'tags',
-        'videoReference',
         'techniquesTrained',
         'fatigueRating',
         'qualityScore',
@@ -543,16 +563,16 @@ void main() {
       }
 
       await tester.scrollUntilVisible(
-        find.byKey(const Key('settings.field.videoReference')),
+        find.byKey(const Key('settings.field.fatigueRating')),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('settings.field.videoReference')));
+      await tester.tap(find.byKey(const Key('settings.field.fatigueRating')));
       await tester.pumpAndSettle();
 
-      expect(controller.fields.videoReference, isTrue);
-      expect(store.stored.fields.videoReference, isTrue);
+      expect(controller.fields.fatigueRating, isTrue);
+      expect(store.stored.fields.fatigueRating, isTrue);
     });
 
     testWidgets('turning outcomes off explains what it costs', (tester) async {

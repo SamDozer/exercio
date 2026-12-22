@@ -50,7 +50,7 @@ release.
 Screenshots are rendered from the real widgets, never mocked up:
 
 ```bash
-cd apps/guitar_practice_app && flutter test test/screenshots_test.dart --tags screenshots --update-goldens
+cd apps/guitar_practice_app && flutter test tool/screenshots_test.dart --update-goldens
 ```
 
 ```bash
@@ -59,9 +59,14 @@ python tool/optimize_screenshots.py
 
 ## Publishing checklist
 
-1. Configure signing (above) and rebuild the artifacts
-2. Generate `SHA256SUMS.txt` next to them
-3. Update [CHANGELOG.md](../../CHANGELOG.md)
-4. Tag, and attach the split APKs, the universal APK and the checksums
-5. Keep the release a prerelease until it has been installed and opened from
-   the published artifact, not from a local build
+1. Raise `version` in `apps/guitar_practice_app/pubspec.yaml`, including the
+   number after `+`. Android refuses an update whose number is not higher.
+2. Update [CHANGELOG.md](../../CHANGELOG.md), `kReleaseNotes` in the app, and
+   `fastlane/metadata/android/en-US/changelogs/`.
+3. Commit, then build from that clean commit with signing configured (above).
+4. Name the files exactly `Exercio-arm64-v8a.apk`, `Exercio-armeabi-v7a.apk`,
+   `Exercio-x86_64.apk` and `Exercio-universal.apk`. The README's download
+   links use these names, so a version number in them breaks every link.
+5. Generate `SHA256SUMS.txt`, tag, and attach all five files.
+6. Publish it as a normal release. GitHub's "Latest" link and Obtainium both
+   skip prereleases, which hid 0.1.0 from everyone using them.

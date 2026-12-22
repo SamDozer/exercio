@@ -47,6 +47,8 @@ jobs:
         run: flutter test
         working-directory: packages/practice_audio_android
 
+      # Theme goldens are drawn on Windows, and Linux renders text slightly
+      # differently. They are for reviewing by eye, not for gating a change.
       - name: Test guitar_practice_app
-        run: flutter test
+        run: flutter test --exclude-tags golden
         working-directory: apps/guitar_practice_app

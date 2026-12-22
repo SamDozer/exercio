@@ -1,9 +1,15 @@
 package io.github.samdozer.practice_audio_android
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.PluginRegistry
 
 /**
  * Bridges `practice_audio_api` calls to [MetronomeEngine].
@@ -12,17 +18,77 @@ import io.flutter.plugin.common.MethodChannel
  * stable error code the Dart side maps onto a semantic `AudioFailure`, so no
  * platform exception ever escapes the API.
  */
-class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+class PracticeAudioAndroidPlugin :
+    FlutterPlugin,
+    MethodChannel.MethodCallHandler,
+    ActivityAware,
+    PluginRegistry.RequestPermissionsResultListener {
 
     private companion object {
         const val CHANNEL = "io.github.samdozer.practice_audio/engine"
 
         const val ERROR_ENGINE = "engine_unavailable"
         const val ERROR_CONFIG = "invalid_configuration"
+
+        const val REQUEST_NOTIFICATIONS = 5102
     }
 
     private lateinit var channel: MethodChannel
     private lateinit var context: Context
+
+    private var activityBinding: ActivityPluginBinding? = null
+    private var askedForNotifications = false
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activityBinding = binding
+        binding.addRequestPermissionsResultListener(this)
+    }
+
+    override fun onDetachedFromActivity() {
+        activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+
+    /**
+     * Asks, once per run, to show the notification that carries Stop.
+     *
+     * Asked when the metronome first plays, because that is when the answer
+     * means something. Playback never waits for it: a refusal hides the
+     * notification and changes nothing else.
+     */
+    private fun askToShowNotification() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val activity = activityBinding?.activity ?: return
+        if (askedForNotifications) return
+        if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        askedForNotifications = true
+        activity.requestPermissions(
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            REQUEST_NOTIFICATIONS
+        )
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ): Boolean {
+        if (requestCode != REQUEST_NOTIFICATIONS) return false
+        // Posted again: the first attempt happened before it was allowed.
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED &&
+            MetronomeEngine.isRunning
+        ) {
+            MetronomeService.start(context)
+        }
+        return true
+    }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -97,6 +163,7 @@ class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandle
         // hands.
         MetronomeEngine.foregroundService = MetronomeService.start(context)
         MetronomeEngine.start(context, bpm, pattern, regular, accented)
+        askToShowNotification()
         result.success(null)
     }
 
@@ -131,6 +198,9 @@ class PracticeAudioAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandle
         val sounds = call.argument<Map<String, Map<*, *>>>("sounds")
             ?: return result.success(null)
 
+        // Known before anything is rendered, so the cache holds samples at the
+        // rate they will be played at.
+        MetronomeEngine.outputRate(context)
         for ((cue, wire) in sounds) {
             // Skip anything malformed rather than failing the whole preload:
             // one bad sound must not prevent the others being ready.

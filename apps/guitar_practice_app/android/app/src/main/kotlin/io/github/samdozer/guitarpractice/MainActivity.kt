@@ -1,5 +1,7 @@
 package io.github.samdozer.guitarpractice
 
+import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -12,9 +14,18 @@ class MainActivity : FlutterActivity() {
         const val CLOCK_CHANNEL = "io.github.samdozer.guitarpractice/clock"
         const val SCREEN_CHANNEL = "io.github.samdozer.guitarpractice/screen"
         const val DEADLINE_CHANNEL = "io.github.samdozer.guitarpractice/deadlines"
+        const val SYSTEM_CHANNEL = "io.github.samdozer.guitarpractice/system"
     }
 
     private val deadlines by lazy { PracticeDeadlines(applicationContext) }
+    private val documents by lazy { DocumentPicker(this) }
+
+    @Deprecated("The platform activity API; FlutterActivity has no other.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (documents.onActivityResult(requestCode, resultCode, data)) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -58,6 +69,28 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(null)
                 }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SYSTEM_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "appInfo" -> result.success(
+                    mapOf(
+                        "version" to packageManager
+                            .getPackageInfo(packageName, 0).versionName,
+                        "android" to Build.VERSION.RELEASE
+                    )
+                )
+                "saveDocument" -> documents.save(
+                    name = call.argument<String>("name") ?: "backup.json",
+                    text = call.argument<String>("text") ?: "",
+                    result = result
+                )
+                "openDocument" -> documents.open(result)
                 else -> result.notImplemented()
             }
         }

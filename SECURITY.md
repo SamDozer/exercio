@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.1.0-beta.x | Yes |
-| Anything older | No — there is nothing older |
+| 0.2.x | Yes |
+| Older | No. Please update first |
 
 Exercio is pre-1.0. Fixes go into the next release rather than into patches for
 older ones.

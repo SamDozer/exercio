@@ -1,0 +1,152 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../theme/theme_adapter.dart';
+import '../routines/widgets/routine_widgets.dart';
+
+/// What changed, newest first. The user-facing half of CHANGELOG.md.
+const List<({String version, List<String> changes})> kReleaseNotes = [
+  (
+    version: '0.2.0',
+    changes: [
+      'Export your data to a file, and import it on a new phone.',
+      'Finished sessions now appear in History straight away.',
+      'Tempo advice, streaks and graphs keep up after 50 attempts.',
+      'History shows every session, not only the last 50.',
+      'The metronome no longer crashes on Android 7.',
+      'Stopping the metronome from its notification now updates the app.',
+      'Renaming a section no longer loses its exercise suggestions.',
+    ],
+  ),
+  (
+    version: '0.1.0',
+    changes: ['The first public version.'],
+  ),
+];
+
+class WhatsNewScreen extends StatelessWidget {
+  const WhatsNewScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Scaffold(
+      backgroundColor: v.colors.canvas,
+      appBar: AppBar(
+        backgroundColor: v.colors.surface,
+        title: Text("What's new", style: v.typography.headingMedium),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.all(v.spacing.md),
+          children: [
+            for (final release in kReleaseNotes) ...[
+              Text(
+                'Version ${release.version}',
+                style: v.typography.headingSmall,
+              ),
+              SizedBox(height: v.spacing.sm),
+              for (final change in release.changes)
+                Padding(
+                  padding: EdgeInsets.only(bottom: v.spacing.sm),
+                  child: Text('•  $change', style: v.typography.bodyMedium),
+                ),
+              SizedBox(height: v.spacing.lg),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({
+    required this.version,
+    required this.onOpenSource,
+    required this.onOpenPrivacy,
+    super.key,
+  });
+
+  final String version;
+  final VoidCallback onOpenSource;
+  final VoidCallback onOpenPrivacy;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Scaffold(
+      backgroundColor: v.colors.canvas,
+      appBar: AppBar(
+        backgroundColor: v.colors.surface,
+        title: Text('About', style: v.typography.headingMedium),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.all(v.spacing.md),
+          children: [
+            Text('Exercio', style: v.typography.headingLarge),
+            if (version.isNotEmpty)
+              Text(
+                'Version $version',
+                key: const Key('about.version'),
+                style: v.typography.bodyMedium
+                    .copyWith(color: v.colors.textSecondary),
+              ),
+            SizedBox(height: v.spacing.md),
+            Text(
+              'Guitar practice that works offline. Free and open source, with '
+              'no account and no ads.',
+              style: v.typography.bodyLarge,
+            ),
+            SizedBox(height: v.spacing.lg),
+            PrimaryActionButton(
+              label: 'Source code',
+              icon: Icons.code,
+              onPressed: onOpenSource,
+            ),
+            SizedBox(height: v.spacing.sm),
+            TextButton(
+              onPressed: onOpenPrivacy,
+              child: const Text('Privacy policy'),
+            ),
+            TextButton(
+              key: const Key('about.licences'),
+              onPressed: () => showLicensePage(
+                context: context,
+                applicationName: 'Exercio',
+                applicationVersion: version,
+              ),
+              child: const Text('Open-source licences'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Adds the bundled fonts to the licence page. The Open Font License requires
+/// its text to travel with the fonts.
+void registerFontLicences() {
+  const fonts = {
+    'Manrope': 'manrope',
+    'Space Grotesk': 'spacegrotesk',
+    'Cormorant': 'cormorant',
+    'Orbitron': 'orbitron',
+    'Bodoni Moda': 'bodonimoda',
+    'Rajdhani': 'rajdhani',
+    'Press Start 2P': 'pressstart2p',
+  };
+  LicenseRegistry.addLicense(() async* {
+    for (final font in fonts.entries) {
+      yield LicenseEntryWithLineBreaks(
+        [font.key],
+        await rootBundle.loadString('assets/fonts/licenses/OFL-${font.value}.txt'),
+      );
+    }
+  });
+}

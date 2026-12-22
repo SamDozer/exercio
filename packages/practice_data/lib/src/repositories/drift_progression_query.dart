@@ -17,13 +17,18 @@ class DriftProgressionQuery implements ProgressionQuery {
   final PracticeDatabase _db;
 
   static const _projection = '''
-SELECT a.bpm_used AS bpm, COALESCE(s.outcome, 'unrated') AS outcome
-FROM exercise_attempts a
-LEFT JOIN attempt_assessments s
-  ON s.exercise_attempt_id = a.id AND s.deleted_at_utc IS NULL
-WHERE {filter}
-ORDER BY a.started_at_utc ASC
-LIMIT ?;
+SELECT bpm, outcome FROM (
+  SELECT a.started_at_utc AS at, a.bpm_used AS bpm,
+         COALESCE(s.outcome, 'unrated') AS outcome
+  FROM exercise_attempts a
+  LEFT JOIN attempt_assessments s
+    ON s.exercise_attempt_id = a.id AND s.deleted_at_utc IS NULL
+  WHERE {filter}
+  -- Newest first so the limit keeps recent evidence, then oldest first
+  -- because that is the order the evaluator walks.
+  ORDER BY a.started_at_utc DESC
+  LIMIT ?
+) ORDER BY at ASC;
 ''';
 
   @override

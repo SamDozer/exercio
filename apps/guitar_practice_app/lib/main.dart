@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'app/app_dependencies.dart';
 import 'app/app_shell.dart';
+import 'features/settings/about_screens.dart';
 import 'features/settings/settings_controller.dart';
 import 'theme/theme_adapter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicences();
   final dependencies = await AppDependencies.create();
   runApp(GuitarPracticeApp(dependencies: dependencies));
 }
@@ -33,14 +35,21 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
         audio: widget.dependencies.audio,
       );
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _settings.load();
+    // The alarm permission is granted on a system screen, so the answer is
+    // only known once the user comes back.
+    _lifecycle =
+        AppLifecycleListener(onResume: _settings.refreshBackgroundCues);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _settings.dispose();
     super.dispose();
   }

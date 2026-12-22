@@ -1,99 +1,64 @@
-# Privacy Policy
+# Privacy policy
 
-**Exercio — v0.1.0-beta.1**
-Last updated: 31 July 2026
+**Exercio 0.2.0.** Last updated: 22 December 2026.
 
-## The short version
+## Summary
 
-Exercio does not collect anything. There is no server to collect it to.
+Exercio collects nothing. It has no account, no server, no ads and no analytics.
 
-Everything you enter — routines, exercises, practice history, ratings, notes,
-settings, your Guitar DNA answers — is stored in a database file on your phone
-and never leaves it.
+Your practice data is stored on your phone. It leaves the phone in two cases, and you control both: Android's own Google backup, and files you export yourself.
 
-## What is stored, and where
+## What is stored on your phone
 
-All of it lives in a single SQLite database in the app's private storage
-directory. Android keeps that directory readable only by Exercio.
+One database in the app's private storage, which other apps can't read:
 
-| | |
-|---|---|
-| Routines, sections, exercises | On device |
-| Practice history: sessions, attempts, tempos | On device |
-| Ratings, quality and fatigue scores, notes | On device |
-| Guitar DNA answers | On device |
-| Settings: theme, metronome tempo, sound pack | On device |
+- routines, sections and exercises
+- practice history: sessions, attempts and tempos
+- ratings and notes
+- Guitar DNA answers
+- settings
 
-Uninstalling Exercio deletes all of it. There is currently no backup and no
-export, so uninstalling is permanent — see the
-[roadmap](ROADMAP.md#later--backups).
+## Google backup
 
-## What is not collected
+Android can back up app data to the user's own Google account. If backup is switched on in your phone's settings, Exercio's data is part of it, and it can come back when you reinstall the app or set up a new phone.
 
-- **No account.** There is no sign-in, no email, no password, no user id.
-- **No analytics.** No Firebase, no Google Analytics, no telemetry of any kind.
-- **No crash reporting.** If Exercio crashes, only you know.
-- **No advertising.** No ad SDK, no ad id, no tracking.
-- **No network calls of our own.** The app makes no HTTP requests. It has no
-  API to talk to.
+- The backup goes to your Google account. Exercio's developer can't see it.
+- Google encrypts it. On Android 9 or newer with a screen lock, the key is one Google doesn't have.
+- To stop it, turn off backup in your phone's settings, usually under **Google > Backup** or **System > Backup**.
 
-This is verifiable rather than promised. The app's entire dependency list is
-four external packages — `url_launcher`, `drift_flutter`, `path_provider`,
-`uuid` — plus this repository's own code. None of them phones home, and no
-networking library is present at all. See
-[`apps/guitar_practice_app/pubspec.yaml`](apps/guitar_practice_app/pubspec.yaml).
+Google's [backup documentation](https://developer.android.com/identity/data/autobackup) describes how this works.
 
-## The one time data leaves the app
+**Correction:** the policy for version 0.1.0 said that data never leaves the phone. That was wrong for anyone with Google backup switched on, because that version could be backed up too.
 
-If you add a **video reference** to an exercise and tap it, Exercio hands that
-URL to Android, which opens it in your browser or the relevant app. From that
-moment the destination's privacy policy applies, not this one — YouTube will
-know you watched a YouTube link.
+## Files you export
 
-Exercio does not embed, download, cache or proxy anything. It only asks Android
-to open a link you saved yourself.
+**Settings > System > Export data** saves everything above to one file, in a place you choose. The file isn't encrypted, so anyone who can open it can read your notes and history. Import only reads the file you pick.
 
-## Android permissions
+## Deleting your data
 
-Four, and each is only for making a sound at the right moment.
+**Settings > System > Delete everything** erases all of it from the phone. Uninstalling the app does too. A Google backup copy, or a file you exported, isn't affected by either one. You can delete the backup from your Google account.
+
+## Links
+
+These open your browser, and from then on that website's privacy policy applies:
+
+- **Report a bug** opens GitHub, with your Exercio version and Android version already filled in. Nothing is posted until you submit it.
+- **Enjoying the app?**, the source code and this policy open GitHub.
+
+## Permissions
 
 | Permission | Why |
 |---|---|
-| `FOREGROUND_SERVICE` | Keeps the metronome playing when the screen locks |
-| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The service type Android requires for audio |
-| `POST_NOTIFICATIONS` | Shows the metronome's playback notification. **Optional** — deny it and the metronome still works |
-| `SCHEDULE_EXACT_ALARM` | Sounds a section or focus target cue at the right second while the screen is locked. **Optional** — deny it and practice works normally |
+| `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keep the metronome playing when the screen is locked |
+| `POST_NOTIFICATIONS` | Shows the metronome's notification, with a Stop button. Asked the first time you start the metronome. If you refuse, the metronome still works |
+| `SCHEDULE_EXACT_ALARM` | Plays a target sound at the right moment while the screen is locked. You turn it on in Settings, and the app works without it |
 
-Exercio requests no permission for the internet, storage, contacts, location,
-the microphone or the camera. It cannot access any of them.
+Exercio doesn't ask for internet, storage, contacts, location, microphone or camera access.
 
-The two optional permissions are never requested at launch. `SCHEDULE_EXACT_ALARM`
-is only ever requested from an explicit tap in Settings.
+## Changes
 
-## Children
-
-Exercio collects nothing from anyone, of any age.
-
-## If this changes
-
-Two things on the [roadmap](ROADMAP.md) would send data off the device:
-**optional cloud sync** and **optional crash reporting**.
-
-Neither exists today. If either is built:
-
-- It will be **opt-in**. The app will keep working fully offline for anyone who
-  does not opt in.
-- This policy will be updated **before** the feature ships, not after.
-- The change will be called out in the release notes and in
-  [CHANGELOG.md](CHANGELOG.md), not buried in a diff.
+If a later version sends data anywhere, it will be optional, and this policy will be updated before that version is released.
 
 ## Contact
 
-Questions, or something here that does not match what the code does:
-
-- Open an issue: https://github.com/SamDozer/exercio/issues
-- Security or privacy concerns you would rather not post publicly: see
-  [SECURITY.md](SECURITY.md)
-
-If you find a discrepancy between this document and the source, the source is
-the truth and the document is a bug. Please report it.
+Open an issue at https://github.com/SamDozer/exercio/issues. For something you don't want to post publicly, see [SECURITY.md](SECURITY.md).

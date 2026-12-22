@@ -9,6 +9,44 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Settings > System: About, What's new, Report a bug, a link to the project,
+  Export data, Import data and Delete everything
+- Older sessions can be loaded in History, past the first 50
+- The app asks to show the metronome's notification on Android 13 and newer,
+  the first time the metronome starts
+- Font licences are listed in the app, as their licence requires
+
+### Fixed
+
+- History did not show a finished session until the app was restarted
+- Tempo recommendations read only the oldest 50 attempts, and the exercise card
+  only the oldest 60, so both stopped changing in a long history
+- Starting the metronome crashed the app on Android 7
+- Pressing Stop on the metronome's notification left the app showing it as on
+- A killed app could come back with a "Playing" notification over silence
+- Turning the metronome off and on quickly could leave two audio threads running
+- Renaming or resizing a section removed its category, and with it the exercise
+  recommendations
+- "Background target cues" kept asking for permission after it was granted
+- Cues were rendered at 48 kHz but played at the phone's own rate, which changed
+  their pitch on 44.1 kHz phones
+
+### Changed
+
+- The privacy policy now describes Android's Google backup. The old text said
+  data never leaves the phone, which was wrong when that backup is on.
+- Release files no longer carry a version in their names, so download links keep
+  working
+
+### Removed
+
+- The Difficulty, Tags and Video reference switches. Nothing in the app could
+  enter those values.
+
 ## [0.1.0-beta.1] — 2026-07-31
 
 First public release. The MVP, feature-complete and tested on real hardware.
@@ -96,5 +134,6 @@ First public release. The MVP, feature-complete and tested on real hardware.
   without warning in that case. Foreground practice is unaffected.
 - **Tested by one person on one phone.** That is what "beta" means here.
 
-[Unreleased]: https://github.com/SamDozer/exercio/compare/v0.1.0-beta.1...HEAD
+[Unreleased]: https://github.com/SamDozer/exercio/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/SamDozer/exercio/compare/v0.1.0-beta.1...v0.2.0
 [0.1.0-beta.1]: https://github.com/SamDozer/exercio/releases/tag/v0.1.0-beta.1

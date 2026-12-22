@@ -25,6 +25,7 @@ import 'package:guitar_practice_app/features/routines/routine_list_screen.dart';
 import 'package:guitar_practice_app/features/routines/routine_repository_bundle.dart';
 import 'package:guitar_practice_app/features/settings/settings_controller.dart';
 import 'package:guitar_practice_app/features/settings/settings_screen.dart';
+import 'package:guitar_practice_app/features/settings/system_section.dart';
 import 'package:guitar_practice_app/runtime/practice_deadline_scheduler.dart';
 import 'package:guitar_practice_app/runtime/screen_wake.dart';
 import 'package:guitar_practice_app/theme/theme_adapter.dart';
@@ -41,10 +42,10 @@ import 'package:practice_data/practice_data.dart';
 /// content, and writes PNGs. Mockups would be a lie; this is the app.
 ///
 /// Regenerate with:
-///   flutter test test/screenshots_test.dart --tags screenshots --update-goldens
+///   flutter test tool/screenshots_test.dart --update-goldens
 ///
-/// Excluded from the normal suite by its tag, so ordinary runs never rewrite
-/// image files.
+/// Lives outside test/ because a plain `flutter test` would otherwise compare
+/// the committed, resized images against fresh ones and fail every time.
 
 /// A phone close to the reference device, used for every capture so the
 /// gallery reads as one set rather than a collage.
@@ -440,6 +441,7 @@ void main() {
     String themeId = 'studio_dark',
     Future<void> Function(WidgetTester tester)? after,
     String directory = '',
+    bool fromTop = true,
   }) async {
     await tester.binding.setSurfaceSize(_phone);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -458,7 +460,7 @@ void main() {
       // Reaching a control may have scrolled the page. A screenshot should
       // show the top of the screen, not wherever the last tap left it.
       final scrollables = find.byType(Scrollable);
-      if (scrollables.evaluate().isNotEmpty) {
+      if (fromTop && scrollables.evaluate().isNotEmpty) {
         tester.state<ScrollableState>(scrollables.first).position.jumpTo(0);
       }
     }
@@ -472,14 +474,19 @@ void main() {
 
   /// A running session on the FIRST section, which is where practice starts.
   ///
-  /// Screenshots show the app as it actually opens, not a state reached by
-  /// poking at it off camera.
-  Future<({PracticeSessionController controller, String slotId})>
-      practiceController({String themeId = 'studio_dark'}) async {
+  /// `practise` moves the session clock on, so the timers show a session in
+  /// progress.
+  Future<
+      ({
+        PracticeSessionController controller,
+        String slotId,
+        Future<void> Function(Duration) practise,
+      })> practiceController({String themeId = 'studio_dark'}) async {
     final plan = (await PracticePlan.load(deps.content, demo.routine.id))!;
+    final clock = FakeMonotonicClock();
     final controller = PracticeSessionController(
       plan: plan,
-      monotonic: FakeMonotonicClock(),
+      monotonic: clock,
       wall: _FixedWallClock(),
       history: deps.history,
       progression: deps.progression,
@@ -487,7 +494,14 @@ void main() {
       theme: ThemeRegistry.resolve(themeId),
       tickInterval: const Duration(days: 1),
     );
-    return (controller: controller, slotId: demo.slots['Warm-up']!.id);
+    return (
+      controller: controller,
+      slotId: demo.slots['Warm-up']!.id,
+      practise: (Duration time) {
+        clock.advance(time);
+        return controller.tick();
+      },
+    );
   }
 
   /// Scrolls a control into view, then taps it.
@@ -572,7 +586,10 @@ void main() {
       tester,
       '06-practice-mode',
       PracticeScreen(controller: built.controller),
-      after: (tester) => tapKey(tester, 'practice.exercise.${built.slotId}'),
+      after: (tester) async {
+        await tapKey(tester, 'practice.exercise.${built.slotId}');
+        await built.practise(const Duration(minutes: 3, seconds: 12));
+      },
     );
   });
 
@@ -584,7 +601,9 @@ void main() {
       PracticeScreen(controller: built.controller),
       after: (tester) async {
         await tapKey(tester, 'practice.exercise.${built.slotId}');
+        await built.practise(const Duration(seconds: 40));
         await tapKey(tester, 'practice.startFocus');
+        await built.practise(const Duration(minutes: 2, seconds: 25));
       },
     );
   });
@@ -617,6 +636,33 @@ void main() {
     );
   });
 
+  testWidgets('11 settings, system section', (tester) async {
+    final controller = SettingsController(_DemoSettings());
+    await controller.load();
+    addTearDown(controller.dispose);
+
+    await capture(
+      tester,
+      '11-settings-system',
+      SettingsScreen(
+        controller: controller,
+        dna: dna,
+        repositories: repositories,
+        system: SystemSection(
+          backup: deps.backup,
+          system: deps.system,
+          onDataReplaced: () async {},
+        ),
+      ),
+      fromTop: false,
+      after: (tester) => tester.scrollUntilVisible(
+        find.byKey(const Key('settings.system.delete')),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      ),
+    );
+  });
+
   // The same practice state under every theme. Only the theme changes: same
   // routine, same section, same exercise, same tempo, same progress.
   for (final theme in ThemeRegistry.all) {
@@ -628,7 +674,10 @@ void main() {
         PracticeScreen(controller: built.controller),
         themeId: theme.id,
         directory: 'themes/',
-        after: (tester) => tapKey(tester, 'practice.exercise.${built.slotId}'),
+        after: (tester) async {
+          await tapKey(tester, 'practice.exercise.${built.slotId}');
+          await built.practise(const Duration(minutes: 3, seconds: 12));
+        },
       );
     });
   }

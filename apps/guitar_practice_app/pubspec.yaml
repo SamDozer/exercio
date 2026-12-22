@@ -1,6 +1,6 @@
 name: guitar_practice_app
 description: Structured guitar practice application.
-version: 0.1.0
+version: 0.2.0+2
 publish_to: none
 
 environment:
@@ -39,6 +39,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Shown on the licence page in About.
+  assets:
+    - assets/fonts/licenses/
 
   # Theme fonts, bundled locally so the app stays fully offline. No runtime
   # font downloading. All are SIL OFL 1.1; licences live alongside the files
