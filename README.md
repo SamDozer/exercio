@@ -26,7 +26,7 @@ Android 7 or newer · 21 MB · no account · no ads · works offline
 | Almost any phone from 2017 or later | **[Exercio-arm64-v8a.apk](https://github.com/SamDozer/exercio/releases/latest/download/Exercio-arm64-v8a.apk)** (21 MB) |
 | An older 32-bit phone | [Exercio-armeabi-v7a.apk](https://github.com/SamDozer/exercio/releases/latest/download/Exercio-armeabi-v7a.apk) (19 MB) |
 | An emulator or x86 Chromebook | [Exercio-x86_64.apk](https://github.com/SamDozer/exercio/releases/latest/download/Exercio-x86_64.apk) (22 MB) |
-| Not sure | [Exercio-universal.apk](https://github.com/SamDozer/exercio/releases/latest/download/Exercio-universal.apk) (58 MB) |
+| Not sure | [Exercio-universal.apk](https://github.com/SamDozer/exercio/releases/latest/download/Exercio-universal.apk) (59 MB) |
 
 1. Open this page on your phone and tap the file.
 2. Open the downloaded file. Android asks you to allow installs from your browser, because the app isn't from the Play Store.
