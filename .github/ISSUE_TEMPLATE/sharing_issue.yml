@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Routine sharing is **planned for v0.2** and does not exist yet in
-        v0.1.0-beta.1. If you are on the beta and looking for it, that is why.
+        Routine sharing is **planned for v0.3** and does not exist yet. To move
+        all your data to another phone, use Settings > System > Export data.
 
         Use this template once sharing ships, or to report a problem with a
         development build of it.
