@@ -1,0 +1,3 @@
+- Exercio ora parla 15 lingue, con layout da destra a sinistra per arabo e persiano.
+- Segue il tuo telefono. Per scegliere un'altra lingua, apri Impostazioni > Lingua.
+- La ricerca degli argomenti funziona nella tua lingua e in inglese.

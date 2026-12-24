@@ -1,0 +1,24 @@
+Exercio adalah aplikasi latihan gitar gratis. Buat rutinitas, latih dengan timer dan metronom, dan lihat permainan Anda berubah dari waktu ke waktu. Berjalan tanpa internet dan tanpa akun.
+
+<b>Rutinitas</b>
+Bagi waktu latihan menjadi beberapa bagian, masing-masing dengan latihan dan durasinya. Pilih dari 161 topik dalam 15 kategori, atau tulis sendiri.
+
+<b>Guitar DNA</b>
+Jawab beberapa pertanyaan tentang gitar, permainan, inspirasi, dan waktu Anda. Pilih dari 52 gitaris atau ketik nama apa saja. Exercio menyarankan rutinitas yang cocok dan menjelaskan alasan setiap bagian. Semuanya bisa diubah sebelum disimpan.
+
+<b>Mode latihan</b>
+Satu timer untuk bagian, satu lagi untuk latihan yang sedang dikerjakan, dan bunyi saat target tercapai. Aplikasi tidak pernah memotong Anda.
+
+<b>Metronom</b>
+Enam paket suara. Tetap berbunyi saat layar terkunci dan punya temponya sendiri.
+
+<b>Peningkatan tempo</b>
+Tentukan BPM awal dan target. Setelah cukup banyak percobaan bersih, aplikasi menyarankan langkah berikutnya.
+
+<b>Riwayat</b>
+Setiap sesi dan percobaan, dengan penilaian, catatan, dan grafik tempo.
+
+<b>Data Anda</b>
+Ekspor semuanya ke satu file, impor di ponsel baru, atau hapus semuanya.
+
+Tanpa iklan, tanpa analitik, tanpa izin internet. Kode sumbernya ada di GitHub dengan lisensi MIT.

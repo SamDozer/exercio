@@ -1,0 +1,3 @@
+- Exercio kini berbicara dalam 15 bahasa, dengan tata letak kanan ke kiri untuk Arab dan Persia.
+- Bahasanya mengikuti ponselmu. Untuk bahasa lain, buka Pengaturan > Bahasa.
+- Pencarian topik berjalan dalam bahasamu dan bahasa Inggris.

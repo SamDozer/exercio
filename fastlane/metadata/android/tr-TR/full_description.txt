@@ -1,0 +1,24 @@
+Exercio, ücretsiz bir gitar çalışma uygulamasıdır. Bir rutin oluşturun, zamanlayıcı ve metronomla çalışın ve çalışınızın nasıl değiştiğini görün. İnternetsiz ve hesapsız çalışır.
+
+<b>Rutinler</b>
+Çalışma sürenizi, kendi egzersizleri ve süresi olan bölümlere ayırın. 15 kategorideki 161 konudan seçin ya da kendinizinkini yazın.
+
+<b>Guitar DNA</b>
+Gitarınız, çalışınız, etkilendiğiniz isimler ve zamanınız hakkında birkaç soruyu yanıtlayın. 52 gitaristten seçin ya da istediğiniz adı yazın. Exercio size uygun bir rutin önerir ve her bölümün nedenini açıklar. Kaydetmeden önce her şeyi değiştirebilirsiniz.
+
+<b>Çalışma modu</b>
+Bölüm için bir zamanlayıcı, üzerinde çalıştığınız egzersiz için bir ikincisi ve hedefe ulaşınca bir ses. Uygulama sizi asla kesmez.
+
+<b>Metronom</b>
+Altı ses paketi. Ekran kilitliyken de çalar ve kendi temposu vardır.
+
+<b>Tempo artışı</b>
+Başlangıç ve hedef BPM belirleyin. Yeterince temiz denemeden sonra uygulama bir sonraki adımı önerir.
+
+<b>Geçmiş</b>
+Puanlar, notlar ve tempo grafiğiyle her oturum ve her deneme.
+
+<b>Verileriniz</b>
+Her şeyi tek dosyaya aktarın, yeni telefonda içe aktarın ya da tamamen silin.
+
+Reklam yok, analiz yok, internet izni yok. Kaynak kodu MIT lisansıyla GitHub'da.

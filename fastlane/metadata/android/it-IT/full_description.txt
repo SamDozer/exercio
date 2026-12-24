@@ -1,0 +1,24 @@
+Exercio è un'app gratuita per studiare chitarra. Crea una routine, studiala con timer e metronomo e guarda come cambia il tuo modo di suonare. Funziona offline e senza account.
+
+<b>Routine</b>
+Dividi il tempo in sezioni, ognuna con i suoi esercizi e la sua durata. Scegli tra 161 argomenti in 15 categorie o scrivi i tuoi.
+
+<b>Guitar DNA</b>
+Rispondi ad alcune domande sulla tua chitarra, su come suoni, sulle tue influenze e sul tuo tempo. Scegli tra 52 chitarristi o scrivi un nome qualsiasi. Exercio propone una routine adatta e spiega il perché di ogni sezione. Puoi cambiare tutto prima di salvarla.
+
+<b>Modalità studio</b>
+Un timer per la sezione, un altro per l'esercizio su cui lavori e un suono quando raggiungi l'obiettivo. L'app non ti interrompe mai.
+
+<b>Metronomo</b>
+Sei pacchetti di suoni. Continua a schermo bloccato e ha un suo tempo.
+
+<b>Progressione del tempo</b>
+Imposta un BPM iniziale e uno obiettivo. Dopo abbastanza tentativi puliti, l'app suggerisce il passo successivo.
+
+<b>Cronologia</b>
+Ogni sessione e ogni tentativo, con valutazioni, note e grafico del tempo.
+
+<b>I tuoi dati</b>
+Esporta tutto in un file, importalo su un nuovo telefono o elimina tutto.
+
+Niente pubblicità, niente analisi, nessun permesso Internet. Il codice è su GitHub con licenza MIT.
