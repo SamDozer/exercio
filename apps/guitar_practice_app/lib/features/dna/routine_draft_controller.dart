@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/plain_error.dart';
 import '../routines/routine_repository_bundle.dart';
 
 /// Drives the editable routine draft.
@@ -52,6 +53,10 @@ class RoutineDraftController extends ChangeNotifier {
   bool get isSaving => _isSaving;
   String? get error => _error;
 
+  /// True once the player changed what the generator proposed.
+  bool get isEdited => _isEdited;
+  bool _isEdited = false;
+
   /// What the sections currently add up to. Shown against the requested
   /// length rather than silently corrected — the player may want 70 minutes.
   int get allocatedMinutes => _draft.allocatedMinutes;
@@ -69,8 +74,9 @@ class RoutineDraftController extends ChangeNotifier {
 
   void rename(String value) {
     final trimmed = value.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty || trimmed == _name) return;
     _name = trimmed;
+    _isEdited = true;
     _notify();
   }
 
@@ -78,6 +84,7 @@ class RoutineDraftController extends ChangeNotifier {
   void regenerate() {
     _draft = RoutineGenerator.generate(_profile);
     _name = _draft.name;
+    _isEdited = false;
     _error = null;
     _notify();
   }
@@ -168,56 +175,64 @@ class RoutineDraftController extends ChangeNotifier {
     _notify();
 
     try {
-      final nowUtc = _now();
-      final routine = await _content.saveSessionTemplate(
-        SessionTemplate(
-          id: '',
-          name: _name,
-          description: _profile.generatedSummary,
-          lifecycle: Lifecycle.initial(nowUtc),
-        ),
+      return await _repositories.atomically(_write);
+    } on Object catch (error, stack) {
+      _error = plainError(
+        'Could not save this routine. Nothing was changed.',
+        error,
+        stack,
       );
-
-      for (var i = 0; i < sections.length; i++) {
-        final draft = sections[i];
-        final section = await _content.saveSection(
-          SectionTemplate(
-            id: '',
-            sessionTemplateId: routine.id,
-            name: draft.name,
-            plannedDuration: Duration(minutes: draft.minutes),
-            position: i,
-            // Provenance only. Nothing branches on it.
-            catalogCategoryId: draft.categoryId,
-            catalogTopicId:
-                draft.topicIds.isEmpty ? null : draft.topicIds.first,
-            lifecycle: Lifecycle.initial(nowUtc),
-          ),
-        );
-
-        for (var j = 0; j < draft.topicIds.length; j++) {
-          final exercise = await _exerciseForTopic(draft.topicIds[j], nowUtc);
-          if (exercise == null) continue;
-          await _content.saveSlot(
-            ExerciseSlot(
-              id: '',
-              sectionTemplateId: section.id,
-              exerciseId: exercise.id,
-              position: j,
-              lifecycle: Lifecycle.initial(nowUtc),
-            ),
-          );
-        }
-      }
-
-      return routine.id;
-    } on Object catch (error) {
-      _error = 'Could not save this routine: $error';
       return null;
     } finally {
       _isSaving = false;
       _notify();
     }
+  }
+
+  Future<String> _write() async {
+    final nowUtc = _now();
+    final routine = await _content.saveSessionTemplate(
+      SessionTemplate(
+        id: '',
+        name: _name,
+        description: _profile.generatedSummary,
+        lifecycle: Lifecycle.initial(nowUtc),
+      ),
+    );
+
+    for (var i = 0; i < sections.length; i++) {
+      final draft = sections[i];
+      final section = await _content.saveSection(
+        SectionTemplate(
+          id: '',
+          sessionTemplateId: routine.id,
+          name: draft.name,
+          plannedDuration: Duration(minutes: draft.minutes),
+          position: i,
+          // Provenance only. Nothing branches on it.
+          catalogCategoryId: draft.categoryId,
+          catalogTopicId:
+              draft.topicIds.isEmpty ? null : draft.topicIds.first,
+          lifecycle: Lifecycle.initial(nowUtc),
+        ),
+      );
+
+      for (var j = 0; j < draft.topicIds.length; j++) {
+        final exercise = await _exerciseForTopic(draft.topicIds[j], nowUtc);
+        if (exercise == null) continue;
+        await _content.saveSlot(
+          ExerciseSlot(
+            id: '',
+            sectionTemplateId: section.id,
+            exerciseId: exercise.id,
+            position: j,
+            lifecycle: Lifecycle.initial(nowUtc),
+          ),
+        );
+      }
+    }
+
+    return routine.id;
   }
 
   /// Reuses the exercise already linked to a topic rather than creating a
@@ -251,6 +266,7 @@ class RoutineDraftController extends ChangeNotifier {
   }
 
   void _apply(List<DraftSection> next) {
+    _isEdited = true;
     _draft = RoutineDraft(
       name: _draft.name,
       sections: next,

@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/plain_error.dart';
 import 'routine_repository_bundle.dart';
 
 /// A section together with the exercises placed in it.
@@ -90,13 +93,18 @@ class RoutineEditorViewModel extends ChangeNotifier {
             exercisesById: byId,
           ),
       ];
-    } on Object catch (error) {
-      _error = 'Could not load routine: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not load routine.', error, stack);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
+  /// One past the highest, not the count: removing leaves a gap, and the count
+  /// would then land on a position still in use.
+  static int _after(Iterable<int> positions) =>
+      positions.fold(-1, math.max) + 1;
 
   // --- sections ------------------------------------------------------------
 
@@ -114,7 +122,7 @@ class RoutineEditorViewModel extends ChangeNotifier {
         name: name.trim(),
         plannedDuration: plannedDuration,
         // Appended at the end; explicit position, never creation order.
-        position: _sections.length,
+        position: _after(_sections.map((s) => s.section.position)),
         // Provenance only — where the suggestion came from. Nothing branches
         // on it, and null is perfectly normal.
         catalogCategoryId: catalogCategoryId,
@@ -254,7 +262,7 @@ class RoutineEditorViewModel extends ChangeNotifier {
         id: '',
         sectionTemplateId: sectionId,
         exerciseId: exerciseId,
-        position: section.slots.length,
+        position: _after(section.slots.map((slot) => slot.position)),
         lifecycle: Lifecycle.initial(nowUtc),
       ),
     );

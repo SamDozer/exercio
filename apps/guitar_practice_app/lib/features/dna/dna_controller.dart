@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/plain_error.dart';
+
 /// Owns the saved Guitar DNA profile.
 ///
 /// Deliberately small. It holds ONE optional profile and knows how to compute
@@ -56,8 +58,8 @@ class DnaController extends ChangeNotifier {
     _notify();
     try {
       _profile = await _repository.load();
-    } on Object catch (error) {
-      _error = 'Could not load your Guitar DNA: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not load your Guitar DNA.', error, stack);
       _profile = null;
     } finally {
       _isLoading = false;
@@ -73,8 +75,8 @@ class DnaController extends ChangeNotifier {
       _error = null;
       _notify();
       return profile;
-    } on Object catch (error) {
-      _error = 'Could not save your Guitar DNA: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not save your Guitar DNA.', error, stack);
       _notify();
       return null;
     }
@@ -102,8 +104,8 @@ class DnaController extends ChangeNotifier {
       await _repository.clear();
       _profile = null;
       _error = null;
-    } on Object catch (error) {
-      _error = 'Could not reset your Guitar DNA: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not reset your Guitar DNA.', error, stack);
     }
     _notify();
   }

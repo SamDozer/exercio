@@ -112,6 +112,7 @@ class AppDependencies {
           content: content,
           catalog: DriftCatalogRepository(database),
           recent: DriftRecentExerciseQuery(database),
+          atomically: database.transaction,
         ),
         settings: DriftSettingsRepository(database),
         content: content,

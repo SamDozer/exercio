@@ -382,6 +382,15 @@ class _TraitStep extends StatelessWidget {
                 ),
             ],
           ),
+          // Nothing is known about a typed name, so its traits are all it has.
+          if (selection.customName != null && selection.traitIds.isEmpty) ...[
+            SizedBox(height: v.spacing.sm),
+            Text(
+              "Pick at least one, or they won't change your routine.",
+              key: Key('dna.trait.${selection.inspirationId}.hint'),
+              style: v.typography.bodySmall.copyWith(color: v.colors.warning),
+            ),
+          ],
           SizedBox(height: v.spacing.lg),
         ],
       ],

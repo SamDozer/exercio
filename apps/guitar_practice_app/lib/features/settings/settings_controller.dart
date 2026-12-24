@@ -5,6 +5,7 @@ import 'package:practice_core/practice_core.dart';
 
 import '../../audio/metronome_sound_pack.dart';
 import '../../audio/practice_audio_binding.dart';
+import '../../runtime/plain_error.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_registry.dart';
@@ -78,11 +79,11 @@ class SettingsController extends ChangeNotifier {
     try {
       _settings = await _repository.load();
       _backgroundCues = await _deadlines.capability();
-    } on Object catch (error) {
+    } on Object catch (error, stack) {
       // Unreadable settings must not block practice. The product defaults are
       // the safe fallback, and manual completion is among them.
       _settings = const AppSettings();
-      _error = 'Settings could not be read: $error';
+      _error = plainError('Settings could not be read.', error, stack);
     } finally {
       _isLoading = false;
       _notify();
@@ -174,8 +175,8 @@ class SettingsController extends ChangeNotifier {
 
     try {
       await _repository.save(next);
-    } on Object catch (error) {
-      _error = 'Settings could not be saved: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Settings could not be saved.', error, stack);
       _notify();
     }
   }

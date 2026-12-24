@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/plain_error.dart';
 import 'routine_repository_bundle.dart';
 
 /// One routine as the list needs it: the template plus its derived total.
@@ -65,8 +66,8 @@ class RoutineListViewModel extends ChangeNotifier {
       }
 
       _routines = summaries;
-    } on Object catch (error) {
-      _error = 'Could not load routines: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not load routines.', error, stack);
       _routines = const [];
     } finally {
       _isLoading = false;
@@ -89,8 +90,8 @@ class RoutineListViewModel extends ChangeNotifier {
       );
       await load();
       return saved.id;
-    } on Object catch (error) {
-      _error = 'Could not create routine: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not create routine.', error, stack);
       notifyListeners();
       return null;
     }

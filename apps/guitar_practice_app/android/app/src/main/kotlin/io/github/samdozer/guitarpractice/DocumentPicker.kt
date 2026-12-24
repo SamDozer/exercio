@@ -74,11 +74,19 @@ class DocumentPicker(private val activity: Activity) {
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
         if (requestCode != REQUEST_SAVE && requestCode != REQUEST_OPEN) return false
-        val result = pending ?: return true
-        pending = null
-
         val saving = requestCode == REQUEST_SAVE
         val uri = data?.data
+        val result = pending
+        if (result == null) {
+            // Android closed the app while the picker was open. The text is
+            // gone, but the picker has already created the file.
+            if (saving && resultCode == Activity.RESULT_OK && uri != null) {
+                thread { deleteIfEmpty(uri) }
+            }
+            return true
+        }
+        pending = null
+
         if (resultCode != Activity.RESULT_OK || uri == null) {
             result.success(if (saving) false else null)
             return true
@@ -113,6 +121,17 @@ class DocumentPicker(private val activity: Activity) {
             throw error
         }
         return true
+    }
+
+    /** An empty backup looks like a safe copy. A file with content is kept. */
+    private fun deleteIfEmpty(uri: Uri) {
+        runCatching {
+            val isEmpty = activity.contentResolver.openInputStream(uri)
+                ?.use { it.read() < 0 } ?: false
+            if (isEmpty) {
+                DocumentsContract.deleteDocument(activity.contentResolver, uri)
+            }
+        }.onFailure { Log.w(TAG, "Empty file left behind", it) }
     }
 
     private fun read(uri: Uri): String {

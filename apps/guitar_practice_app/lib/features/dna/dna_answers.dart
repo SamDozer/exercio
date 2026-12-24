@@ -62,8 +62,16 @@ class DnaAnswers {
   /// A guitarist the app does not ship. Several may be added, each keeping the
   /// typed name, so the id carries the name to stay unique.
   void addCustomInspiration(String name) {
-    final trimmed = name.trim();
+    final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (trimmed.isEmpty || !canAddInspiration) return;
+
+    // One the app knows is chosen as itself, or its authored traits are lost.
+    for (final known in InspirationRegistry.all) {
+      if (known.displayName.toLowerCase() != trimmed.toLowerCase()) continue;
+      if (!hasInspiration(known.id)) toggleInspiration(known.id);
+      return;
+    }
+
     final id = '${InspirationSelection.customInspirationId}:'
         '${trimmed.toLowerCase()}';
     if (hasInspiration(id)) return;

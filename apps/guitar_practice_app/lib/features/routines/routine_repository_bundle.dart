@@ -10,6 +10,7 @@ class RoutineRepositories {
     required this.content,
     required this.catalog,
     this.recent,
+    this.atomically = _directly,
   });
 
   final ContentRepository content;
@@ -23,4 +24,11 @@ class RoutineRepositories {
   /// Optional: a picker without it simply offers no recents, which is what
   /// isolated editing tests want.
   final RecentExerciseQuery? recent;
+
+  /// Runs several writes as one: all of them happen, or none do.
+  ///
+  /// Without a database behind it, it simply runs them.
+  final Future<T> Function<T>(Future<T> Function() writes) atomically;
+
+  static Future<T> _directly<T>(Future<T> Function() writes) => writes();
 }
