@@ -419,7 +419,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bpmValue(int bpm) {
-    return '‎$bpm BPM';
+    return '‎$bpm BPM‏';
   }
 
   @override
@@ -1027,17 +1027,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String atTarget(int bpm) {
-    return 'وصلت للهدف: ‎$bpm BPM';
+    return 'وصلت للهدف: ‎$bpm BPM‏';
   }
 
   @override
   String readyFor(int bpm) {
-    return 'جاهز تنتقل إلى ‎$bpm BPM';
+    return 'جاهز تنتقل إلى ‎$bpm BPM‏';
   }
 
   @override
   String cleanOf(int n, int total, int bpm) {
-    return '$n من $total نظيفة على ‎$bpm BPM';
+    return '$n من $total نظيفة على ‎$bpm BPM‏';
   }
 
   @override
@@ -1171,17 +1171,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String targetReached(int bpm) {
-    return 'وصلت للهدف: ‎$bpm BPM';
+    return 'وصلت للهدف: ‎$bpm BPM‏';
   }
 
   @override
   String cleanNext(int n, int total, int bpm, int next) {
-    return '$n/$total نظيفة على $bpm · التالي ‎$next BPM';
+    return '$n/$total نظيفة على $bpm · التالي ‎$next BPM‏';
   }
 
   @override
   String cleanAt(int n, int total, int bpm) {
-    return '$n/$total نظيفة على ‎$bpm BPM';
+    return '$n/$total نظيفة على ‎$bpm BPM‏';
   }
 
   @override
@@ -1336,7 +1336,7 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'محاولة واحدة',
       zero: 'بدون محاولات',
     );
-    return '$_temp0، من $from إلى ‎$to BPM';
+    return '$_temp0، من $from إلى ‎$to BPM‏';
   }
 
   @override
@@ -1362,7 +1362,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String useBpm(int bpm) {
-    return 'استخدم ‎$bpm BPM';
+    return 'استخدم ‎$bpm BPM‏';
   }
 
   @override
@@ -1483,7 +1483,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String startsAt(int bpm) {
-    return 'البداية من ‎$bpm BPM';
+    return 'البداية من ‎$bpm BPM‏';
   }
 
   @override

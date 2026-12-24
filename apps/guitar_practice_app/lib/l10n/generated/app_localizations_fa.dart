@@ -418,7 +418,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String bpmValue(int bpm) {
-    return '‎$bpm BPM';
+    return '‎$bpm BPM‏';
   }
 
   @override
@@ -1009,17 +1009,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String atTarget(int bpm) {
-    return 'به هدف رسیدید: ‎$bpm BPM';
+    return 'به هدف رسیدید: ‎$bpm BPM‏';
   }
 
   @override
   String readyFor(int bpm) {
-    return 'آمادهٔ رفتن به ‎$bpm BPM';
+    return 'آمادهٔ رفتن به ‎$bpm BPM‏';
   }
 
   @override
   String cleanOf(int n, int total, int bpm) {
-    return '$n از $total تمیز در ‎$bpm BPM';
+    return '$n از $total تمیز در ‎$bpm BPM‏';
   }
 
   @override
@@ -1155,17 +1155,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String targetReached(int bpm) {
-    return 'به هدف رسیدید: ‎$bpm BPM';
+    return 'به هدف رسیدید: ‎$bpm BPM‏';
   }
 
   @override
   String cleanNext(int n, int total, int bpm, int next) {
-    return '$n/$total تمیز در $bpm · بعدی ‎$next BPM';
+    return '$n/$total تمیز در $bpm · بعدی ‎$next BPM‏';
   }
 
   @override
   String cleanAt(int n, int total, int bpm) {
-    return '$n/$total تمیز در ‎$bpm BPM';
+    return '$n/$total تمیز در ‎$bpm BPM‏';
   }
 
   @override
@@ -1308,7 +1308,7 @@ class AppLocalizationsFa extends AppLocalizations {
       other: '$n اجرا',
       one: '$n اجرا',
     );
-    return '$_temp0، از $from تا ‎$to BPM';
+    return '$_temp0، از $from تا ‎$to BPM‏';
   }
 
   @override
@@ -1334,7 +1334,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String useBpm(int bpm) {
-    return 'استفاده از ‎$bpm BPM';
+    return 'استفاده از ‎$bpm BPM‏';
   }
 
   @override
@@ -1444,7 +1444,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String startsAt(int bpm) {
-    return 'شروع از ‎$bpm BPM';
+    return 'شروع از ‎$bpm BPM‏';
   }
 
   @override

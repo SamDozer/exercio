@@ -122,6 +122,18 @@ void main() {
     );
   });
 
+  test('a tempo keeps its order and leaves the next number alone', () {
+    for (final language in ['ar', 'fa']) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      // Left-to-right mark, the tempo, right-to-left mark. Without the last
+      // one, "84 BPM · 5 min" shows the 5 on the wrong side of its unit.
+      const tempo = '\u200e84 BPM\u200f';
+      expect(l10n.bpmValue(84), tempo);
+      expect(l10n.useBpm(84), contains(tempo));
+      expect(l10n.startsAt(84), contains(tempo));
+    }
+  });
+
   test('fingerings keep their order in right-to-left text', () {
     for (final language in ['ar', 'fa']) {
       for (final text in kTerms[language]!.values) {
