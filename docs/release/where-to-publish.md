@@ -6,6 +6,8 @@ Store texts and images are ready in:
 - [`fastlane/metadata/android/en-US`](../../fastlane/metadata/android/en-US) — read automatically by F-Droid (`short_description.txt` is 71 chars; Uptodown caps short descriptions at 70).
 - [`docs/release/store-descriptions`](store-descriptions) — expanded store descriptions (HTML and plain text, both under 3,000 chars) and a 69-char short description.
 
+The same text in 14 more languages is in the other folders of [`fastlane/metadata/android`](../../fastlane/metadata/android), for stores that accept translations.
+
 Release files for v0.2.0 are on [GitHub Releases](https://github.com/SamDozer/exercio/releases/tag/v0.2.0).
 
 ## App stores

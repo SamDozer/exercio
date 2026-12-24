@@ -20,6 +20,7 @@ Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 - Right-to-left layout for Arabic and Persian
 - Topic search finds a topic by its name in your language or in English
 - The metronome notification and the example routine use your language
+- The README has a short version in each language, in `docs/readme/`
 
 ### Changed
 
