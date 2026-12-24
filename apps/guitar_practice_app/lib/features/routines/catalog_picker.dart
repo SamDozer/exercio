@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 
@@ -41,7 +42,8 @@ class CatalogChoice {
   bool get isCustom => customName != null && exerciseId == null;
 
   /// The name this choice would give a section or exercise.
-  String get name => customName ?? topic?.name ?? category?.name ?? '';
+  String get name =>
+      customName ?? currentL10n.term(topic?.name ?? category?.name ?? '');
 }
 
 /// Searchable recommendations, with typing anything as a first-class option.
@@ -188,6 +190,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
     if (widget.topicsOnly) {
       return CatalogSearch.searchTopics(
         _query,
+        translate: translatedName,
         // A typed query searches the whole catalog; an empty one stays in the
         // section's own category, which is the useful default.
         categoryId: _query.isEmpty ? _openCategory?.id : null,
@@ -196,7 +199,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
     if (_openCategory != null && _query.isEmpty) {
       return CatalogSearch.searchTopics('', categoryId: _openCategory!.id);
     }
-    return CatalogSearch.search(_query);
+    return CatalogSearch.search(_query, translate: translatedName);
   }
 
   /// The exercise rows to draw right now.
@@ -212,12 +215,13 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
     final showExpandControl =
         !_isSearching && !_loading && _recent.total > _collapsed;
 
-    final scope = _openCategory?.name;
+    final open = _openCategory;
+    final scope = open == null ? null : context.l10n.term(open.name);
     final recentLabel = _isSearching
-        ? 'Your exercises'
+        ? context.l10n.yourExercises
         : scope == null
-            ? 'Recent exercises'
-            : 'Recent in $scope';
+            ? context.l10n.recentExercises
+            : context.l10n.recentIn(scope);
 
     return SafeArea(
       child: Padding(
@@ -238,7 +242,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                         IconButton(
                           key: const Key('picker.back'),
                           icon: const Icon(Icons.arrow_back),
-                          tooltip: 'All categories',
+                          tooltip: context.l10n.allCategories,
                           onPressed: () {
                             setState(() {
                               _openCategory = null;
@@ -249,7 +253,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                         ),
                       Expanded(
                         child: Text(
-                          _openCategory?.name ?? widget.title,
+                          scope ?? widget.title,
                           style: v.typography.headingSmall,
                         ),
                       ),
@@ -258,7 +262,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                   if (_openCategory?.description != null) ...[
                     SizedBox(height: v.spacing.xs),
                     Text(
-                      _openCategory!.description!,
+                      context.l10n.term(_openCategory!.description!),
                       style: v.typography.bodySmall,
                     ),
                   ],
@@ -271,7 +275,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                     autofocus: false,
                     style: v.typography.bodyLarge,
                     decoration: InputDecoration(
-                      hintText: 'Search or type anything…',
+                      hintText: context.l10n.searchHint,
                       prefixIcon: const Icon(Icons.search),
                       labelStyle: v.typography.labelMedium,
                     ),
@@ -298,7 +302,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                         if (typed.isNotEmpty)
                           _PickerRow(
                             key: const Key('picker.custom'),
-                            label: 'Create "$typed"',
+                            label: context.l10n.createNamed(typed),
                             icon: Icons.add,
                             emphasised: true,
                             onTap: () =>
@@ -307,7 +311,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                         if (_openCategory != null && !widget.topicsOnly)
                           _PickerRow(
                             key: const Key('picker.useCategory'),
-                            label: 'Use ${_openCategory!.name} as section',
+                            label: context.l10n.useAsSection(context.l10n.term(_openCategory!.name)),
                             icon: Icons.folder_outlined,
                             emphasised: true,
                             onTap: () =>
@@ -337,7 +341,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                       child: Padding(
                         padding: EdgeInsets.all(v.spacing.md),
                         child: Text(
-                          'Nothing matches. Type a name to create your own.',
+                          context.l10n.nothingMatches,
                           style: v.typography.bodySmall,
                         ),
                       ),
@@ -370,8 +374,8 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
             sliver: SliverToBoxAdapter(
               child: _SectionLabel(
                 scope != null && _query.isEmpty
-                    ? 'Recommended for $scope'
-                    : 'Recommended',
+                    ? context.l10n.recommendedFor(scope)
+                    : context.l10n.recommended,
               ),
             ),
           ),
@@ -455,7 +459,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
         // implying it belongs to this category.
         detail: _openCategory == null || exercise.matchesCategory
             ? null
-            : 'From your other practice',
+            : context.l10n.fromOther,
         icon: Icons.history,
         onTap: () =>
             _choose(CatalogChoice.exercise(exercise.id, exercise.name)),
@@ -477,7 +481,7 @@ class _ExpandControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
-    final label = expanded ? 'Show less' : 'Show all $total';
+    final label = expanded ? context.l10n.showLess : context.l10n.showAll(total);
 
     return Semantics(
       button: true,

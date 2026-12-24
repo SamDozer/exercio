@@ -26,7 +26,7 @@ class ThemedProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final clamped = value.clamp(0.0, 1.0);
 
-    return switch (tokens.style) {
+    final bar = switch (tokens.style) {
       ProgressStyle.segmentedPixel => _Segmented(
           value: clamped,
           tokens: tokens,
@@ -63,6 +63,8 @@ class ThemedProgress extends StatelessWidget {
           radius: tokens.radius,
         ),
     };
+    // Time runs left to right in every language, as on any player.
+    return Directionality(textDirection: TextDirection.ltr, child: bar);
   }
 }
 

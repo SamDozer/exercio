@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
 
@@ -22,31 +23,29 @@ Future<LongRunChoice?> askAboutLongRun(
 
         return ChoiceDialog(
           key: const Key('longRun'),
-          title: 'This session ran long',
+          title: context.l10n.ranLong,
           body: [
             for (final section in sections)
               Text(
-                '${section.sectionNameSnapshot} was planned for '
-                '${formatDuration(section.plannedDuration)} and ran for '
-                '${formatDuration(section.activeDuration)}.',
+                context.l10n.ranLongDetail(section.sectionNameSnapshot, context.l10n.duration(section.plannedDuration), context.l10n.duration(section.activeDuration)),
                 style: v.typography.bodyMedium,
               ),
           ],
           choices: [
             PrimaryActionButton(
               key: const Key('longRun.planned'),
-              label: 'Use planned time',
+              label: context.l10n.usePlanned,
               onPressed: () => answer(LongRunChoice.planned),
             ),
             TextButton(
               key: const Key('longRun.full'),
               onPressed: () => answer(LongRunChoice.full),
-              child: Text('Keep full time', style: v.typography.labelLarge),
+              child: Text(context.l10n.keepFull, style: v.typography.labelLarge),
             ),
             TextButton(
               key: const Key('longRun.cancel'),
               onPressed: () => answer(null),
-              child: Text('Cancel', style: v.typography.labelMedium),
+              child: Text(context.l10n.cancel, style: v.typography.labelMedium),
             ),
           ],
         );

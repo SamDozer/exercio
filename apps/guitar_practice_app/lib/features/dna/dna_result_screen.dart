@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'widgets/dna_radar_chart.dart';
@@ -33,7 +34,7 @@ class DnaResultScreen extends StatelessWidget {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('Your Guitar DNA', style: v.typography.headingMedium),
+        title: Text(context.l10n.yourDna, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListView(
@@ -53,7 +54,7 @@ class DnaResultScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.auto_awesome),
                   label: Text(
-                    'Build my routine',
+                    context.l10n.buildRoutine,
                     style: v.typography.labelLarge
                         .copyWith(color: v.colors.onPrimary),
                   ),
@@ -65,7 +66,7 @@ class DnaResultScreen extends StatelessWidget {
                 key: const Key('dna.result.fine-tune'),
                 onPressed: onFineTune,
                 icon: const Icon(Icons.tune),
-                label: const Text('Fine-tune (optional)'),
+                label: Text(context.l10n.fineTuneOptional),
               ),
             ],
             if (onEditAnswers != null) ...[
@@ -73,7 +74,7 @@ class DnaResultScreen extends StatelessWidget {
               TextButton(
                 key: const Key('dna.result.edit'),
                 onPressed: onEditAnswers,
-                child: const Text('Change my answers'),
+                child: Text(context.l10n.changeMyAnswers),
               ),
             ],
           ],
@@ -95,18 +96,19 @@ class DnaResultCard extends StatelessWidget {
   final DnaResult result;
 
   /// The optional answers, so the player can see what a routine will use.
-  List<String> get _extras => [
-        if (profile.guitar != null) 'Guitar: ${profile.guitar!.label}',
-        if (profile.playedWith != null)
-          'Played with: ${profile.playedWith!.label}',
-        if (profile.practiceWay != null)
-          'How you practise: ${profile.practiceWay!.label}',
-        if (profile.problem != null)
-          'What goes wrong: ${profile.problem!.label}',
-        if (profile.comingUp != null) 'Coming up: ${profile.comingUp!.label}',
-        if (profile.currentSong != null) 'Song: ${profile.currentSong}',
-        if (profile.backAfterBreak) 'Hands: Back after a break',
-        if (profile.stretchesBother) 'Hands: No wide stretches',
+  List<String> _extras(AppLocalizations l) => [
+        if (profile.guitar case final guitar?)
+          l.answerGuitar(l.term(guitar.label)),
+        if (profile.playedWith case final playedWith?)
+          l.answerPlayedWith(l.term(playedWith.label)),
+        if (profile.practiceWay case final way?) l.answerWay(l.term(way.label)),
+        if (profile.problem case final problem?)
+          l.answerProblem(l.term(problem.label)),
+        if (profile.comingUp case final event?)
+          l.answerComingUp(l.term(event.label)),
+        if (profile.currentSong case final song?) l.answerSong(song),
+        if (profile.backAfterBreak) l.answerBreak,
+        if (profile.stretchesBother) l.answerStretches,
       ];
 
   @override
@@ -118,24 +120,26 @@ class DnaResultCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Your practice path', style: v.typography.labelMedium.copyWith(
+          Text(context.l10n.yourPath, style: v.typography.labelMedium.copyWith(
             color: v.colors.textSecondary,
           )),
           SizedBox(height: v.spacing.xs),
           Text(
-            result.pathName,
+            context.l10n.pathName(result.pathName),
             key: const Key('dna.result.path-name'),
             style: v.typography.headingLarge,
           ),
           SizedBox(height: v.spacing.sm),
-          Text(result.summary, style: v.typography.bodyMedium),
+          Text(context.l10n.pathSummaryOf(result), style: v.typography.bodyMedium),
 
           if (profile.inspirations.isNotEmpty) ...[
             SizedBox(height: v.spacing.md),
             Text(
-              'Shaped by ${profile.inspirations.map(
-                    DnaEngine.inspirationName,
-                  ).join(', ')}',
+              context.l10n.shapedBy(
+                profile.inspirations
+                    .map(DnaEngine.inspirationName)
+                    .join(context.l10n.listComma),
+              ),
               style: v.typography.bodySmall
                   .copyWith(color: v.colors.textSecondary),
             ),
@@ -154,8 +158,11 @@ class DnaResultCard extends StatelessWidget {
             children: [
               for (final dimension in DnaDimension.values)
                 Text(
-                  '${dimension.label}: '
-                  '${DnaResult.bandFor(result.dimensions[dimension] ?? 0)}',
+                  DnaRadarChart.describeOne(
+                    dimension,
+                    result.dimensions,
+                    context.l10n,
+                  ),
                   key: Key('dna.dimension.${dimension.name}'),
                   style: v.typography.bodySmall,
                 ),
@@ -164,13 +171,14 @@ class DnaResultCard extends StatelessWidget {
 
           SizedBox(height: v.spacing.md),
           Text(
-            '${profile.sessionDurationMinutes} minutes, '
-            '${profile.daysPerWeek} '
-            'day${profile.daysPerWeek == 1 ? '' : 's'} a week',
+            context.l10n.minutesAndDays(
+              profile.sessionDurationMinutes,
+              profile.daysPerWeek,
+            ),
             style: v.typography.bodySmall
                 .copyWith(color: v.colors.textSecondary),
           ),
-          for (final extra in _extras)
+          for (final extra in _extras(context.l10n))
             Padding(
               padding: EdgeInsets.only(top: v.spacing.xs),
               child: Text(

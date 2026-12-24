@@ -36,11 +36,20 @@ class CatalogResult {
 /// Small enough to scan directly: 15 categories and 161 topics is nothing, and
 /// an index would be more code than it saves.
 abstract final class CatalogSearch {
+  static String _asIs(String english) => english;
+
   /// Categories and topics matching [query], best matches first.
   ///
   /// An empty query returns every category, which is what the picker shows
   /// before the user types.
-  static List<CatalogResult> search(String query, {int limit = 60}) {
+  ///
+  /// With [translate], results are named by it and [query] matches both that
+  /// name and the English one.
+  static List<CatalogResult> search(
+    String query, {
+    int limit = 60,
+    String Function(String english) translate = _asIs,
+  }) {
     final needle = query.trim().toLowerCase();
 
     if (needle.isEmpty) {
@@ -49,7 +58,7 @@ abstract final class CatalogSearch {
           CatalogResult(
             kind: CatalogResultKind.category,
             id: category.id,
-            name: category.name,
+            name: translate(category.name),
           ),
       ];
     }
@@ -57,12 +66,15 @@ abstract final class CatalogSearch {
     final results = <CatalogResult>[];
     final ranks = <int>[];
 
-    void add(CatalogResult result, String haystack) {
-      final index = haystack.toLowerCase().indexOf(needle);
-      if (index < 0) return;
+    void add(CatalogResult result, String english) {
+      final found = [
+        result.name.toLowerCase().indexOf(needle),
+        english.toLowerCase().indexOf(needle),
+      ].where((index) => index >= 0);
+      if (found.isEmpty) return;
       // A name that starts with the query beats one that merely contains it.
       results.add(result);
-      ranks.add(index == 0 ? 0 : 1);
+      ranks.add(found.contains(0) ? 0 : 1);
     }
 
     for (final category in PracticeCatalog.categories) {
@@ -70,7 +82,7 @@ abstract final class CatalogSearch {
         CatalogResult(
           kind: CatalogResultKind.category,
           id: category.id,
-          name: category.name,
+          name: translate(category.name),
         ),
         category.name,
       );
@@ -82,9 +94,9 @@ abstract final class CatalogSearch {
         CatalogResult(
           kind: CatalogResultKind.topic,
           id: topic.id,
-          name: topic.name,
+          name: translate(topic.name),
           categoryId: topic.categoryId,
-          categoryName: category?.name,
+          categoryName: category == null ? null : translate(category.name),
         ),
         topic.name,
       );
@@ -114,6 +126,7 @@ abstract final class CatalogSearch {
     String query, {
     String? categoryId,
     int limit = 60,
+    String Function(String english) translate = _asIs,
   }) {
     final needle = query.trim().toLowerCase();
     final source = categoryId == null
@@ -122,7 +135,10 @@ abstract final class CatalogSearch {
 
     final matches = [
       for (final topic in source)
-        if (needle.isEmpty || topic.name.toLowerCase().contains(needle)) topic,
+        if (needle.isEmpty ||
+            topic.name.toLowerCase().contains(needle) ||
+            translate(topic.name).toLowerCase().contains(needle))
+          topic,
     ];
 
     return [
@@ -130,9 +146,9 @@ abstract final class CatalogSearch {
         CatalogResult(
           kind: CatalogResultKind.topic,
           id: topic.id,
-          name: topic.name,
+          name: translate(topic.name),
           categoryId: topic.categoryId,
-          categoryName: PracticeCatalog.categoryOf(topic)?.name,
+          categoryName: translate(PracticeCatalog.categoryOf(topic)?.name ?? ''),
         ),
     ];
   }

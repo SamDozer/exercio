@@ -6,6 +6,7 @@ import 'package:practice_audio_android/practice_audio_android.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 
+import '../l10n/l10n.dart';
 import '../audio/practice_audio_binding.dart';
 import '../features/practice/interrupted_session.dart';
 import '../features/routines/routine_repository_bundle.dart';
@@ -123,9 +124,15 @@ class AppDependencies {
         notes: DriftNotesRepository(database),
         progression: DriftProgressionQuery(database),
         audio: audioOverride ??
-            const PracticeAudioBinding(
-              metronome: AndroidMetronomeController(),
-              cuePlayer: AndroidCuePlayer(),
+            PracticeAudioBinding(
+              metronome: AndroidMetronomeController(
+                notificationWords: () => (
+                  title: currentL10n.metronome,
+                  playing: currentL10n.playing,
+                  stop: currentL10n.stop,
+                ),
+              ),
+              cuePlayer: const AndroidCuePlayer(),
             ),
         monotonic: monotonicOverride ?? PlatformMonotonicClock(),
         wall: wallOverride ?? const SystemWallClock(),

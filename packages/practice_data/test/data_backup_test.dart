@@ -177,6 +177,19 @@ void main() {
     });
   });
 
+  test('a backup from version 0.3.0, before languages, still imports',
+      () async {
+    final json = jsonDecode(await export()) as Map<String, Object?>;
+    json['schemaVersion'] = 7;
+    final tables = json['tables']! as Map<String, Object?>;
+    for (final row in tables['settings_rows']! as List) {
+      expect((row as Map).containsKey('language'), isTrue);
+      row.remove('language');
+    }
+    await backup.importJson(jsonEncode(json));
+    expect((await DriftSettingsRepository(db).load()).language, isNull);
+  });
+
   test('a backup from version 0.2.1, before the new questions, still imports',
       () async {
     final json = jsonDecode(await export()) as Map<String, Object?>;

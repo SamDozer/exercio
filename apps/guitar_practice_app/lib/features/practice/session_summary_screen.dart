@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'practice_screen.dart' show formatClock;
@@ -26,37 +27,37 @@ class SessionSummaryScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(height: v.spacing.xl),
-              Text('Session complete', style: v.typography.displayMedium),
+              Text(context.l10n.sessionComplete, style: v.typography.displayMedium),
               SizedBox(height: v.spacing.xs),
               Text(summary.routineName, style: v.typography.bodyLarge),
               SizedBox(height: v.spacing.xl),
 
               _SummaryRow(
                 key: const Key('summary.active'),
-                label: 'Practised',
+                label: context.l10n.practised,
                 value: formatClock(summary.activeDuration),
                 emphasise: true,
               ),
               _SummaryRow(
                 key: const Key('summary.paused'),
-                label: 'Paused',
+                label: context.l10n.paused,
                 value: formatClock(summary.pausedDuration),
               ),
               _SummaryRow(
                 key: const Key('summary.sections'),
-                label: 'Sections',
-                value: '${summary.sectionsVisited} of ${summary.sectionCount}',
+                label: context.l10n.sections,
+                value: context.l10n.visitedOf(summary.sectionsVisited, summary.sectionCount),
               ),
               _SummaryRow(
                 key: const Key('summary.attempts'),
-                label: 'Exercise attempts',
+                label: context.l10n.exerciseAttempts,
                 value: '${summary.attemptCount}',
               ),
 
               const Spacer(),
               PrimaryActionButton(
                 key: const Key('summary.done'),
-                label: 'Done',
+                label: context.l10n.done,
                 onPressed: () => Navigator.of(context).popUntil(
                   (route) => route.isFirst,
                 ),

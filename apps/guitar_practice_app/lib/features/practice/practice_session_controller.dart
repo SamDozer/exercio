@@ -6,6 +6,7 @@ import 'package:practice_audio_api/practice_audio_api.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/l10n.dart';
 import '../../audio/metronome_sound_pack.dart';
 import '../../audio/practice_audio_binding.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
@@ -614,7 +615,8 @@ class PracticeSessionController extends ChangeNotifier {
               attemptId: focus.attemptId ?? _uuid.v4(),
               exerciseId: focus.selectedExerciseId,
               slotId: focus.selectedSlotId,
-              exerciseName: focus.selectedExerciseName ?? 'Unknown exercise',
+              exerciseName: focus.selectedExerciseName ??
+                  currentL10n.term('Unknown exercise'),
               startedAtUtc: focus.startedAtUtc ?? atUtc,
               activeDuration: focus.activeAt(_now),
               pausedDuration: focus.pausedAt(_now),

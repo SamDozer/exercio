@@ -429,6 +429,9 @@ class SettingsRows extends Table {
   /// schema v4.
   TextColumn get practiceFields => text().nullable()();
 
+  /// The chosen language code. Null follows the phone. Added in schema v8.
+  TextColumn get language => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/discard_guard.dart';
 import '../routines/widgets/routine_widgets.dart';
@@ -111,12 +112,12 @@ class _FineTuneScreenState extends State<FineTuneScreen> {
 
     return DiscardGuard(
       dirty: _dirty,
-      title: 'Discard your changes?',
+      title: context.l10n.discardChanges,
       child: Scaffold(
         backgroundColor: v.colors.canvas,
         appBar: AppBar(
           backgroundColor: v.colors.surface,
-          title: Text('Fine-tune', style: v.typography.headingMedium),
+          title: Text(context.l10n.fineTune, style: v.typography.headingMedium),
         ),
         body: SafeArea(
           child: Column(
@@ -128,45 +129,45 @@ class _FineTuneScreenState extends State<FineTuneScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const DnaStepHeader(
-                        title: 'How do you want to practise?',
-                        subtitle: 'Everything on this page is optional. It '
-                            'changes new routines, not saved ones.',
+                      DnaStepHeader(
+                        title: context.l10n.wayQuestion,
+                        subtitle: context.l10n.wayDetail,
                       ),
                       tile(
                         'way.mix',
-                        'Mix it for me',
+                        context.l10n.wayMix,
                         selected: _answers.practiceWay == null,
                         onTap: () => _answers.practiceWay = null,
                       ),
                       for (final way in _answers.offeredWays)
                         tile(
                           'way.${way.name}',
-                          way.label,
-                          detail: '${way.description}\n${way.onRecord}',
+                          context.l10n.term(way.label),
+                          detail: '${context.l10n.term(way.description)}\n'
+                              '${context.l10n.term(way.onRecord)}',
                           selected: _answers.practiceWay == way,
                           onTap: () => _answers.practiceWay =
                               _answers.practiceWay == way ? null : way,
                         ),
-                      heading('What usually goes wrong?'),
+                      heading(context.l10n.problemQuestion),
                       for (final problem in PracticeProblem.values)
                         tile(
                           'problem.${problem.name}',
-                          problem.label,
+                          context.l10n.term(problem.label),
                           selected: _answers.problem == problem,
                           onTap: () => _answers.problem =
                               _answers.problem == problem ? null : problem,
                         ),
-                      heading('Is anything coming up?'),
+                      heading(context.l10n.comingUpQuestion),
                       for (final event in ComingUp.values)
                         tile(
                           'coming-up.${event.name}',
-                          event.label,
+                          context.l10n.term(event.label),
                           selected: _answers.comingUp == event,
                           onTap: () => _answers.comingUp =
                               _answers.comingUp == event ? null : event,
                         ),
-                      heading('Which song are you learning?'),
+                      heading(context.l10n.songQuestion),
                       TextField(
                         key: const Key('fine-tune.song'),
                         controller: _song,
@@ -174,30 +175,30 @@ class _FineTuneScreenState extends State<FineTuneScreen> {
                         textInputAction: TextInputAction.done,
                         onChanged: (_) => setState(() => _dirty = true),
                         decoration: InputDecoration(
-                          labelText: 'Song name',
+                          labelText: context.l10n.songName,
                           border: OutlineInputBorder(
                             borderRadius:
                                 BorderRadius.circular(v.shapes.inputRadius),
                           ),
                         ),
                       ),
-                      heading('How are your hands?'),
+                      heading(context.l10n.handsQuestion),
                       tile(
                         'hands.break',
-                        "I'm back after a break",
+                        context.l10n.handsBreak,
                         selected: _answers.backAfterBreak,
                         onTap: () =>
                             _answers.backAfterBreak = !_answers.backAfterBreak,
                       ),
                       tile(
                         'hands.stretches',
-                        'Wide stretches bother me',
+                        context.l10n.handsStretches,
                         selected: _answers.stretchesBother,
                         onTap: () => _answers.stretchesBother =
                             !_answers.stretchesBother,
                       ),
                       Text(
-                        'If playing hurts, stop and ask a doctor or a teacher.',
+                        context.l10n.handsPain,
                         style: v.typography.bodyMedium
                             .copyWith(color: v.colors.textSecondary),
                       ),
@@ -224,7 +225,7 @@ class _FineTuneScreenState extends State<FineTuneScreen> {
                       ),
                     PrimaryActionButton(
                       key: const Key('fine-tune.save'),
-                      label: 'Save',
+                      label: context.l10n.save,
                       icon: Icons.check,
                       onPressed: _isSaving ? null : _save,
                     ),

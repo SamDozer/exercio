@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../runtime/plain_error.dart';
 import 'routine_repository_bundle.dart';
 
@@ -29,7 +30,7 @@ class SectionWithSlots {
 
   /// The name to display for a slot, falling back if the exercise is gone.
   String exerciseName(ExerciseSlot slot) =>
-      exercisesById[slot.exerciseId]?.name ?? 'Removed exercise';
+      exercisesById[slot.exerciseId]?.name ?? currentL10n.term('Removed exercise');
 
   Exercise? exerciseFor(ExerciseSlot slot) => exercisesById[slot.exerciseId];
 }

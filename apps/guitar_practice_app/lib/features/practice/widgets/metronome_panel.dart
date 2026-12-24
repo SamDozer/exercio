@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../theme/theme_adapter.dart';
 import '../practice_session_controller.dart';
 
@@ -36,15 +37,15 @@ class MetronomePanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Metronome', style: v.typography.labelLarge),
+              Text(context.l10n.metronome, style: v.typography.labelLarge),
               const Spacer(),
               if (view.metronomeState == MetronomeState.starting)
-                Text('Starting…',
+                Text(context.l10n.starting,
                     key: const Key('practice.metronome.starting'),
                     style: v.typography.labelMedium),
               if (view.metronomeState == MetronomeState.failed)
                 Text(
-                  "Couldn't start",
+                  context.l10n.couldntStart,
                   key: const Key('practice.metronome.failed'),
                   style: v.typography.labelMedium
                       .copyWith(color: v.colors.failure),
@@ -57,12 +58,12 @@ class MetronomePanel extends StatelessWidget {
           Center(
             child: Semantics(
               container: true,
-              label: 'Metronome tempo',
-              value: '${view.metronomeBpm} beats per minute',
+              label: context.l10n.metronomeTempo,
+              value: context.l10n.bpmSpoken(view.metronomeBpm),
               enabled: enabled,
               excludeSemantics: true,
               child: Text(
-                '${view.metronomeBpm} BPM',
+                context.l10n.bpmValue(view.metronomeBpm),
                 key: const Key('practice.metronome.bpm'),
                 style: v.typography.numericLarge.copyWith(
                   color: enabled ? v.colors.textPrimary : v.colors.textDisabled,
@@ -73,20 +74,22 @@ class MetronomePanel extends StatelessWidget {
           if (locked)
             Center(
               child: Text(
-                'Locked during focus',
+                context.l10n.lockedFocus,
                 key: const Key('practice.metronome.locked'),
                 style: v.typography.bodySmall,
               ),
             ),
           SizedBox(height: v.spacing.sm),
 
-          // Three ways to the same value: minus, slider, plus.
+          // Three ways to the same value: minus, slider, plus. Slower stays on
+          // the left in every language.
           Row(
+            textDirection: TextDirection.ltr,
             children: [
               _HoldRepeatButton(
                 key: const Key('practice.metronome.down'),
                 icon: Icons.remove,
-                semanticLabel: 'Decrease metronome tempo',
+                semanticLabel: context.l10n.metronomeDown,
                 enabled: enabled,
                 onStep: () => controller.setMetronomeBpm(
                   view.metronomeBpm - 1,
@@ -105,7 +108,7 @@ class MetronomePanel extends StatelessWidget {
               _HoldRepeatButton(
                 key: const Key('practice.metronome.up'),
                 icon: Icons.add,
-                semanticLabel: 'Increase metronome tempo',
+                semanticLabel: context.l10n.metronomeUp,
                 enabled: enabled,
                 onStep: () => controller.setMetronomeBpm(
                   view.metronomeBpm + 1,
@@ -130,7 +133,7 @@ class MetronomePanel extends StatelessWidget {
                 key: const Key('practice.metronome.useSuggested'),
                 onPressed: controller.useSuggestedBpm,
                 child: Text(
-                  'Use ${view.suggestedBpm} BPM',
+                  context.l10n.useBpm(view.suggestedBpm!),
                   style:
                       v.typography.labelLarge.copyWith(color: v.colors.accent),
                 ),
@@ -149,14 +152,14 @@ class MetronomePanel extends StatelessWidget {
                   ? null
                   : controller.setMetronomeEnabled,
               title: Text(
-                view.metronomeEnabled ? 'On' : 'Off',
+                view.metronomeEnabled ? context.l10n.on : context.l10n.off,
                 style: v.typography.labelLarge,
               ),
             ),
           ),
           if (controller.metronomeError != null)
             Text(
-              controller.metronomeError!,
+              context.l10n.term(controller.metronomeError!),
               key: const Key('practice.metronome.error'),
               style: v.typography.bodySmall.copyWith(color: v.colors.failure),
             ),
@@ -182,8 +185,8 @@ class _BpmSlider extends StatelessWidget {
       child: Semantics(
         slider: true,
         enabled: enabled,
-        label: 'Metronome tempo',
-        value: '${controller.metronomeBpm} beats per minute',
+        label: context.l10n.metronomeTempo,
+        value: context.l10n.bpmSpoken(controller.metronomeBpm),
         child: SliderTheme(
           data: SliderTheme.of(context).copyWith(
             // Deliberately chunky: a thin slider is unusable mid-practice.
@@ -194,24 +197,27 @@ class _BpmSlider extends StatelessWidget {
             thumbColor: enabled ? v.colors.accent : v.colors.textDisabled,
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 24),
           ),
-          child: Slider(
-            key: const Key('practice.metronome.slider'),
-            min: MetronomeBpm.min.toDouble(),
-            max: MetronomeBpm.max.toDouble(),
-            // Integer BPM only, and the range the engine validates against.
-            divisions: MetronomeBpm.max - MetronomeBpm.min,
-            value: controller.metronomeBpm
-                .clamp(MetronomeBpm.min, MetronomeBpm.max)
-                .toDouble(),
-            // Live while dragging; the native update is coalesced.
-            onChanged: enabled
-                ? (value) => controller.setMetronomeBpm(value.round())
-                : null,
-            // The end of a drag is a boundary: push and persist for certain.
-            onChangeEnd: enabled
-                ? (value) =>
-                    controller.setMetronomeBpm(value.round(), commit: true)
-                : null,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Slider(
+              key: const Key('practice.metronome.slider'),
+              min: MetronomeBpm.min.toDouble(),
+              max: MetronomeBpm.max.toDouble(),
+              // Integer BPM only, and the range the engine validates against.
+              divisions: MetronomeBpm.max - MetronomeBpm.min,
+              value: controller.metronomeBpm
+                  .clamp(MetronomeBpm.min, MetronomeBpm.max)
+                  .toDouble(),
+              // Live while dragging; the native update is coalesced.
+              onChanged: enabled
+                  ? (value) => controller.setMetronomeBpm(value.round())
+                  : null,
+              // The end of a drag is a boundary: push and persist for certain.
+              onChangeEnd: enabled
+                  ? (value) =>
+                      controller.setMetronomeBpm(value.round(), commit: true)
+                  : null,
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import 'catalog_picker.dart';
 import 'routine_editor_view_model.dart';
@@ -52,7 +53,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _addSection() async {
     final choice = await showCatalogPicker(
       context,
-      title: 'Add section',
+      title: context.l10n.addSection,
     );
     if (choice == null || !mounted) return;
 
@@ -87,14 +88,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     switch (action) {
       case _TopicPlacement.intoNewCategorySection:
         final section = await _createSection(
-          name: category!.name,
+          name: context.l10n.term(category!.name),
           catalogCategoryId: category.id,
         );
         if (section != null) await _addTopicExercise(section.id, topic);
 
       case _TopicPlacement.asItsOwnSection:
         await _createSection(
-          name: topic.name,
+          name: context.l10n.term(topic.name),
           catalogCategoryId: category?.id,
           catalogTopicId: topic.id,
         );
@@ -136,27 +137,27 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.all(v.spacing.md),
-                child: Text(topic.name, style: v.typography.headingSmall),
+                child: Text(context.l10n.term(topic.name), style: v.typography.headingSmall),
               ),
               if (existing.isNotEmpty)
                 option(
-                  'Add to "${existing.first.name}"',
-                  'Keeps your existing section',
+                  context.l10n.placementAddTo(existing.first.name),
+                  context.l10n.placementAddToDetail,
                   _TopicPlacement.intoExistingSection,
                   const Key('placement.existing'),
                 ),
               if (category != null)
                 option(
                   existing.isEmpty
-                      ? 'Section: ${category.name}, exercise: ${topic.name}'
-                      : 'Create another "${category.name}" section',
-                  'Keeps the category as the section',
+                      ? context.l10n.placementBoth(context.l10n.term(category.name), context.l10n.term(topic.name))
+                      : context.l10n.placementAnother(context.l10n.term(category.name)),
+                  context.l10n.placementBothDetail,
                   _TopicPlacement.intoNewCategorySection,
                   const Key('placement.category'),
                 ),
               option(
-                'Use "${topic.name}" as the section',
-                'The topic becomes the section itself',
+                context.l10n.placementTopic(context.l10n.term(topic.name)),
+                context.l10n.placementTopicDetail,
                 _TopicPlacement.asItsOwnSection,
                 const Key('placement.topic'),
               ),
@@ -175,12 +176,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   }) async {
     final minutes = await promptForText(
       context,
-      title: 'How long?',
-      label: 'Minutes',
+      title: context.l10n.howLong,
+      label: context.l10n.minutes,
       initialValue: '10',
       keyboardType: TextInputType.number,
       validator: RoutineValidation.durationMinutes,
-      confirmLabel: 'Add',
+      confirmLabel: context.l10n.add,
     );
     if (minutes == null) return null;
 
@@ -196,7 +197,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _addTopicExercise(String sectionId, PracticeTopic topic) async {
     final exercise = await _model.exerciseForTopic(
       topicId: topic.id,
-      name: topic.name,
+      name: context.l10n.term(topic.name),
       nowUtc: _now,
     );
     if (exercise == null) return;
@@ -211,8 +212,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _renameSection(SectionWithSlots section) async {
     final name = await promptForText(
       context,
-      title: 'Rename section',
-      label: 'Section name',
+      title: context.l10n.renameSection,
+      label: context.l10n.sectionName,
       initialValue: section.name,
       validator: RoutineValidation.sectionName,
     );
@@ -223,8 +224,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _editDuration(SectionWithSlots section) async {
     final minutes = await promptForText(
       context,
-      title: 'Section length',
-      label: 'Minutes',
+      title: context.l10n.sectionLength,
+      label: context.l10n.minutes,
       initialValue: '${section.plannedDuration.inMinutes}',
       keyboardType: TextInputType.number,
       validator: RoutineValidation.durationMinutes,
@@ -240,9 +241,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _deleteSection(SectionWithSlots section) async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete section?',
-      message: '"${section.name}" and its exercises will be removed from this '
-          'routine.',
+      title: context.l10n.deleteSectionTitle,
+      message: context.l10n.deleteSectionMessage(section.name),
     );
     if (!confirmed) return;
     await _model.deleteSection(section.id, _now);
@@ -262,9 +262,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Removed $name'),
+          content: Text(context.l10n.removedName(name)),
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.l10n.undo,
             onPressed: () => _model.restoreSlot(slot, _now),
           ),
         ),
@@ -274,7 +274,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _addExercise(SectionWithSlots section) async {
     final choice = await showCatalogPicker(
       context,
-      title: 'Add exercise',
+      title: context.l10n.addExercise,
       // A classified section recommends its own topics first; an unclassified
       // one searches all 161.
       scopeCategoryId: section.section.catalogCategoryId,
@@ -364,7 +364,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         title: ListenableBuilder(
           listenable: _model,
           builder: (context, _) => Text(
-            _model.routine?.name ?? 'Routine',
+            _model.routine?.name ?? context.l10n.addRoutine,
             style: v.typography.headingMedium,
           ),
         ),
@@ -377,10 +377,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (_model.isMissing) {
-              return const EmptyState(
+              return EmptyState(
                 key: Key('editor.missing'),
-                title: 'Routine not found',
-                message: 'It may have been deleted on another screen.',
+                title: context.l10n.routineMissing,
+                message: context.l10n.routineMissingDetail,
               );
             }
 
@@ -391,11 +391,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   child: _model.sections.isEmpty
                       ? EmptyState(
                           key: const Key('editor.empty'),
-                          title: 'No sections yet',
-                          message: 'Add a section to start shaping this '
-                              'routine.',
+                          title: context.l10n.noSections,
+                          message: context.l10n.noSectionsDetail,
                           action: PrimaryActionButton(
-                            label: 'Add section',
+                            label: context.l10n.addSection,
                             icon: Icons.add,
                             onPressed: _addSection,
                           ),
@@ -441,7 +440,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         foregroundColor: v.colors.onPrimary,
         icon: const Icon(Icons.add),
         label: Text(
-          'Section',
+          context.l10n.addSectionShort,
           style: v.typography.labelLarge.copyWith(color: v.colors.onPrimary),
         ),
       ),
@@ -466,7 +465,7 @@ class _TotalBar extends StatelessWidget {
         vertical: v.spacing.sm,
       ),
       child: Text(
-        'Total ${formatDuration(total)}',
+        context.l10n.totalTime(context.l10n.duration(total)),
         style: v.typography.labelLarge,
       ),
     );
@@ -514,7 +513,7 @@ class _SectionCard extends StatelessWidget {
                 ReorderableDragStartListener(
                   index: index,
                   child: Padding(
-                    padding: EdgeInsets.only(right: v.spacing.sm),
+                    padding: EdgeInsetsDirectional.only(end: v.spacing.sm),
                     child: Icon(
                       Icons.drag_handle,
                       color: v.colors.textSecondary,
@@ -536,7 +535,7 @@ class _SectionCard extends StatelessWidget {
                     alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(horizontal: v.spacing.sm),
                     child: Text(
-                      formatDuration(section.plannedDuration),
+                      context.l10n.duration(section.plannedDuration),
                       style: v.typography.numericMedium,
                     ),
                   ),
@@ -550,12 +549,12 @@ class _SectionCard extends StatelessWidget {
                     if (value == 'delete') onDelete();
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'rename', child: Text('Rename')),
-                    const PopupMenuItem(
+                    PopupMenuItem(value: 'rename', child: Text(context.l10n.rename)),
+                    PopupMenuItem(
                       value: 'duration',
-                      child: Text('Change length'),
+                      child: Text(context.l10n.changeLength),
                     ),
-                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    PopupMenuItem(value: 'delete', child: Text(context.l10n.delete)),
                   ],
                 ),
               ],
@@ -588,7 +587,7 @@ class _SectionCard extends StatelessWidget {
               Text(
                 // Timed practice with no named exercise is a valid way to use
                 // a section, so this states the situation without nagging.
-                'No exercises — this section runs on its timer alone.',
+                context.l10n.noExercises,
                 key: Key('section.noExercises.${section.id}'),
                 style: v.typography.bodySmall,
               ),
@@ -601,7 +600,7 @@ class _SectionCard extends StatelessWidget {
                 onPressed: onAddExercise,
                 icon: Icon(Icons.add, color: v.colors.accent, size: 20),
                 label: Text(
-                  'Add exercise',
+                  context.l10n.addExercise,
                   style: v.typography.labelLarge.copyWith(
                     color: v.colors.accent,
                   ),
@@ -641,11 +640,11 @@ class _SlotRow extends StatelessWidget {
         : resolveExerciseConfig(exercise: exercise!, slot: slot);
 
     final details = <String>[
-      if (config?.bpm != null) '${config!.bpm} BPM',
+      if (config?.bpm != null) context.l10n.bpmValue(config!.bpm!),
       if (config?.focusTargetDuration != null)
-        formatDuration(config!.focusTargetDuration!),
+        context.l10n.duration(config!.focusTargetDuration!),
       if (config?.tuningLabel != null) config!.tuningLabel!,
-      if (config?.progression != null) 'Progression',
+      if (config?.progression != null) context.l10n.progression,
     ];
 
     return InkWell(

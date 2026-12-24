@@ -1,0 +1,7 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+# A phone in a language Exercio doesn't have gets the first of these.
+preferred-supported-locales: [en]
+nullable-getter: false

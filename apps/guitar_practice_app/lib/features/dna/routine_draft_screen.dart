@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/discard_guard.dart';
 import '../routines/widgets/routine_widgets.dart';
@@ -29,7 +30,7 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
       final error = _controller.error;
       if (error != null) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error)));
+            .showSnackBar(SnackBar(content: Text(context.l10n.term(error))));
       }
       return;
     }
@@ -39,11 +40,11 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
   Future<void> _rename() async {
     final name = await promptForText(
       context,
-      title: 'Routine name',
-      label: 'Name',
+      title: context.l10n.routineName,
+      label: context.l10n.name,
       initialValue: _controller.name,
       validator: (value) =>
-          (value ?? '').trim().isEmpty ? 'Give the routine a name' : null,
+          (value ?? '').trim().isEmpty ? context.l10n.nameRequired : null,
     );
     if (name != null) _controller.rename(name);
   }
@@ -61,7 +62,7 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
     final choice = await _pickCategory(
       context,
       _controller.availableCategories,
-      title: 'Change section',
+      title: context.l10n.changeSection,
     );
     if (choice != null) _controller.changeCategory(index, choice);
   }
@@ -70,7 +71,7 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
     final choice = await _pickCategory(
       context,
       _controller.availableCategories,
-      title: 'Add section',
+      title: context.l10n.addSection,
     );
     if (choice != null) _controller.addSection(choice);
   }
@@ -95,25 +96,25 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
       builder: (context) {
         final v = context.practiceTheme.visual;
         return AlertDialog(
-          title: Text('Why ${section.name}?'),
+          title: Text(context.l10n.whyNamed(context.l10n.term(section.name))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (section.reasons.isEmpty)
-                const Text('You added this section yourself.')
+                Text(context.l10n.addedYourself)
               else
                 for (final reason in section.reasons)
                   Padding(
                     padding: EdgeInsets.only(bottom: v.spacing.xs),
-                    child: Text('${reason.source}: ${reason.detail}'),
+                    child: Text(context.l10n.reason(reason)),
                   ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: Text(context.l10n.close),
             ),
           ],
         );
@@ -132,20 +133,20 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
 
         return DiscardGuard(
           dirty: _controller.isEdited,
-          title: 'Discard this routine?',
+          title: context.l10n.discardRoutine,
           child: Scaffold(
             backgroundColor: v.colors.canvas,
             appBar: AppBar(
               backgroundColor: v.colors.surface,
               title: Text(
-                'Your routine',
+                context.l10n.yourRoutine,
                 style: v.typography.headingMedium,
               ),
               actions: [
                 IconButton(
                   key: const Key('draft.regenerate'),
                   icon: const Icon(Icons.refresh),
-                  tooltip: 'Regenerate',
+                  tooltip: context.l10n.regenerate,
                   onPressed: _controller.isSaving ? null : _controller.regenerate,
                 ),
               ],
@@ -162,11 +163,10 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
                   Expanded(
                     child: sections.isEmpty
                         ? EmptyState(
-                            title: 'Nothing left',
-                            message: 'Add a section, or regenerate to start '
-                                'again from your answers.',
+                            title: context.l10n.nothingLeft,
+                            message: context.l10n.nothingLeftDetail,
                             action: PrimaryActionButton(
-                              label: 'Regenerate',
+                              label: context.l10n.regenerate,
                               icon: Icons.refresh,
                               onPressed: _controller.regenerate,
                             ),
@@ -245,7 +245,7 @@ class _Header extends StatelessWidget {
               IconButton(
                 key: const Key('draft.rename'),
                 icon: const Icon(Icons.edit_outlined),
-                tooltip: 'Rename routine',
+                tooltip: context.l10n.renameRoutine,
                 onPressed: onRename,
               ),
             ],
@@ -254,8 +254,8 @@ class _Header extends StatelessWidget {
             // Stated, never enforced: an edited routine that no longer matches
             // the answer is the player's decision, not an error.
             matches
-                ? '$allocated minutes'
-                : '$allocated minutes · you said $requested',
+                ? context.l10n.minutesLong(allocated)
+                : context.l10n.minutesAsked(allocated, requested),
             key: const Key('draft.total'),
             style: v.typography.bodySmall.copyWith(
               color: matches ? v.colors.textSecondary : v.colors.warning,
@@ -293,7 +293,7 @@ class _DraftSectionCard extends StatelessWidget {
     final topics = [
       if (section.song != null) section.song!,
       for (final id in section.topicIds)
-        PracticeCatalog.findTopic(id)?.name ?? id,
+        context.l10n.term(PracticeCatalog.findTopic(id)?.name ?? id),
     ];
 
     return Padding(
@@ -307,17 +307,17 @@ class _DraftSectionCard extends StatelessWidget {
                 ReorderableDragStartListener(
                   index: index,
                   child: Padding(
-                    padding: EdgeInsets.only(right: v.spacing.sm),
+                    padding: EdgeInsetsDirectional.only(end: v.spacing.sm),
                     child: Icon(
                       Icons.drag_handle,
                       color: v.colors.textSecondary,
-                      semanticLabel: 'Reorder ${section.name}',
+                      semanticLabel: context.l10n.reorderNamed(context.l10n.term(section.name)),
                     ),
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    section.name,
+                    context.l10n.term(section.name),
                     key: Key('draft.section.${section.categoryId}'),
                     style: v.typography.headingSmall,
                   ),
@@ -325,7 +325,7 @@ class _DraftSectionCard extends StatelessWidget {
                 TextButton(
                   key: Key('draft.minutes.${section.categoryId}'),
                   onPressed: onEditMinutes,
-                  child: Text('${section.minutes} min'),
+                  child: Text(context.l10n.minutesShort(section.minutes)),
                 ),
                 PopupMenuButton<String>(
                   key: Key('draft.menu.${section.categoryId}'),
@@ -336,21 +336,21 @@ class _DraftSectionCard extends StatelessWidget {
                     'why' => onExplain(),
                     _ => onRemove(),
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'topics', child: Text('Change topics')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'topics', child: Text(context.l10n.changeTopics)),
                     PopupMenuItem(
                       value: 'category',
-                      child: Text('Change section'),
+                      child: Text(context.l10n.changeSection),
                     ),
-                    PopupMenuItem(value: 'why', child: Text('Why this?')),
-                    PopupMenuItem(value: 'remove', child: Text('Remove')),
+                    PopupMenuItem(value: 'why', child: Text(context.l10n.whyThis)),
+                    PopupMenuItem(value: 'remove', child: Text(context.l10n.remove)),
                   ],
                 ),
               ],
             ),
             SizedBox(height: v.spacing.xs),
             Text(
-              topics.isEmpty ? 'No topics chosen' : topics.join(' · '),
+              topics.isEmpty ? context.l10n.noTopics : topics.join(' · '),
               style: v.typography.bodySmall
                   .copyWith(color: v.colors.textSecondary),
             ),
@@ -358,7 +358,7 @@ class _DraftSectionCard extends StatelessWidget {
               SizedBox(height: v.spacing.xs),
               Text(
                 // As written: lowercasing it also lowercased guitarists' names.
-                '${section.reasons.first}',
+                context.l10n.reason(section.reasons.first),
                 style: v.typography.bodySmall
                     .copyWith(color: v.colors.textSecondary),
               ),
@@ -398,7 +398,7 @@ class _Actions extends StatelessWidget {
               key: const Key('draft.add-section'),
               onPressed: canAdd && !isSaving ? onAdd : null,
               icon: const Icon(Icons.add),
-              label: const Text('Add section'),
+              label: Text(context.l10n.addSection),
             ),
           ),
           SizedBox(width: v.spacing.sm),
@@ -413,7 +413,7 @@ class _Actions extends StatelessWidget {
                   foregroundColor: v.colors.onPrimary,
                 ),
                 child: Text(
-                  isSaving ? 'Saving…' : 'Save routine',
+                  isSaving ? context.l10n.saving : context.l10n.saveRoutine,
                   style: v.typography.labelLarge
                       .copyWith(color: v.colors.onPrimary),
                 ),
@@ -441,23 +441,23 @@ class _MinutesDialogState extends State<_MinutesDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Section length'),
+      title: Text(context.l10n.sectionLength),
       content: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
             key: const Key('draft.minutes.down'),
             icon: const Icon(Icons.remove),
-            tooltip: 'Shorter',
+            tooltip: context.l10n.shorter,
             onPressed: _minutes > 1
                 ? () => setState(() => _minutes--)
                 : null,
           ),
-          Text('$_minutes min', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.minutesShort(_minutes), style: Theme.of(context).textTheme.titleLarge),
           IconButton(
             key: const Key('draft.minutes.up'),
             icon: const Icon(Icons.add),
-            tooltip: 'Longer',
+            tooltip: context.l10n.longer,
             onPressed: _minutes < 240
                 ? () => setState(() => _minutes++)
                 : null,
@@ -467,12 +467,12 @@ class _MinutesDialogState extends State<_MinutesDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           key: const Key('draft.minutes.confirm'),
           onPressed: () => Navigator.of(context).pop(_minutes),
-          child: const Text('Set'),
+          child: Text(context.l10n.set),
         ),
       ],
     );
@@ -507,14 +507,14 @@ class _TopicSheetState extends State<_TopicSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Topics',
+                    context.l10n.topics,
                     style: v.typography.headingSmall,
                   ),
                 ),
                 TextButton(
                   key: const Key('draft.topics.done'),
                   onPressed: () => Navigator.of(context).pop(_selected),
-                  child: const Text('Done'),
+                  child: Text(context.l10n.done),
                 ),
               ],
             ),
@@ -528,7 +528,7 @@ class _TopicSheetState extends State<_TopicSheet> {
                 return CheckboxListTile(
                   key: Key('draft.topic.${topic.id}'),
                   value: _selected.contains(topic.id),
-                  title: Text(topic.name),
+                  title: Text(context.l10n.term(topic.name)),
                   onChanged: (checked) => setState(() {
                     checked ?? false
                         ? _selected.add(topic.id)
@@ -570,10 +570,10 @@ Future<String?> _pickCategory(
                   final category = categories[index];
                   return ListTile(
                     key: Key('draft.category.${category.id}'),
-                    title: Text(category.name),
+                    title: Text(context.l10n.term(category.name)),
                     subtitle: category.description == null
                         ? null
-                        : Text(category.description!),
+                        : Text(context.l10n.term(category.description!)),
                     onTap: () => Navigator.of(context).pop(category.id),
                   );
                 },

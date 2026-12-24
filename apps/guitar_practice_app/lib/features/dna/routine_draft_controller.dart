@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../runtime/plain_error.dart';
 import '../routines/routine_repository_bundle.dart';
 
@@ -18,7 +19,7 @@ class RoutineDraftController extends ChangeNotifier {
         _profile = profile,
         _now = now ?? (() => DateTime.now().toUtc()) {
     _draft = RoutineGenerator.generate(profile);
-    _name = _draft.name;
+    _name = currentL10n.pathName(_draft.name);
   }
 
   final RoutineRepositories _repositories;
@@ -83,7 +84,7 @@ class RoutineDraftController extends ChangeNotifier {
   /// Back to what the answers suggest, discarding every edit.
   void regenerate() {
     _draft = RoutineGenerator.generate(_profile);
-    _name = _draft.name;
+    _name = currentL10n.pathName(_draft.name);
     _isEdited = false;
     _error = null;
     _notify();
@@ -206,7 +207,7 @@ class RoutineDraftController extends ChangeNotifier {
         SectionTemplate(
           id: '',
           sessionTemplateId: routine.id,
-          name: draft.name,
+          name: currentL10n.term(draft.name),
           plannedDuration: Duration(minutes: draft.minutes),
           position: i,
           // Provenance only. Nothing branches on it.
@@ -284,7 +285,7 @@ class RoutineDraftController extends ChangeNotifier {
     final created = await _content.saveExercise(
       Exercise(
         id: '',
-        name: topic.name,
+        name: currentL10n.term(topic.name),
         lifecycle: Lifecycle.initial(nowUtc),
       ),
     );

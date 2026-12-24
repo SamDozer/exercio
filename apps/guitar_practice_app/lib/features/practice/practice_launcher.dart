@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/app_dependencies.dart';
 import '../../audio/metronome_sound_pack.dart';
 import '../../runtime/plain_error.dart';
@@ -29,7 +30,7 @@ Future<void> startPractice({
 
   if (!plan.isPractisable) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add a section before practising.')),
+      SnackBar(content: Text(context.l10n.addSectionFirst)),
     );
     return;
   }

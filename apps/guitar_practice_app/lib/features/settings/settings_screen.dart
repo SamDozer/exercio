@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../audio/metronome_sound_pack.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
 import '../../theme/practice_theme.dart';
@@ -10,6 +11,7 @@ import '../dna/dna_controller.dart';
 import '../dna/guitar_dna_settings.dart';
 import '../practice/practice_screen.dart' show formatClock;
 import '../routines/routine_repository_bundle.dart';
+import 'language_setting.dart';
 import 'settings_controller.dart';
 
 /// Settings.
@@ -47,7 +49,7 @@ class SettingsScreen extends StatelessWidget {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('Settings', style: v.typography.headingMedium),
+        title: Text(context.l10n.settings, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -59,7 +61,7 @@ class SettingsScreen extends StatelessWidget {
               // requesting frames even while the user is on another tab.
               return Center(
                 key: const Key('settings.loading'),
-                child: Text('Loading settings…', style: v.typography.bodyMedium),
+                child: Text(context.l10n.settingsLoading, style: v.typography.bodyMedium),
               );
             }
 
@@ -68,24 +70,29 @@ class SettingsScreen extends StatelessWidget {
               padding: EdgeInsets.all(v.spacing.md),
               children: [
                 if (controller.error != null)
-                  _ErrorNote(message: controller.error!),
+                  _ErrorNote(message: context.l10n.term(controller.error!)),
                 _SettingsSection(
-                  title: 'Theme',
+                  title: context.l10n.language,
+                  child: LanguageSetting(controller: controller),
+                ),
+                SizedBox(height: v.spacing.lg),
+                _SettingsSection(
+                  title: context.l10n.theme,
                   child: _ThemePicker(controller: controller),
                 ),
                 SizedBox(height: v.spacing.lg),
                 _SettingsSection(
-                  title: 'Practice fields',
+                  title: context.l10n.practiceFields,
                   child: _PracticeFieldsPicker(controller: controller),
                 ),
                 SizedBox(height: v.spacing.lg),
                 _SettingsSection(
-                  title: 'Metronome sound',
+                  title: context.l10n.metronomeSound,
                   child: _SoundPackPicker(controller: controller),
                 ),
                 SizedBox(height: v.spacing.lg),
                 _SettingsSection(
-                  title: 'Practice',
+                  title: context.l10n.practice,
                   child: Column(
                     children: [
                       _CompletionModePicker(controller: controller),
@@ -110,7 +117,7 @@ class SettingsScreen extends StatelessWidget {
                 ],
                 if (system != null) ...[
                   SizedBox(height: v.spacing.lg),
-                  _SettingsSection(title: 'System', child: system!),
+                  _SettingsSection(title: context.l10n.system, child: system!),
                 ],
                 SizedBox(height: v.spacing.xl),
               ],
@@ -220,7 +227,8 @@ class _ThemeOption extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${theme.displayName}. ${theme.branding.shortDescription}',
+      label: '${theme.displayName}. '
+          '${context.l10n.term(theme.branding.shortDescription)}',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(style.radius),
@@ -240,7 +248,7 @@ class _ThemeOption extends StatelessWidget {
                     Text(theme.displayName, style: v.typography.bodyLarge),
                     SizedBox(height: v.spacing.xs),
                     Text(
-                      theme.branding.shortDescription,
+                      context.l10n.term(theme.branding.shortDescription),
                       style: v.typography.bodySmall,
                     ),
                   ],
@@ -340,30 +348,30 @@ class _PracticeFieldsPicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          group('Tempo', [
-            toggle('targetBpm', 'Target BPM', fields.targetBpm,
+          group(context.l10n.tempo, [
+            toggle('targetBpm', context.l10n.targetBpm, fields.targetBpm,
                 (x) => fields.copyWith(targetBpm: x)),
-            toggle('currentBpm', 'Current BPM', fields.currentBpm,
+            toggle('currentBpm', context.l10n.currentBpm, fields.currentBpm,
                 (x) => fields.copyWith(currentBpm: x)),
-            toggle('progressGraph', 'Progress graph', fields.progressGraph,
+            toggle('progressGraph', context.l10n.progressGraph, fields.progressGraph,
                 (x) => fields.copyWith(progressGraph: x)),
-            toggle('streak', 'Streak', fields.streak,
+            toggle('streak', context.l10n.streak, fields.streak,
                 (x) => fields.copyWith(streak: x)),
           ]),
-          group('Exercise info', [
+          group(context.l10n.exerciseInfo, [
             // Difficulty, tags and video references are stored but nothing in
             // the app can enter them yet, so offering to show them would be a
             // switch that does nothing.
-            toggle('techniquesTrained', 'Techniques trained',
+            toggle('techniquesTrained', context.l10n.techniquesTrained,
                 fields.techniquesTrained,
                 (x) => fields.copyWith(techniquesTrained: x)),
           ]),
-          group('After practice', [
-            toggle('fatigueRating', 'Fatigue rating', fields.fatigueRating,
+          group(context.l10n.afterPractice, [
+            toggle('fatigueRating', context.l10n.fatigueRating, fields.fatigueRating,
                 (x) => fields.copyWith(fatigueRating: x)),
-            toggle('qualityScore', 'Quality score', fields.qualityScore,
+            toggle('qualityScore', context.l10n.qualityScore, fields.qualityScore,
                 (x) => fields.copyWith(qualityScore: x)),
-            toggle('outcomeRating', 'Clean / Shaky / Failed',
+            toggle('outcomeRating', context.l10n.outcomeRating,
                 fields.outcomeRating,
                 (x) => fields.copyWith(outcomeRating: x)),
           ]),
@@ -373,8 +381,7 @@ class _PracticeFieldsPicker extends StatelessWidget {
               child: Text(
                 // Stated, not prevented: the user may switch it off knowing
                 // what it costs.
-                'Tempo progression uses Clean / Shaky / Failed ratings. With '
-                'this off, attempts stay unrated and tempo will not advance.',
+                context.l10n.outcomeNote,
                 key: const Key('settings.outcomeNote'),
                 style: v.typography.bodySmall.copyWith(
                   color: v.colors.warning,
@@ -384,7 +391,7 @@ class _PracticeFieldsPicker extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(bottom: v.spacing.sm),
             child: Text(
-              'Hiding a field never deletes what you have already recorded.',
+              context.l10n.hidingNote,
               style: v.typography.bodySmall,
             ),
           ),
@@ -412,7 +419,8 @@ class _SoundPackPicker extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: pack.id == selectedId,
-              label: '${pack.displayName}. ${pack.description}',
+              label: '${pack.displayName}. '
+                  '${context.l10n.term(pack.description)}',
               child: InkWell(
                 key: Key('settings.soundPack.${pack.id}'),
                 onTap: () => controller.setSoundPack(pack.id),
@@ -434,7 +442,7 @@ class _SoundPackPicker extends StatelessWidget {
                             Text(pack.displayName,
                                 style: v.typography.bodyLarge),
                             SizedBox(height: v.spacing.xs),
-                            Text(pack.description,
+                            Text(context.l10n.term(pack.description),
                                 style: v.typography.bodySmall),
                           ],
                         ),
@@ -447,7 +455,7 @@ class _SoundPackPicker extends StatelessWidget {
                           key: Key('settings.soundPack.${pack.id}.preview'),
                           onPressed: () => controller.previewSoundPack(pack),
                           child: Text(
-                            'Preview',
+                            context.l10n.preview,
                             style: v.typography.labelMedium
                                 .copyWith(color: v.colors.accent),
                           ),
@@ -468,7 +476,7 @@ class _SoundPackPicker extends StatelessWidget {
             ),
           ),
         Text(
-          'Takes effect the next time the metronome starts.',
+          context.l10n.packNote,
           style: v.typography.bodySmall,
         ),
       ],
@@ -535,22 +543,21 @@ class _CompletionModePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Section completion', style: v.typography.labelLarge),
+        Text(context.l10n.sectionCompletion, style: v.typography.labelLarge),
         SizedBox(height: v.spacing.sm),
         option(
           mode: SectionCompletionMode.manual,
-          title: 'Manual',
+          title: context.l10n.manual,
           description:
-              'The cue sounds, the timer keeps running, and you press Next.',
+              context.l10n.manualDetail,
           icon: Icons.pan_tool_alt_outlined,
         ),
         SizedBox(height: v.spacing.sm),
         option(
           mode: SectionCompletionMode.autoAdvance,
-          title: 'Auto-advance',
+          title: context.l10n.autoAdvance,
           description:
-              'Moves on at the target — but never interrupts an attempt in '
-              'progress.',
+              context.l10n.autoAdvanceDetail,
           icon: Icons.fast_forward,
         ),
       ],
@@ -573,17 +580,17 @@ class _BackgroundCueRow extends StatelessWidget {
 
     final (String status, IconData icon, Color colour) = switch (capability) {
       DeadlineCapability.available => (
-          'On',
+          context.l10n.on,
           Icons.check_circle_outline,
           v.colors.success,
         ),
       DeadlineCapability.needsPermission => (
-          'Needs permission',
+          context.l10n.needsPermission,
           Icons.lock_outline,
           v.colors.warning,
         ),
       DeadlineCapability.unsupported => (
-          'Not available on this device',
+          context.l10n.notAvailable,
           Icons.info_outline,
           v.colors.textSecondary,
         ),
@@ -608,7 +615,7 @@ class _BackgroundCueRow extends StatelessWidget {
                   spacing: v.spacing.sm,
                   children: [
                     Text(
-                      'Background target cues',
+                      context.l10n.backgroundCues,
                       style: v.typography.labelLarge,
                     ),
                     Text(
@@ -629,12 +636,8 @@ class _BackgroundCueRow extends StatelessWidget {
             // permission — so with the metronome off, a locked-screen cue does
             // not sound late, it does not sound at all.
             capability == DeadlineCapability.available
-                ? 'Section and focus target sounds play even when the screen '
-                    'is locked.'
-                : 'Allow precise practice alerts so section and focus target '
-                    'sounds can play while the screen is locked. Without this, '
-                    'a locked screen may stay silent unless the metronome is '
-                    'running. Practice itself works either way.',
+                ? context.l10n.backgroundCuesOn
+                : context.l10n.backgroundCuesOff,
             style: v.typography.bodySmall,
           ),
           if (capability == DeadlineCapability.needsPermission) ...[
@@ -645,7 +648,7 @@ class _BackgroundCueRow extends StatelessWidget {
                 key: const Key('settings.backgroundCues.enable'),
                 onPressed: controller.requestBackgroundCueAccess,
                 child: Text(
-                  'Enable background target cues',
+                  context.l10n.backgroundCuesEnable,
                   style: v.typography.labelLarge.copyWith(
                     color: v.colors.accent,
                   ),
@@ -679,10 +682,9 @@ class _BreakReminderToggle extends StatelessWidget {
           value: fields.breakReminder,
           onChanged: (on) =>
               controller.setFields(fields.copyWith(breakReminder: on)),
-          title: Text('Suggest breaks', style: v.typography.labelLarge),
+          title: Text(context.l10n.suggestBreaks, style: v.typography.labelLarge),
           subtitle: Text(
-            'One quiet line after 45 minutes without a rest, or 25 if you '
-            'told Guitar DNA about your hands. It never stops the timer.',
+            context.l10n.suggestBreaksDetail,
             style: v.typography.bodySmall,
           ),
         ),
@@ -712,12 +714,11 @@ class _KeepAwakeToggle extends StatelessWidget {
           value: controller.keepScreenOn,
           onChanged: controller.setKeepScreenOn,
           title: Text(
-            'Keep screen awake during practice',
+            context.l10n.keepAwake,
             style: v.typography.labelLarge,
           ),
           subtitle: Text(
-            'Only while a session is running. Timing and audio are unaffected '
-            'either way.',
+            context.l10n.keepAwakeDetail,
             style: v.typography.bodySmall,
           ),
         ),

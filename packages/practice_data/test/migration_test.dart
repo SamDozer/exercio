@@ -11,11 +11,11 @@ import 'support/test_database.dart';
 
 /// A future schema version, used only to prove the migration mechanism still
 /// works for versions beyond the current one.
-class _V8Database extends PracticeDatabase {
-  _V8Database(super.e);
+class _V9Database extends PracticeDatabase {
+  _V9Database(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +77,9 @@ class _V8Database extends PracticeDatabase {
             }
           }
           if (from < 8) {
+            await m.addColumn(settingsRows, settingsRows.language);
+          }
+          if (from < 9) {
             await customStatement(
               'ALTER TABLE exercises ADD COLUMN migration_probe TEXT;',
             );
@@ -152,7 +155,7 @@ void main() {
     test('reports the current schema version', () async {
       final row =
           await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(row.read<int>('user_version'), 7);
+      expect(row.read<int>('user_version'), 8);
     });
 
     test('a fresh install gets the metronome defaults', () async {
@@ -194,7 +197,7 @@ void main() {
       final v2 = PracticeDatabase(NativeDatabase(file));
       final version =
           await v2.customSelect('PRAGMA user_version;').getSingle();
-      expect(version.read<int>('user_version'), 7, reason: 'upgrade ran');
+      expect(version.read<int>('user_version'), 8, reason: 'upgrade ran');
 
       // 3. Every pre-existing setting survived, and the new one defaulted.
       final settings = await DriftSettingsRepository(v2).load();
@@ -313,13 +316,13 @@ void main() {
       final sizeBefore = await file.length();
       expect(sizeBefore, greaterThan(0));
 
-      final v2 = _V8Database(NativeDatabase(file));
+      final v2 = _V9Database(NativeDatabase(file));
       await v2.customSelect('SELECT 1;').get();
       await v2.close();
 
       expect(await file.exists(), isTrue);
       final rows = await () async {
-        final reopened = _V8Database(NativeDatabase(file));
+        final reopened = _V9Database(NativeDatabase(file));
         final result = await reopened
             .customSelect('SELECT COUNT(*) AS c FROM exercises;')
             .getSingle();

@@ -104,6 +104,12 @@ class SettingsController extends ChangeNotifier {
     _notify();
   }
 
+  /// The chosen language code, or null to follow the phone.
+  String? get language => _settings.language;
+
+  Future<void> setLanguage(String? code) =>
+      _update(_settings.copyWith(language: () => code));
+
   Future<void> setThemeId(String themeId) =>
       _update(_settings.copyWith(themeId: themeId));
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/app_dependencies.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/tokens/component_tokens.dart';
 import '../../theme/theme_adapter.dart';
 import '../practice/practice_screen.dart' show formatClock;
 import '../routines/widgets/routine_widgets.dart';
-import 'history_screen.dart' show formatPracticeDate;
 import 'session_review_controller.dart';
 
 /// Reviews one recorded session: what was practised, how it went, what's next.
@@ -51,8 +51,8 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   Future<void> _editSessionNote() async {
     final text = await promptForText(
       context,
-      title: 'Session note',
-      label: 'How did the session go?',
+      title: context.l10n.sessionNote,
+      label: context.l10n.sessionNoteAsk,
       initialValue: _controller.note?.text ?? '',
     );
     if (text == null) return;
@@ -63,7 +63,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
     final text = await promptForText(
       context,
       title: attempt.name,
-      label: 'What did you practise?',
+      label: context.l10n.detailAsk,
       initialValue: attempt.detail?.text ?? '',
     );
     if (text == null) return;
@@ -73,8 +73,8 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   Future<void> _addObservation({ExerciseAttempt? attempt}) async {
     final text = await promptForText(
       context,
-      title: 'Observation',
-      label: 'What did you notice?',
+      title: context.l10n.observation,
+      label: context.l10n.observationAsk,
     );
     if (text == null || text.isEmpty) return;
     await _controller.addObservation(
@@ -87,9 +87,8 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   Future<void> _deleteObservation(Observation observation) async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete observation?',
-      message: 'The observation is removed from review. '
-          'Nothing you practised is affected.',
+      title: context.l10n.deleteObservation,
+      message: context.l10n.deleteObservationDetail,
     );
     if (!confirmed) return;
     await _controller.deleteObservation(observation.id, _nowUtc);
@@ -104,7 +103,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('Session review', style: v.typography.headingMedium),
+        title: Text(context.l10n.sessionReview, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -114,10 +113,10 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (_controller.isMissing) {
-              return const EmptyState(
+              return EmptyState(
                 key: Key('review.missing'),
-                title: 'Session not found',
-                message: 'This session is no longer available.',
+                title: context.l10n.sessionMissing,
+                message: context.l10n.sessionMissingDetail,
               );
             }
 
@@ -134,7 +133,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                 ),
                 SizedBox(height: v.spacing.lg),
 
-                _SectionHeader('Sections'),
+                _SectionHeader(context.l10n.sections),
                 for (final section in _controller.sections)
                   _SectionCard(
                     key: Key('review.section.${section.run.id}'),
@@ -149,20 +148,20 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
 
                 if (_controller.progressions.isNotEmpty) ...[
                   SizedBox(height: v.spacing.lg),
-                  _SectionHeader('Next time'),
+                  _SectionHeader(context.l10n.nextTime),
                   for (final progression in _controller.progressions)
                     _ProgressionCard(progression: progression),
                 ],
 
                 SizedBox(height: v.spacing.lg),
-                _SectionHeader('Notes'),
+                _SectionHeader(context.l10n.notes),
                 _NoteCard(
                   note: _controller.note,
                   onEdit: _editSessionNote,
                 ),
 
                 SizedBox(height: v.spacing.md),
-                _SectionHeader('Observations'),
+                _SectionHeader(context.l10n.observations),
                 for (final observation in _controller.observations)
                   _ObservationCard(
                     key: Key('review.observation.${observation.id}'),
@@ -172,7 +171,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                 SizedBox(height: v.spacing.sm),
                 PrimaryActionButton(
                   key: const Key('review.addObservation'),
-                  label: 'Add observation',
+                  label: context.l10n.addObservation,
                   icon: Icons.add,
                   onPressed: _addObservation,
                 ),
@@ -227,7 +226,7 @@ class _SummaryCard extends StatelessWidget {
           Text(run.templateNameSnapshot, style: v.typography.headingMedium),
           SizedBox(height: v.spacing.xs),
           Text(
-            formatPracticeDate(run.practiceLocalDate),
+            context.l10n.day(run.practiceLocalDate),
             style: v.typography.bodySmall,
           ),
           SizedBox(height: v.spacing.md),
@@ -331,7 +330,7 @@ class _SectionCard extends StatelessWidget {
             if (section.hasOverrun) ...[
               SizedBox(height: v.spacing.xs),
               Text(
-                'over by ${formatClock(section.overrun)}',
+                context.l10n.overBy(formatClock(section.overrun)),
                 style: v.typography.bodySmall.copyWith(
                   color: v.colors.warning,
                 ),
@@ -342,7 +341,7 @@ class _SectionCard extends StatelessWidget {
               Text(
                 // Sections stand alone; practising one without touching an
                 // exercise is a first-class outcome, not missing data.
-                'Section practice — no exercise attempts',
+                context.l10n.sectionPracticeOnly,
                 style: v.typography.bodySmall,
               ),
             ],
@@ -387,8 +386,8 @@ class _AttemptTile extends StatelessWidget {
 
     final facts = <String>[
       formatClock(a.activeDuration),
-      if (a.bpmUsed != null) '${a.bpmUsed} BPM',
-      if (a.targetBpm != null) 'target ${a.targetBpm}',
+      if (a.bpmUsed != null) context.l10n.bpmValue(a.bpmUsed!),
+      if (a.targetBpm != null) context.l10n.targetShort('${a.targetBpm}'),
       if (a.tuningSnapshot != null) a.tuningSnapshot!,
     ];
 
@@ -418,14 +417,14 @@ class _AttemptTile extends StatelessWidget {
               key: Key('review.attempt.${attempt.id}.detail'),
               onPressed: onEditDetail,
               child: Text(
-                attempt.detail == null ? 'Add detail' : 'Edit detail',
+                attempt.detail == null ? context.l10n.addDetail : context.l10n.editDetail,
                 style: v.typography.labelMedium,
               ),
             ),
             TextButton(
               key: Key('review.attempt.${attempt.id}.observe'),
               onPressed: onObserve,
-              child: Text('Observe', style: v.typography.labelMedium),
+              child: Text(context.l10n.observe, style: v.typography.labelMedium),
             ),
           ],
         ),
@@ -497,7 +496,7 @@ class _OutcomeChip extends StatelessWidget {
             ),
             SizedBox(width: v.spacing.xs),
             Text(
-              presentation.label,
+              context.l10n.term(presentation.label),
               style: v.typography.labelMedium.copyWith(
                 color: selected ? presentation.color : v.colors.textSecondary,
               ),
@@ -521,12 +520,11 @@ class _ProgressionCard extends StatelessWidget {
 
     final String status;
     if (state.atTarget) {
-      status = 'At target — ${state.currentBpm} BPM';
+      status = context.l10n.atTarget(state.currentBpm);
     } else if (state.readyToAdvance) {
-      status = 'Ready to move to ${state.recommendedNextBpm} BPM';
+      status = context.l10n.readyFor(state.recommendedNextBpm);
     } else {
-      status = '${state.consecutiveClean} of '
-          '${state.cleanAttemptsRequired} clean at ${state.currentBpm} BPM';
+      status = context.l10n.cleanOf(state.consecutiveClean, state.cleanAttemptsRequired, state.currentBpm);
     }
 
     return Padding(
@@ -551,7 +549,7 @@ class _ProgressionCard extends StatelessWidget {
               Text(
                 // Two placements of the same exercise are tracked separately;
                 // saying so stops the numbers from looking contradictory.
-                'this placement only',
+                context.l10n.placementOnly,
                 style: v.typography.bodySmall,
               ),
             ],
@@ -579,7 +577,7 @@ class _NoteCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              note?.text ?? 'Add a note about this session',
+              note?.text ?? context.l10n.addSessionNote,
               style: note == null
                   ? v.typography.bodyMedium
                       .copyWith(color: v.colors.textSecondary)
@@ -608,8 +606,11 @@ class _ObservationCard extends StatelessWidget {
     final v = context.practiceTheme.visual;
 
     final context_ = <String>[
-      observation.exerciseNameSnapshot,
-      if (observation.bpmAtTime != null) '${observation.bpmAtTime} BPM',
+      // Not about an exercise: the word 'Session', saved in English.
+      observation.exerciseAttemptId == null
+          ? context.l10n.term(observation.exerciseNameSnapshot)
+          : observation.exerciseNameSnapshot,
+      if (observation.bpmAtTime != null) context.l10n.bpmValue(observation.bpmAtTime!),
     ];
 
     return Padding(

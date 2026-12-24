@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'practice_plan.dart';
@@ -29,7 +30,7 @@ class SessionOverviewScreen extends StatelessWidget {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('Before you start', style: v.typography.headingMedium),
+        title: Text(context.l10n.beforeStart, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: Column(
@@ -41,9 +42,9 @@ class SessionOverviewScreen extends StatelessWidget {
                   Text(plan.routineName, style: v.typography.displayMedium),
                   SizedBox(height: v.spacing.xs),
                   Text(
-                    '${formatDuration(plan.plannedDuration)} planned · '
-                    '${plan.sections.length} section'
-                    '${plan.sections.length == 1 ? '' : 's'}',
+                    '${context.l10n.plannedTime(
+                      context.l10n.duration(plan.plannedDuration),
+                    )} · ${context.l10n.sectionCount(plan.sections.length)}',
                     style: v.typography.bodyMedium,
                   ),
                   SizedBox(height: v.spacing.sm),
@@ -60,8 +61,8 @@ class SessionOverviewScreen extends StatelessWidget {
                       SizedBox(width: v.spacing.xs),
                       Text(
                         completionMode == SectionCompletionMode.autoAdvance
-                            ? 'Sections advance automatically'
-                            : 'You advance sections yourself',
+                            ? context.l10n.advanceAuto
+                            : context.l10n.advanceManual,
                         style: v.typography.bodySmall,
                       ),
                     ],
@@ -81,7 +82,7 @@ class SessionOverviewScreen extends StatelessWidget {
               padding: EdgeInsets.all(v.spacing.md),
               child: PrimaryActionButton(
                 key: const Key('overview.start'),
-                label: 'Start session',
+                label: context.l10n.startSession,
                 icon: Icons.play_arrow,
                 onPressed: plan.isPractisable ? onStart : null,
               ),
@@ -123,15 +124,14 @@ class _SectionRow extends StatelessWidget {
                   Text(name, style: v.typography.headingSmall),
                   if (exerciseCount > 0)
                     Text(
-                      '$exerciseCount exercise'
-                      '${exerciseCount == 1 ? '' : 's'}',
+                      context.l10n.exerciseCount(exerciseCount),
                       style: v.typography.bodySmall,
                     ),
                 ],
               ),
             ),
             Text(
-              formatDuration(duration),
+              context.l10n.duration(duration),
               style: v.typography.numericMedium,
             ),
           ],

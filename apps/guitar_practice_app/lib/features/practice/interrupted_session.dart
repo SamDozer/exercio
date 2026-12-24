@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
-import '../history/history_screen.dart' show formatPracticeDate;
 import '../routines/widgets/routine_widgets.dart';
 import 'long_run_dialog.dart';
 import 'practice_launcher.dart';
@@ -122,10 +122,9 @@ Future<void> offerInterruptedSession({
       case _Choice.discard:
         final confirmed = await confirmDestructive(
           context,
-          title: 'Discard this session?',
-          message: 'The practice in it will not appear in History. '
-              "This can't be undone.",
-          confirmLabel: 'Discard',
+          title: context.l10n.discardSession,
+          message: context.l10n.discardSessionDetail,
+          confirmLabel: context.l10n.discard,
         );
         if (confirmed) return dependencies.activeSessions.clear();
       case null:
@@ -155,22 +154,22 @@ Future<_Choice?> _ask(
         canPop: false,
         child: ChoiceDialog(
           key: const Key('interrupted'),
-          title: 'Your session was interrupted',
+          title: context.l10n.interrupted,
           body: [
             Text(session.routineName, style: v.typography.bodyLarge),
             SizedBox(height: v.spacing.xs),
             Text(
               [
-                formatDuration(session.activeDuration),
+                context.l10n.duration(session.activeDuration),
                 if (count > 0) '$count ${count == 1 ? 'exercise' : 'exercises'}',
-                formatSavedAt(session, nowUtc),
+                formatSavedAt(session, nowUtc, context.l10n),
               ].join(' · '),
               style: v.typography.bodyMedium,
             ),
             if (saveFailed) ...[
               SizedBox(height: v.spacing.sm),
               Text(
-                "This session couldn't be saved. It is still here.",
+                context.l10n.interruptedNotSaved,
                 style: v.typography.bodyMedium
                     .copyWith(color: v.colors.failure),
               ),
@@ -180,19 +179,19 @@ Future<_Choice?> _ask(
             if (canContinue)
               PrimaryActionButton(
                 key: const Key('interrupted.continue'),
-                label: 'Continue',
+                label: context.l10n.continueLabel,
                 onPressed: () => answer(_Choice.resume),
               ),
             TextButton(
               key: const Key('interrupted.finish'),
               onPressed: () => answer(_Choice.finish),
-              child: Text('Save and finish', style: v.typography.labelLarge),
+              child: Text(context.l10n.saveAndFinish, style: v.typography.labelLarge),
             ),
             TextButton(
               key: const Key('interrupted.discard'),
               onPressed: () => answer(_Choice.discard),
               child: Text(
-                'Discard',
+                context.l10n.discard,
                 style: v.typography.labelLarge
                     .copyWith(color: v.colors.failure),
               ),
@@ -206,20 +205,25 @@ Future<_Choice?> _ask(
 
 /// When the session was last saved, in the player's own local time.
 @visibleForTesting
-String formatSavedAt(ActiveSession session, DateTime nowUtc) {
+String formatSavedAt(
+  ActiveSession session,
+  DateTime nowUtc, [
+  AppLocalizations? l10n,
+]) {
+  final l = l10n ?? currentL10n;
   final offset = Duration(minutes: session.timezoneOffsetMinutes);
   final saved = session.savedAtUtc.add(offset);
   final now = nowUtc.add(offset);
   final day = DateTime.utc(saved.year, saved.month, saved.day);
   final today = DateTime.utc(now.year, now.month, now.day);
 
-  final name = switch (today.difference(day).inDays) {
-    0 => 'today',
-    1 => 'yesterday',
-    _ => formatPracticeDate(day),
-  };
   String two(int value) => value.toString().padLeft(2, '0');
-  return '$name at ${two(saved.hour)}:${two(saved.minute)}';
+  final time = '${two(saved.hour)}:${two(saved.minute)}';
+  return switch (today.difference(day).inDays) {
+    0 => l.todayAt(time),
+    1 => l.yesterdayAt(time),
+    _ => l.dayAt(l.day(day), time),
+  };
 }
 
 enum _Finish { done, cancelled, failed }
@@ -274,18 +278,17 @@ Future<void> _sayUnreadable(BuildContext context) => showDialog<void>(
           backgroundColor: v.components.dialog.background,
           scrollable: true,
           title: Text(
-            'Your last session was interrupted',
+            context.l10n.interruptedLast,
             style: v.typography.headingSmall,
           ),
           content: Text(
-            "Exercio couldn't read what was saved of it, so it can't be "
-            'continued. Your history is not affected.',
+            context.l10n.interruptedUnreadable,
             style: v.typography.bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text('OK', style: v.typography.labelLarge),
+              child: Text(context.l10n.ok, style: v.typography.labelLarge),
             ),
           ],
         );

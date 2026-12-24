@@ -161,6 +161,9 @@ class PracticeAudioAndroidPlugin :
         // a noise — refusing to start the metronome as well would turn a
         // backgrounding restriction into a silent metronome in the user's
         // hands.
+        call.argument<Map<String, String>>("notification")?.let {
+            MetronomeService.words = it
+        }
         MetronomeEngine.foregroundService = MetronomeService.start(context)
         MetronomeEngine.start(context, bpm, pattern, regular, accented)
         askToShowNotification()

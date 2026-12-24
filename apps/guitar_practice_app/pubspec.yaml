@@ -17,6 +17,10 @@ dependencies:
   url_launcher: ^6.3.2
   flutter:
     sdk: flutter
+  # Translations, plurals and dates. Both first-party and offline.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   practice_core: ^0.1.0
   practice_data: ^0.1.0
   practice_audio_api: ^0.1.0
@@ -41,6 +45,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Builds lib/l10n/generated from the .arb files. See l10n.yaml.
+  generate: true
 
   # Shown on the licence page in About.
   assets:

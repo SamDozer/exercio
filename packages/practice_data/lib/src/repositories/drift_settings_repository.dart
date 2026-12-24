@@ -33,6 +33,7 @@ class DriftSettingsRepository implements SettingsRepository {
       ),
       metronomeSoundPackId: row.metronomeSoundPackId,
       fields: PracticeFields.fromStorage(row.practiceFields),
+      language: row.language,
     );
   }
 
@@ -49,6 +50,7 @@ class DriftSettingsRepository implements SettingsRepository {
               ),
               metronomeSoundPackId: Value(settings.metronomeSoundPackId),
               practiceFields: Value(settings.fields.toStorage()),
+              language: Value(settings.language),
             ),
           );
 }

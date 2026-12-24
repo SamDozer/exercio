@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
 import '../dna/dna_controller.dart';
@@ -84,22 +85,22 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.all(v.spacing.md),
-                child: Text('New routine', style: v.typography.headingSmall),
+                child: Text(context.l10n.newRoutine, style: v.typography.headingSmall),
               ),
               ListTile(
                 key: const Key('routines.new.generate'),
                 leading: const Icon(Icons.auto_awesome),
-                title: const Text('Build my routine'),
-                subtitle: const Text(
-                  'A few questions, then a routine shaped around your answers.',
+                title: Text(context.l10n.buildRoutine),
+                subtitle: Text(
+                  context.l10n.buildRoutineDetail,
                 ),
                 onTap: () => Navigator.of(sheetContext).pop('generate'),
               ),
               ListTile(
                 key: const Key('routines.new.manual'),
                 leading: const Icon(Icons.edit_outlined),
-                title: const Text('Create manually'),
-                subtitle: const Text('Start from an empty routine.'),
+                title: Text(context.l10n.createManually),
+                subtitle: Text(context.l10n.createManuallyDetail),
                 onTap: () => Navigator.of(sheetContext).pop('manual'),
               ),
               SizedBox(height: v.spacing.sm),
@@ -140,10 +141,10 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
   Future<void> _createRoutine() async {
     final name = await promptForText(
       context,
-      title: 'New routine',
-      label: 'Routine name',
+      title: context.l10n.newRoutine,
+      label: context.l10n.routineName,
       validator: RoutineValidation.routineName,
-      confirmLabel: 'Create',
+      confirmLabel: context.l10n.create,
     );
     if (name == null || !mounted) return;
 
@@ -182,8 +183,8 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
   Future<void> _renameRoutine(RoutineSummary routine) async {
     final name = await promptForText(
       context,
-      title: 'Rename routine',
-      label: 'Routine name',
+      title: context.l10n.renameRoutine,
+      label: context.l10n.routineName,
       initialValue: routine.name,
       validator: RoutineValidation.routineName,
     );
@@ -194,8 +195,8 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
   Future<void> _deleteRoutine(RoutineSummary routine) async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete routine?',
-      message: '"${routine.name}" will be removed from your routines.',
+      title: context.l10n.deleteRoutineTitle,
+      message: context.l10n.deleteRoutineMessage(routine.name),
     );
     if (!confirmed) return;
     await _model.deleteRoutine(routine.id, _now);
@@ -209,7 +210,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('Routines', style: v.typography.headingMedium),
+        title: Text(context.l10n.routines, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -220,10 +221,10 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
             }
             if (_model.error != null) {
               return EmptyState(
-                title: 'Something went wrong',
-                message: _model.error!,
+                title: context.l10n.somethingWrong,
+                message: context.l10n.term(_model.error!),
                 action: PrimaryActionButton(
-                  label: 'Try again',
+                  label: context.l10n.failRetry,
                   onPressed: _model.load,
                 ),
               );
@@ -231,11 +232,10 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
             if (_model.isEmpty) {
               return EmptyState(
                 key: const Key('routines.empty'),
-                title: 'No routines yet',
-                message: 'Create a routine to plan how your practice time is '
-                    'divided.',
+                title: context.l10n.noRoutines,
+                message: context.l10n.noRoutinesDetail,
                 action: PrimaryActionButton(
-                  label: _canGenerate ? 'Build my routine' : 'New routine',
+                  label: _canGenerate ? context.l10n.buildRoutine : context.l10n.newRoutine,
                   icon: _canGenerate ? Icons.auto_awesome : Icons.add,
                   onPressed: _canGenerate ? _generateRoutine : _createRoutine,
                 ),
@@ -243,7 +243,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
                     ? TextButton(
                         key: const Key('routines.empty.manual'),
                         onPressed: _createRoutine,
-                        child: const Text('Create manually'),
+                        child: Text(context.l10n.createManually),
                       )
                     : null,
               );
@@ -283,7 +283,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
         backgroundColor: v.colors.primary,
         foregroundColor: v.colors.onPrimary,
         icon: const Icon(Icons.add),
-        label: Text('Routine', style: v.typography.labelLarge.copyWith(
+        label: Text(context.l10n.addRoutine, style: v.typography.labelLarge.copyWith(
           color: v.colors.onPrimary,
         )),
       ),
@@ -315,13 +315,12 @@ class _GeneratorPrompt extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Need help building a routine?',
+                  context.l10n.needHelp,
                   style: v.typography.labelLarge,
                 ),
                 SizedBox(height: v.spacing.xs),
                 Text(
-                  'Answer a few questions and get a routine shaped around '
-                  'what you actually want to play.',
+                  context.l10n.needHelpDetail,
                   style: v.typography.bodySmall
                       .copyWith(color: v.colors.textSecondary),
                 ),
@@ -367,9 +366,9 @@ class _RoutineCard extends StatelessWidget {
                 SizedBox(height: v.spacing.xs),
                 Text(
                   sections == 0
-                      ? 'No sections yet'
-                      : '$sections section${sections == 1 ? '' : 's'} · '
-                          '${formatDuration(routine.plannedDuration)}',
+                      ? context.l10n.noSections
+                      : '${context.l10n.sectionCount(sections)} · '
+                          '${context.l10n.duration(routine.plannedDuration)}',
                   style: v.typography.bodySmall,
                 ),
               ],
@@ -381,7 +380,7 @@ class _RoutineCard extends StatelessWidget {
               onPressed: onPractise,
               iconSize: 28,
               icon: Icon(Icons.play_circle_fill, color: v.colors.accent),
-              tooltip: 'Start practice',
+              tooltip: context.l10n.startPractice,
             ),
           PopupMenuButton<String>(
             key: Key('routine.menu.${routine.id}'),
@@ -391,8 +390,8 @@ class _RoutineCard extends StatelessWidget {
               if (value == 'delete') onDelete();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'rename', child: Text('Rename')),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              PopupMenuItem(value: 'rename', child: Text(context.l10n.rename)),
+              PopupMenuItem(value: 'delete', child: Text(context.l10n.delete)),
             ],
           ),
         ],

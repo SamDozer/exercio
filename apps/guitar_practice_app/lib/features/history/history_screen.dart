@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/app_dependencies.dart';
 import '../../theme/theme_adapter.dart';
 import '../practice/practice_screen.dart' show formatClock;
@@ -68,7 +69,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text('History', style: v.typography.headingMedium),
+        title: Text(context.l10n.history, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -80,23 +81,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
               // frames while the user is practising on another tab.
               return Center(
                 key: const Key('history.loading'),
-                child: Text('Loading history…', style: v.typography.bodyMedium),
+                child: Text(context.l10n.historyLoading, style: v.typography.bodyMedium),
               );
             }
             final error = _controller.error;
             if (error != null) {
               return EmptyState(
                 key: const Key('history.error'),
-                title: 'History is unavailable',
-                message: error,
+                title: context.l10n.historyUnavailable,
+                message: context.l10n.term(error),
               );
             }
             if (_controller.isEmpty) {
-              return const EmptyState(
+              return EmptyState(
                 key: Key('history.empty'),
-                title: 'No sessions yet',
-                message: 'Finish a session from the Practice tab and it will '
-                    'appear here.',
+                title: context.l10n.noSessions,
+                message: context.l10n.noSessionsDetail,
               );
             }
 
@@ -119,7 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   TextButton(
                     key: const Key('history.more'),
                     onPressed: _controller.loadMore,
-                    child: const Text('Show older sessions'),
+                    child: Text(context.l10n.olderSessions),
                   ),
               ],
             );
@@ -178,17 +178,15 @@ class _SessionCard extends StatelessWidget {
     final v = context.practiceTheme.visual;
 
     final parts = <String>[
-      '${summary.sectionCount} section'
-          '${summary.sectionCount == 1 ? '' : 's'}',
+      context.l10n.sectionCount(summary.sectionCount),
       // A section-only session is a normal result, so it says what happened
       // rather than implying something is missing.
       if (summary.isSectionOnly)
-        'section practice'
+        context.l10n.sectionPractice
       else
-        '${summary.attemptCount} attempt'
-            '${summary.attemptCount == 1 ? '' : 's'}',
+        context.l10n.attemptCount(summary.attemptCount),
       if (summary.pausedDuration >= const Duration(minutes: 1))
-        '${summary.pausedDuration.inMinutes} min paused',
+        context.l10n.minutesPaused(summary.pausedDuration.inMinutes),
     ];
 
     return ThemedCard(
@@ -202,7 +200,9 @@ class _SessionCard extends StatelessWidget {
                 Text(summary.routineName, style: v.typography.headingSmall),
                 SizedBox(height: v.spacing.xs),
                 Text(
-                  formatPracticeDate(summary.practiceLocalDate),
+                  // The day as it was recorded, never moved to the phone's
+                  // current timezone.
+                  context.l10n.day(summary.practiceLocalDate),
                   style: v.typography.bodySmall,
                 ),
                 SizedBox(height: v.spacing.xs),
@@ -218,16 +218,4 @@ class _SessionCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Formats the stored local practice date.
-///
-/// Uses `practiceLocalDate` as recorded, never the phone's current timezone —
-/// a session practised at 1am abroad keeps the day it was practised on.
-String formatPracticeDate(DateTime localDate) {
-  const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  return '${localDate.day} ${months[localDate.month - 1]} ${localDate.year}';
 }

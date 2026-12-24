@@ -7,6 +7,7 @@ import '../features/routines/routine_list_screen.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/system_section.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme_adapter.dart';
 import 'app_dependencies.dart';
 import 'seed_content.dart';
@@ -131,15 +132,17 @@ class _NavigationBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const _destinations = [
-    (label: 'Practice', icon: Icons.play_circle_outline, on: Icons.play_circle),
-    (label: 'History', icon: Icons.history_outlined, on: Icons.history),
-    (label: 'Settings', icon: Icons.tune_outlined, on: Icons.tune),
+    (id: 'practice', icon: Icons.play_circle_outline, on: Icons.play_circle),
+    (id: 'history', icon: Icons.history_outlined, on: Icons.history),
+    (id: 'settings', icon: Icons.tune_outlined, on: Icons.tune),
   ];
 
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
     final nav = v.navigation;
+    final l = context.l10n;
+    final labels = [l.practice, l.history, l.settings];
 
     return Material(
       color: nav.background,
@@ -151,8 +154,8 @@ class _NavigationBar extends StatelessWidget {
             for (var i = 0; i < _destinations.length; i++)
               Expanded(
                 child: _Destination(
-                  key: Key('app.nav.${_destinations[i].label.toLowerCase()}'),
-                  label: _destinations[i].label,
+                  key: Key('app.nav.${_destinations[i].id}'),
+                  label: labels[i],
                   icon: i == index
                       ? _destinations[i].on
                       : _destinations[i].icon,

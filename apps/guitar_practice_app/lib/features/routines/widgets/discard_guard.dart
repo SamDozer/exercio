@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import 'routine_widgets.dart';
 
 /// Asks before Back, or a tap outside, throws away what was entered.
@@ -26,8 +27,8 @@ class DiscardGuard extends StatelessWidget {
           final discard = await confirmDestructive(
             context,
             title: title,
-            confirmLabel: 'Discard',
-            cancelLabel: 'Keep editing',
+            confirmLabel: context.l10n.discard,
+            cancelLabel: context.l10n.keepEditing,
           );
           if (discard && context.mounted) Navigator.of(context).pop();
         },

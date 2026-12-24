@@ -9,12 +9,15 @@ import 'app/app_shell.dart';
 import 'app/startup_failure.dart';
 import 'features/settings/about_screens.dart';
 import 'features/settings/settings_controller.dart';
+import 'l10n/l10n.dart';
 import 'runtime/app_system.dart';
 import 'theme/theme_adapter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicences();
+  // The example routine is written before the first screen exists.
+  useDeviceLanguage();
   await startApp();
 }
 
@@ -104,6 +107,17 @@ class _GuitarPracticeAppState extends State<GuitarPracticeApp> {
           // A stored theme that no longer exists resolves to the default
           // rather than crashing — see ThemeRegistry.resolve.
           theme: toThemeData(_settings.theme),
+          // Null follows the phone.
+          locale: switch (_settings.language) {
+            final code? when kLanguageNames.containsKey(code) => Locale(code),
+            _ => null,
+          },
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) {
+            currentL10n = context.l10n;
+            return child!;
+          },
           home: AppShell(
             dependencies: widget.dependencies,
             settings: _settings,

@@ -9238,6 +9238,12 @@ class $SettingsRowsTable extends SettingsRows
   late final GeneratedColumn<String> practiceFields = GeneratedColumn<String>(
       'practice_fields', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _languageMeta =
+      const VerificationMeta('language');
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+      'language', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -9246,7 +9252,8 @@ class $SettingsRowsTable extends SettingsRows
         keepScreenOn,
         metronomeBpm,
         metronomeSoundPackId,
-        practiceFields
+        practiceFields,
+        language
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9301,6 +9308,10 @@ class $SettingsRowsTable extends SettingsRows
           practiceFields.isAcceptableOrUnknown(
               data['practice_fields']!, _practiceFieldsMeta));
     }
+    if (data.containsKey('language')) {
+      context.handle(_languageMeta,
+          language.isAcceptableOrUnknown(data['language']!, _languageMeta));
+    }
     return context;
   }
 
@@ -9326,6 +9337,8 @@ class $SettingsRowsTable extends SettingsRows
           data['${effectivePrefix}metronome_sound_pack_id'])!,
       practiceFields: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}practice_fields']),
+      language: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}language']),
     );
   }
 
@@ -9356,6 +9369,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   /// list. Null means never saved, which takes the shipped defaults. Added in
   /// schema v4.
   final String? practiceFields;
+
+  /// The chosen language code. Null follows the phone. Added in schema v8.
+  final String? language;
   const SettingsRow(
       {required this.id,
       required this.sectionCompletionMode,
@@ -9363,7 +9379,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       required this.keepScreenOn,
       required this.metronomeBpm,
       required this.metronomeSoundPackId,
-      this.practiceFields});
+      this.practiceFields,
+      this.language});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -9375,6 +9392,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['metronome_sound_pack_id'] = Variable<String>(metronomeSoundPackId);
     if (!nullToAbsent || practiceFields != null) {
       map['practice_fields'] = Variable<String>(practiceFields);
+    }
+    if (!nullToAbsent || language != null) {
+      map['language'] = Variable<String>(language);
     }
     return map;
   }
@@ -9390,6 +9410,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       practiceFields: practiceFields == null && nullToAbsent
           ? const Value.absent()
           : Value(practiceFields),
+      language: language == null && nullToAbsent
+          ? const Value.absent()
+          : Value(language),
     );
   }
 
@@ -9406,6 +9429,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       metronomeSoundPackId:
           serializer.fromJson<String>(json['metronomeSoundPackId']),
       practiceFields: serializer.fromJson<String?>(json['practiceFields']),
+      language: serializer.fromJson<String?>(json['language']),
     );
   }
   @override
@@ -9419,6 +9443,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'metronomeBpm': serializer.toJson<int>(metronomeBpm),
       'metronomeSoundPackId': serializer.toJson<String>(metronomeSoundPackId),
       'practiceFields': serializer.toJson<String?>(practiceFields),
+      'language': serializer.toJson<String?>(language),
     };
   }
 
@@ -9429,7 +9454,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           bool? keepScreenOn,
           int? metronomeBpm,
           String? metronomeSoundPackId,
-          Value<String?> practiceFields = const Value.absent()}) =>
+          Value<String?> practiceFields = const Value.absent(),
+          Value<String?> language = const Value.absent()}) =>
       SettingsRow(
         id: id ?? this.id,
         sectionCompletionMode:
@@ -9440,6 +9466,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         metronomeSoundPackId: metronomeSoundPackId ?? this.metronomeSoundPackId,
         practiceFields:
             practiceFields.present ? practiceFields.value : this.practiceFields,
+        language: language.present ? language.value : this.language,
       );
   SettingsRow copyWithCompanion(SettingsRowsCompanion data) {
     return SettingsRow(
@@ -9460,6 +9487,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       practiceFields: data.practiceFields.present
           ? data.practiceFields.value
           : this.practiceFields,
+      language: data.language.present ? data.language.value : this.language,
     );
   }
 
@@ -9472,14 +9500,22 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('keepScreenOn: $keepScreenOn, ')
           ..write('metronomeBpm: $metronomeBpm, ')
           ..write('metronomeSoundPackId: $metronomeSoundPackId, ')
-          ..write('practiceFields: $practiceFields')
+          ..write('practiceFields: $practiceFields, ')
+          ..write('language: $language')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sectionCompletionMode, themeId,
-      keepScreenOn, metronomeBpm, metronomeSoundPackId, practiceFields);
+  int get hashCode => Object.hash(
+      id,
+      sectionCompletionMode,
+      themeId,
+      keepScreenOn,
+      metronomeBpm,
+      metronomeSoundPackId,
+      practiceFields,
+      language);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9490,7 +9526,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.keepScreenOn == this.keepScreenOn &&
           other.metronomeBpm == this.metronomeBpm &&
           other.metronomeSoundPackId == this.metronomeSoundPackId &&
-          other.practiceFields == this.practiceFields);
+          other.practiceFields == this.practiceFields &&
+          other.language == this.language);
 }
 
 class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
@@ -9501,6 +9538,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> metronomeBpm;
   final Value<String> metronomeSoundPackId;
   final Value<String?> practiceFields;
+  final Value<String?> language;
   const SettingsRowsCompanion({
     this.id = const Value.absent(),
     this.sectionCompletionMode = const Value.absent(),
@@ -9509,6 +9547,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     this.metronomeBpm = const Value.absent(),
     this.metronomeSoundPackId = const Value.absent(),
     this.practiceFields = const Value.absent(),
+    this.language = const Value.absent(),
   });
   SettingsRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -9518,6 +9557,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     this.metronomeBpm = const Value.absent(),
     this.metronomeSoundPackId = const Value.absent(),
     this.practiceFields = const Value.absent(),
+    this.language = const Value.absent(),
   })  : sectionCompletionMode = Value(sectionCompletionMode),
         themeId = Value(themeId),
         keepScreenOn = Value(keepScreenOn);
@@ -9529,6 +9569,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? metronomeBpm,
     Expression<String>? metronomeSoundPackId,
     Expression<String>? practiceFields,
+    Expression<String>? language,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -9540,6 +9581,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       if (metronomeSoundPackId != null)
         'metronome_sound_pack_id': metronomeSoundPackId,
       if (practiceFields != null) 'practice_fields': practiceFields,
+      if (language != null) 'language': language,
     });
   }
 
@@ -9550,7 +9592,8 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       Value<bool>? keepScreenOn,
       Value<int>? metronomeBpm,
       Value<String>? metronomeSoundPackId,
-      Value<String?>? practiceFields}) {
+      Value<String?>? practiceFields,
+      Value<String?>? language}) {
     return SettingsRowsCompanion(
       id: id ?? this.id,
       sectionCompletionMode:
@@ -9560,6 +9603,7 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       metronomeBpm: metronomeBpm ?? this.metronomeBpm,
       metronomeSoundPackId: metronomeSoundPackId ?? this.metronomeSoundPackId,
       practiceFields: practiceFields ?? this.practiceFields,
+      language: language ?? this.language,
     );
   }
 
@@ -9589,6 +9633,9 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     if (practiceFields.present) {
       map['practice_fields'] = Variable<String>(practiceFields.value);
     }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
     return map;
   }
 
@@ -9601,7 +9648,8 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('keepScreenOn: $keepScreenOn, ')
           ..write('metronomeBpm: $metronomeBpm, ')
           ..write('metronomeSoundPackId: $metronomeSoundPackId, ')
-          ..write('practiceFields: $practiceFields')
+          ..write('practiceFields: $practiceFields, ')
+          ..write('language: $language')
           ..write(')'))
         .toString();
   }
@@ -15480,6 +15528,7 @@ typedef $$SettingsRowsTableCreateCompanionBuilder = SettingsRowsCompanion
   Value<int> metronomeBpm,
   Value<String> metronomeSoundPackId,
   Value<String?> practiceFields,
+  Value<String?> language,
 });
 typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
     Function({
@@ -15490,6 +15539,7 @@ typedef $$SettingsRowsTableUpdateCompanionBuilder = SettingsRowsCompanion
   Value<int> metronomeBpm,
   Value<String> metronomeSoundPackId,
   Value<String?> practiceFields,
+  Value<String?> language,
 });
 
 class $$SettingsRowsTableFilterComposer
@@ -15524,6 +15574,9 @@ class $$SettingsRowsTableFilterComposer
   ColumnFilters<String> get practiceFields => $composableBuilder(
       column: $table.practiceFields,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnFilters(column));
 }
 
 class $$SettingsRowsTableOrderingComposer
@@ -15560,6 +15613,9 @@ class $$SettingsRowsTableOrderingComposer
   ColumnOrderings<String> get practiceFields => $composableBuilder(
       column: $table.practiceFields,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnOrderings(column));
 }
 
 class $$SettingsRowsTableAnnotationComposer
@@ -15591,6 +15647,9 @@ class $$SettingsRowsTableAnnotationComposer
 
   GeneratedColumn<String> get practiceFields => $composableBuilder(
       column: $table.practiceFields, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 }
 
 class $$SettingsRowsTableTableManager extends RootTableManager<
@@ -15627,6 +15686,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             Value<int> metronomeBpm = const Value.absent(),
             Value<String> metronomeSoundPackId = const Value.absent(),
             Value<String?> practiceFields = const Value.absent(),
+            Value<String?> language = const Value.absent(),
           }) =>
               SettingsRowsCompanion(
             id: id,
@@ -15636,6 +15696,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             metronomeBpm: metronomeBpm,
             metronomeSoundPackId: metronomeSoundPackId,
             practiceFields: practiceFields,
+            language: language,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -15645,6 +15706,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             Value<int> metronomeBpm = const Value.absent(),
             Value<String> metronomeSoundPackId = const Value.absent(),
             Value<String?> practiceFields = const Value.absent(),
+            Value<String?> language = const Value.absent(),
           }) =>
               SettingsRowsCompanion.insert(
             id: id,
@@ -15654,6 +15716,7 @@ class $$SettingsRowsTableTableManager extends RootTableManager<
             metronomeBpm: metronomeBpm,
             metronomeSoundPackId: metronomeSoundPackId,
             practiceFields: practiceFields,
+            language: language,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

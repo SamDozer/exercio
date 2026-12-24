@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:practice_data/practice_data.dart';
 
+import '../../l10n/l10n.dart';
 import '../../runtime/app_system.dart';
 import '../../runtime/project_links.dart';
 import '../../theme/theme_adapter.dart';
@@ -48,9 +49,9 @@ class _SystemSectionState extends State<SystemSection> {
     try {
       await action();
     } on BackupException catch (error) {
-      _say(error.message);
+      _say(context.l10n.term(error.message));
     } on DocumentException catch (error) {
-      _say(error.message);
+      _say(context.l10n.term(error.message));
     } on Object catch (error, stack) {
       developer.log(
         'system action failed',
@@ -58,7 +59,7 @@ class _SystemSectionState extends State<SystemSection> {
         error: error,
         stackTrace: stack,
       );
-      _say('Something went wrong. Nothing was changed.');
+      _say(context.l10n.systemFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -71,7 +72,7 @@ class _SystemSectionState extends State<SystemSection> {
     } on Object catch (error) {
       developer.log('link failed', name: 'practice.settings', error: error);
     }
-    if (!opened) _say("Couldn't open the browser.");
+    if (!opened) _say(context.l10n.browserFailed);
   }
 
   Future<void> _about() async {
@@ -105,7 +106,7 @@ class _SystemSectionState extends State<SystemSection> {
         appVersion: info.version,
       ),
     );
-    if (saved) _say('Your data was exported.');
+    if (saved) _say(context.l10n.exported);
   }
 
   Future<void> _import() async {
@@ -114,43 +115,43 @@ class _SystemSectionState extends State<SystemSection> {
 
     final confirmed = await confirmDestructive(
       context,
-      title: 'Replace everything?',
-      message: 'Your routines, history and settings on this phone will be '
-          "replaced by the backup. This can't be undone.",
-      confirmLabel: 'Replace',
+      title: context.l10n.importTitle,
+      message: context.l10n.importMessage,
+      confirmLabel: context.l10n.importConfirm,
     );
     if (!confirmed) return;
 
     await widget.backup.importJson(source);
     await widget.onDataReplaced();
-    _say('Your data was imported.');
+    _say(context.l10n.imported);
   }
 
   Future<void> _deleteEverything() async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete everything?',
-      message: 'This erases every routine, exercise, session and setting on '
-          "this phone. It can't be undone. Export your data first if you "
-          'might want it back.',
-      confirmLabel: 'Continue',
+      title: context.l10n.wipeTitle,
+      message: context.l10n.wipeMessage,
+      confirmLabel: context.l10n.continueLabel,
     );
     if (!confirmed || !mounted) return;
 
+    final word = context.l10n.deleteWord;
     final typed = await promptForText(
       context,
-      title: 'Are you sure?',
-      label: 'Type DELETE',
-      confirmLabel: 'Delete everything',
-      validator: (value) => value?.trim().toUpperCase() == 'DELETE'
+      title: context.l10n.areYouSure,
+      label: context.l10n.typeWord(word),
+      confirmLabel: context.l10n.deleteEverything,
+      // The English word always works too.
+      validator: (value) => [word, 'DELETE']
+              .any((w) => value?.trim().toLowerCase() == w.toLowerCase())
           ? null
-          : 'Type DELETE to confirm',
+          : context.l10n.typeWordConfirm(word),
     );
     if (typed == null) return;
 
     await widget.backup.deleteEverything();
     await widget.onDataReplaced();
-    _say('Everything was deleted.');
+    _say(context.l10n.wiped);
   }
 
   @override
@@ -184,11 +185,11 @@ class _SystemSectionState extends State<SystemSection> {
         type: MaterialType.transparency,
         child: Column(
           children: [
-            row('about', Icons.info_outline, 'About', _about),
+            row('about', Icons.info_outline, context.l10n.about, _about),
             row(
               'whatsNew',
               Icons.auto_awesome_outlined,
-              "What's new",
+              context.l10n.whatsNew,
               () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const WhatsNewScreen(),
@@ -198,16 +199,16 @@ class _SystemSectionState extends State<SystemSection> {
             row(
               'star',
               Icons.favorite_outline,
-              'Enjoying the app?',
+              context.l10n.enjoying,
               () => _open(Uri.parse(kRepository)),
             ),
-            row('bug', Icons.bug_report_outlined, 'Report a bug', _reportBug),
-            row('export', Icons.upload_file, 'Export data', _export),
-            row('import', Icons.download, 'Import data', _import),
+            row('bug', Icons.bug_report_outlined, context.l10n.reportBug, _reportBug),
+            row('export', Icons.upload_file, context.l10n.exportData, _export),
+            row('import', Icons.download, context.l10n.importData, _import),
             row(
               'delete',
               Icons.delete_outline,
-              'Delete everything',
+              context.l10n.deleteEverything,
               _deleteEverything,
               color: v.colors.failure,
             ),

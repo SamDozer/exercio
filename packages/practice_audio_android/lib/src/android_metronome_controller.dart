@@ -2,6 +2,13 @@ import 'package:practice_audio_api/practice_audio_api.dart';
 
 import 'audio_channel.dart';
 
+/// The words of the notification shown while the metronome plays.
+typedef MetronomeNotificationWords = ({
+  String title,
+  String playing,
+  String stop,
+});
+
 /// Android [MetronomeController], backed by a sample-scheduled AudioTrack
 /// running inside a foreground service.
 ///
@@ -9,9 +16,17 @@ import 'audio_channel.dart';
 /// Kotlin, because a Dart timer cannot survive backgrounding and would drift
 /// under load.
 class AndroidMetronomeController implements MetronomeController {
-  const AndroidMetronomeController([this._channel = const AudioChannel()]);
+  const AndroidMetronomeController({
+    MetronomeNotificationWords Function()? notificationWords,
+    AudioChannel channel = const AudioChannel(),
+  })  : _words = notificationWords,
+        _channel = channel;
 
   final AudioChannel _channel;
+
+  /// Asked on every start, so a changed language is picked up. English when
+  /// absent.
+  final MetronomeNotificationWords Function()? _words;
 
   @override
   Future<void> start(MetronomeSpec spec) async {
@@ -31,7 +46,16 @@ class AndroidMetronomeController implements MetronomeController {
         'Asset playback is not implemented; beats need a renderable sound',
       );
     }
-    await _channel.invoke<void>('start', spec.toWire());
+    final words = _words?.call();
+    await _channel.invoke<void>('start', {
+      ...spec.toWire(),
+      if (words != null)
+        'notification': {
+          'title': words.title,
+          'playing': words.playing,
+          'stop': words.stop,
+        },
+    });
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../theme/theme_adapter.dart';
 
 /// The compact facts about the selected exercise.
@@ -55,26 +56,26 @@ class ExerciseInfoPanel extends StatelessWidget {
               if (fields.currentBpm && summary.currentBpm != null)
                 _Figure(
                   key: const Key('practice.info.currentBpm'),
-                  label: 'Current',
-                  value: '${summary.currentBpm} BPM',
+                  label: context.l10n.current,
+                  value: context.l10n.bpmValue(summary.currentBpm!),
                 ),
               if (fields.targetBpm && summary.targetBpm != null)
                 _Figure(
                   key: const Key('practice.info.targetBpm'),
-                  label: 'Target',
-                  value: '${summary.targetBpm} BPM',
+                  label: context.l10n.target,
+                  value: context.l10n.bpmValue(summary.targetBpm!),
                 ),
               if (fields.difficulty && difficulty != null)
                 _Figure(
                   key: const Key('practice.info.difficulty'),
-                  label: 'Difficulty',
+                  label: context.l10n.difficulty,
                   value: _stars(difficulty!),
                 ),
               if (fields.streak && summary.cleanStreak > 0)
                 _Figure(
                   key: const Key('practice.info.streak'),
-                  label: 'Streak',
-                  value: '${summary.cleanStreak} clean',
+                  label: context.l10n.streak,
+                  value: context.l10n.cleanCount(summary.cleanStreak),
                 ),
             ],
           ),
@@ -96,7 +97,7 @@ class ExerciseInfoPanel extends StatelessWidget {
               key: const Key('practice.info.techniques'),
               labels: [
                 for (final id in techniques)
-                  PracticeCatalog.findTopic(id)?.name ?? id,
+                  context.l10n.term(PracticeCatalog.findTopic(id)?.name ?? id),
               ],
             ),
           ],
@@ -183,11 +184,10 @@ class ProgressSparkline extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Tempo history',
+      label: context.l10n.tempoHistory,
       value: points.isEmpty
-          ? 'No tempo recorded yet'
-          : '${points.length} attempts, '
-              '${points.first.bpm} to ${points.last.bpm} BPM',
+          ? context.l10n.noTempo
+          : context.l10n.tempoRange(points.length, points.first.bpm, points.last.bpm),
       excludeSemantics: true,
       child: RepaintBoundary(
         child: SizedBox(

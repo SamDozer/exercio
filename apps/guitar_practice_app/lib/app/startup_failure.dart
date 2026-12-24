@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:practice_data/practice_data.dart';
 
+import '../l10n/l10n.dart';
 import '../features/routines/widgets/routine_widgets.dart';
 import '../runtime/app_system.dart';
 import '../runtime/project_links.dart';
@@ -44,6 +45,10 @@ class StartupFailureApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'Exercio',
         debugShowCheckedModeBanner: false,
+        // The chosen language is in the data that can't be read, so this
+        // screen follows the phone.
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: toThemeData(ThemeRegistry.defaultTheme),
         home: _StartupFailureScreen(this),
       );
@@ -67,7 +72,7 @@ class _StartupFailureScreenState extends State<_StartupFailureScreen> {
     try {
       await action();
     } on DocumentException catch (error) {
-      _say(error.message);
+      if (mounted) _say(context.l10n.term(error.message));
     } on Object catch (error, stack) {
       developer.log(
         'startup rescue failed',
@@ -75,7 +80,7 @@ class _StartupFailureScreenState extends State<_StartupFailureScreen> {
         error: error,
         stackTrace: stack,
       );
-      _say("That didn't work. Nothing was changed.");
+      _say(context.l10n.failAction);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -94,7 +99,7 @@ class _StartupFailureScreenState extends State<_StartupFailureScreen> {
       name: 'exercio-rescue-$day.json',
       text: await buildRescueCopy(await widget.app.dataDirectory()),
     );
-    if (saved) _say('A copy of your data was saved.');
+    if (saved) _say(context.l10n.failCopied);
   }
 
   Future<void> _reportBug() async {
@@ -106,7 +111,7 @@ class _StartupFailureScreenState extends State<_StartupFailureScreen> {
             '${code == null ? '' : ' SQLite error $code.'}',
       ),
     );
-    if (!opened) _say("Couldn't open the browser.");
+    if (!opened) _say(context.l10n.browserFailed);
   }
 
   @override
@@ -135,38 +140,36 @@ class _StartupFailureScreenState extends State<_StartupFailureScreen> {
           children: [
             SizedBox(height: v.spacing.xl),
             Text(
-              "Exercio couldn't open your practice data",
+              context.l10n.failTitle,
               style: v.typography.headingMedium,
             ),
             SizedBox(height: v.spacing.md),
             Text(
               [
                 if (isNewer)
-                  '${NewerDatabaseException.message} '
-                      'Update the app to open it.',
-                'Nothing has been deleted.',
-                "Please don't uninstall the app. That would erase it.",
+                  '${context.l10n.term(NewerDatabaseException.message)} '
+                      '${context.l10n.updateToOpen}',
+                context.l10n.failNothingDeleted,
+                context.l10n.failDontUninstall,
               ].join('\n'),
               style: v.typography.bodyLarge,
             ),
             SizedBox(height: v.spacing.xl),
             PrimaryActionButton(
               key: const Key('startupFailure.retry'),
-              label: 'Try again',
+              label: context.l10n.failRetry,
               onPressed: _busy ? null : () => _run(widget.app.onRetry),
             ),
             SizedBox(height: v.spacing.sm),
             action(
               'startupFailure.copy',
-              'Save a copy of my data',
+              context.l10n.failSaveCopy,
               _saveCopy,
             ),
-            action('startupFailure.report', 'Report a bug', _reportBug),
+            action('startupFailure.report', context.l10n.reportBug, _reportBug),
             SizedBox(height: v.spacing.lg),
             Text(
-              "Import can't read this copy. It keeps your data safe so it can "
-              "be recovered by hand. Don't attach it to a bug report: reports "
-              'are public, and the copy contains your notes.',
+              context.l10n.failCopyNote,
               style: v.typography.bodySmall,
             ),
           ],

@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../theme/theme_adapter.dart';
 
 /// The eight display dimensions, drawn as one polygon.
@@ -21,11 +23,25 @@ class DnaRadarChart extends StatelessWidget {
   final double size;
 
   /// "Technique: High · Harmony: Medium · …" — the chart, read aloud.
-  static String describe(Map<DnaDimension, double> dimensions) => [
-        for (final dimension in DnaDimension.values)
-          '${dimension.label}: '
-              '${DnaResult.bandFor(dimensions[dimension] ?? 0)}',
-      ].join(', ');
+  static String describe(
+    Map<DnaDimension, double> dimensions, [
+    AppLocalizations? l10n,
+  ]) {
+    final l = l10n ?? currentL10n;
+    return [
+      for (final dimension in DnaDimension.values)
+        describeOne(dimension, dimensions, l),
+    ].join(l.listComma);
+  }
+
+  /// "Technique: High".
+  static String describeOne(
+    DnaDimension dimension,
+    Map<DnaDimension, double> dimensions,
+    AppLocalizations l,
+  ) =>
+      '${l.term(dimension.label)}: '
+      '${l.term(DnaResult.bandFor(dimensions[dimension] ?? 0))}';
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +52,17 @@ class DnaRadarChart extends StatelessWidget {
       // The polygon is not describable; the bands are. Excluding the painted
       // child keeps a screen reader from announcing an empty box.
       excludeSemantics: true,
-      label: 'Your Guitar DNA. ${describe(dimensions)}',
+      label: context.l10n.dnaSpoken(describe(dimensions, context.l10n)),
       child: SizedBox(
         key: const Key('dna.radar'),
         width: size,
         height: size,
         child: CustomPaint(
           painter: _RadarPainter(
+            labels: [
+              for (final dimension in DnaDimension.values)
+                context.l10n.term(dimension.label),
+            ],
             dimensions: dimensions,
             grid: v.colors.divider,
             fill: v.colors.accent.withValues(alpha: 0.28),
@@ -59,6 +79,7 @@ class DnaRadarChart extends StatelessWidget {
 
 class _RadarPainter extends CustomPainter {
   _RadarPainter({
+    required this.labels,
     required this.dimensions,
     required this.grid,
     required this.fill,
@@ -71,6 +92,9 @@ class _RadarPainter extends CustomPainter {
   final Color fill;
   final Color stroke;
   final TextStyle labelStyle;
+
+  /// One per axis, in order.
+  final List<String> labels;
 
   static const _axes = DnaDimension.values;
 
@@ -139,7 +163,7 @@ class _RadarPainter extends CustomPainter {
 
   void _label(Canvas canvas, Offset centre, double radius, int index) {
     final painter = TextPainter(
-      text: TextSpan(text: _axes[index].label, style: labelStyle),
+      text: TextSpan(text: labels[index], style: labelStyle),
       textDirection: ui.TextDirection.ltr,
       textAlign: TextAlign.center,
     )..layout(maxWidth: 90);
@@ -157,6 +181,7 @@ class _RadarPainter extends CustomPainter {
       old.stroke != stroke ||
       old.grid != grid ||
       old.labelStyle != labelStyle ||
+      !listEquals(old.labels, labels) ||
       !_sameValues(old.dimensions, dimensions);
 
   static bool _sameValues(

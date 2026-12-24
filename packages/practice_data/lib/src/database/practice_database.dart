@@ -53,7 +53,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,6 +140,10 @@ class PracticeDatabase extends _$PracticeDatabase {
             ]) {
               await m.addColumn(t, column);
             }
+          }
+          if (from < 8) {
+            // The chosen language. Null follows the phone, as before.
+            await m.addColumn(settingsRows, settingsRows.language);
           }
           await createPartialIndexes();
         }),

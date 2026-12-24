@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/routine_repository_bundle.dart';
 import '../routines/widgets/routine_widgets.dart';
@@ -66,10 +67,9 @@ class GuitarDnaSettings extends StatelessWidget {
   Future<void> _reset(BuildContext context) async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Reset Guitar DNA?',
-      message: 'Your answers will be forgotten. Routines you have already '
-          'saved and everything in History stay exactly as they are.',
-      confirmLabel: 'Reset',
+      title: context.l10n.resetDnaTitle,
+      message: context.l10n.resetDnaMessage,
+      confirmLabel: context.l10n.reset,
     );
     if (confirmed) await dna.reset();
   }
@@ -91,19 +91,19 @@ class GuitarDnaSettings extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'You have not answered the Guitar DNA questions.',
+                  context.l10n.dnaUnanswered,
                   style: v.typography.bodyMedium,
                 ),
                 SizedBox(height: v.spacing.sm),
                 Text(
-                  'Optional. The app works exactly the same without it.',
+                  context.l10n.dnaOptional,
                   style: v.typography.bodySmall
                       .copyWith(color: v.colors.textSecondary),
                 ),
                 SizedBox(height: v.spacing.md),
                 PrimaryActionButton(
                   key: const Key('settings.dna.start'),
-                  label: 'Answer the questions',
+                  label: context.l10n.answerQuestions,
                   icon: Icons.auto_awesome,
                   onPressed: () => _start(context),
                 ),
@@ -124,9 +124,7 @@ class GuitarDnaSettings extends StatelessWidget {
               ),
               SizedBox(height: v.spacing.xs),
               Text(
-                '${profile.sessionDurationMinutes} minutes, '
-                '${profile.daysPerWeek} '
-                'day${profile.daysPerWeek == 1 ? '' : 's'} a week',
+                context.l10n.minutesAndDays(profile.sessionDurationMinutes, profile.daysPerWeek),
                 style: v.typography.bodySmall
                     .copyWith(color: v.colors.textSecondary),
               ),
@@ -138,22 +136,22 @@ class GuitarDnaSettings extends StatelessWidget {
                   OutlinedButton(
                     key: const Key('settings.dna.view'),
                     onPressed: () => _view(context),
-                    child: const Text('View my DNA'),
+                    child: Text(context.l10n.viewDna),
                   ),
                   OutlinedButton(
                     key: const Key('settings.dna.edit'),
                     onPressed: () => _edit(context),
-                    child: const Text('Change answers'),
+                    child: Text(context.l10n.changeAnswers),
                   ),
                   OutlinedButton(
                     key: const Key('settings.dna.fine-tune'),
                     onPressed: () => _fineTune(context),
-                    child: const Text('Fine-tune'),
+                    child: Text(context.l10n.fineTune),
                   ),
                   OutlinedButton(
                     key: const Key('settings.dna.generate'),
                     onPressed: () => _generate(context),
-                    child: const Text('Generate another routine'),
+                    child: Text(context.l10n.anotherRoutine),
                   ),
                   TextButton(
                     key: const Key('settings.dna.reset'),
@@ -161,7 +159,7 @@ class GuitarDnaSettings extends StatelessWidget {
                     style: TextButton.styleFrom(
                       foregroundColor: v.colors.failure,
                     ),
-                    child: const Text('Reset'),
+                    child: Text(context.l10n.reset),
                   ),
                 ],
               ),

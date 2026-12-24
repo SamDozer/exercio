@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../theme/practice_theme.dart';
 import '../../../theme/theme_adapter.dart';
 import 'discard_guard.dart';
@@ -152,15 +153,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Formats a duration the way a musician reads it.
-String formatDuration(Duration duration) {
-  final minutes = duration.inMinutes;
-  if (minutes < 60) return '$minutes min';
-  final hours = minutes ~/ 60;
-  final remainder = minutes % 60;
-  return remainder == 0 ? '${hours}h' : '${hours}h ${remainder}m';
-}
-
 /// A single-field prompt, used for names and durations.
 ///
 /// Returns the entered text, or null if cancelled.
@@ -171,7 +163,7 @@ Future<String?> promptForText(
   String initialValue = '',
   String? Function(String?)? validator,
   TextInputType? keyboardType,
-  String confirmLabel = 'Save',
+  String? confirmLabel,
 }) {
   return showDialog<String>(
     context: context,
@@ -181,7 +173,7 @@ Future<String?> promptForText(
       initialValue: initialValue,
       validator: validator,
       keyboardType: keyboardType,
-      confirmLabel: confirmLabel,
+      confirmLabel: confirmLabel ?? context.l10n.save,
     ),
   );
 }
@@ -225,7 +217,7 @@ class _TextPromptState extends State<_TextPrompt> {
       listenable: _text,
       builder: (context, child) => DiscardGuard(
         dirty: _text.text != widget.initialValue,
-        title: 'Discard what you typed?',
+        title: context.l10n.discardTyped,
         child: child!,
       ),
       child: AlertDialog(
@@ -242,13 +234,16 @@ class _TextPromptState extends State<_TextPrompt> {
               labelText: widget.label,
               labelStyle: v.typography.labelMedium,
             ),
-            validator: widget.validator,
+            validator: (value) {
+              final problem = widget.validator?.call(value);
+              return problem == null ? null : context.l10n.term(problem);
+            },
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('Cancel', style: v.typography.labelMedium),
+            child: Text(context.l10n.cancel, style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () {
@@ -269,8 +264,8 @@ Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
   String? message,
-  String confirmLabel = 'Delete',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -286,12 +281,14 @@ Future<bool> confirmDestructive(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(cancelLabel, style: v.typography.labelMedium),
+            child: Text(
+              cancelLabel ?? dialogContext.l10n.cancel,
+              style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              confirmLabel,
+              confirmLabel ?? dialogContext.l10n.delete,
               style: v.typography.labelLarge.copyWith(
                 color: v.colors.failure,
               ),
