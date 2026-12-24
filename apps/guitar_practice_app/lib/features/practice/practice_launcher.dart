@@ -3,6 +3,7 @@ import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../audio/metronome_sound_pack.dart';
+import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 import 'exercise_insight.dart';
 import 'practice_plan.dart';
@@ -39,53 +40,12 @@ Future<void> startPractice({
         plan: plan,
         completionMode: settings.sectionCompletionMode,
         onStart: () {
-          final controller = PracticeSessionController(
+          final controller = _controllerFor(
+            dependencies: dependencies,
             plan: plan,
-            monotonic: dependencies.monotonic,
-            wall: dependencies.wall,
-            history: dependencies.history,
-            progression: dependencies.progression,
-            audio: dependencies.audio,
             theme: theme,
-            deadlines: dependencies.deadlines,
-            // The metronome's remembered tempo, and the callback that stores a
-            // new one at a boundary rather than per slider frame.
-            metronomeBpm: settings.metronomeBpm,
-            // The voice is chosen in settings and is independent of the theme.
-            soundPack:
-                MetronomeSoundPacks.resolve(settings.metronomeSoundPackId),
-            fields: settings.fields,
-            insights: ({
-              required String exerciseId,
-              required String exerciseSlotId,
-              TempoProgressionPolicy? policy,
-            }) async {
-              // One query per selection for the derived figures, plus the
-              // stored metadata. Never per tick.
-              final summary = await dependencies.progress.summarise(
-                exerciseSlotId: exerciseSlotId,
-                policy: policy,
-              );
-              final exercise = await dependencies.content.findExercise(
-                exerciseId,
-              );
-              final tags = await dependencies.catalog.tagsFor(exerciseId);
-              final topics = await dependencies.catalog.topicsFor(exerciseId);
-
-              return ExerciseInsight(
-                summary: summary,
-                difficulty: exercise?.difficulty,
-                tags: [for (final tag in tags) tag.displayName],
-                techniques: topics,
-                videoUrl: exercise?.videoUrl,
-                videoLabel: exercise?.videoLabel,
-              );
-            },
+            settings: settings,
             onMetronomeBpmChanged: onMetronomeBpmChanged,
-            // Read once, at the moment the session is built. Changing the
-            // setting mid-session would rewrite the rules under a running
-            // timer.
-            completionMode: settings.sectionCompletionMode,
           );
 
           Navigator.of(overviewContext).pushReplacement(
@@ -102,3 +62,92 @@ Future<void> startPractice({
     ),
   );
 }
+
+/// Continues an interrupted session, straight on the practice screen.
+///
+/// No overview first: the player already chose to continue.
+Future<void> resumePractice({
+  required BuildContext context,
+  required AppDependencies dependencies,
+  required PracticePlan plan,
+  required ActiveSession session,
+  AppSettings settings = const AppSettings(),
+  void Function(int bpm)? onMetronomeBpmChanged,
+}) {
+  final controller = _controllerFor(
+    dependencies: dependencies,
+    plan: plan,
+    theme: context.practiceTheme,
+    settings: settings,
+    onMetronomeBpmChanged: onMetronomeBpmChanged,
+    resume: session,
+  );
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PracticeScreen(
+        controller: controller,
+        screenWake: dependencies.screenWake,
+        keepScreenAwake: settings.keepScreenOn,
+      ),
+    ),
+  );
+}
+
+PracticeSessionController _controllerFor({
+  required AppDependencies dependencies,
+  required PracticePlan plan,
+  required PracticeTheme theme,
+  required AppSettings settings,
+  required void Function(int bpm)? onMetronomeBpmChanged,
+  ActiveSession? resume,
+}) =>
+    PracticeSessionController(
+      plan: plan,
+      monotonic: dependencies.monotonic,
+      wall: dependencies.wall,
+      history: dependencies.history,
+      progression: dependencies.progression,
+      audio: dependencies.audio,
+      theme: theme,
+      deadlines: dependencies.deadlines,
+      activeSessions: dependencies.activeSessions,
+      resume: resume,
+      // The metronome's remembered tempo, and the callback that stores a
+      // new one at a boundary rather than per slider frame.
+      metronomeBpm: settings.metronomeBpm,
+      // The voice is chosen in settings and is independent of the theme.
+      soundPack:
+          MetronomeSoundPacks.resolve(settings.metronomeSoundPackId),
+      fields: settings.fields,
+      insights: ({
+        required String exerciseId,
+        required String exerciseSlotId,
+        TempoProgressionPolicy? policy,
+      }) async {
+        // One query per selection for the derived figures, plus the
+        // stored metadata. Never per tick.
+        final summary = await dependencies.progress.summarise(
+          exerciseSlotId: exerciseSlotId,
+          policy: policy,
+        );
+        final exercise = await dependencies.content.findExercise(
+          exerciseId,
+        );
+        final tags = await dependencies.catalog.tagsFor(exerciseId);
+        final topics = await dependencies.catalog.topicsFor(exerciseId);
+
+        return ExerciseInsight(
+          summary: summary,
+          difficulty: exercise?.difficulty,
+          tags: [for (final tag in tags) tag.displayName],
+          techniques: topics,
+          videoUrl: exercise?.videoUrl,
+          videoLabel: exercise?.videoLabel,
+        );
+      },
+      onMetronomeBpmChanged: onMetronomeBpmChanged,
+      // Read once, at the moment the session is built. Changing the
+      // setting mid-session would rewrite the rules under a running
+      // timer.
+      completionMode: settings.sectionCompletionMode,
+    );

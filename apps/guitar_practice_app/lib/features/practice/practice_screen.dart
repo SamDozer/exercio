@@ -8,6 +8,7 @@ import '../../theme/theme_adapter.dart';
 import '../../theme/tokens/component_tokens.dart';
 import '../../theme/widgets/themed_progress.dart';
 import '../routines/widgets/routine_widgets.dart';
+import 'long_run_dialog.dart';
 import 'practice_plan.dart';
 import 'practice_session_controller.dart';
 import 'session_summary_screen.dart';
@@ -67,8 +68,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
     super.dispose();
   }
 
-  Future<void> _end() async {
-    await _controller.endSession();
+  Future<void> _end({bool trimToPlan = false}) async {
+    await _controller.endSession(trimToPlan: trimToPlan);
 
     // Best-effort and never blocking the summary: the display returning to
     // normal is not worth trapping the user on a finished session for.
@@ -120,6 +121,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Future<void> _runConfirmEnd() async {
+    final long = await _controller.longSections();
+    if (!mounted) return;
+    if (long.isNotEmpty) {
+      // One question, not two: choosing a time is also the confirmation.
+      final choice = await askAboutLongRun(context, long);
+      if (choice == null || !mounted) return;
+      return _end(trimToPlan: choice == LongRunChoice.planned);
+    }
+
     final confirmed = await confirmDestructive(
       context,
       title: 'End this session?',
@@ -478,24 +488,26 @@ class _SessionProgress extends StatelessWidget {
             ),
           ),
           SizedBox(height: v.spacing.xs),
-          Row(
-            children: [
-              Text(
-                'Section ${view.sectionIndex + 1} of ${view.sectionCount}',
-                style: v.typography.bodySmall,
-              ),
-              if (view.nextSectionName != null) ...[
-                const Spacer(),
-                Flexible(
-                  child: Text(
+          SizedBox(
+            width: double.infinity,
+            // The next section drops to its own line when both don't fit.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: v.spacing.sm,
+              children: [
+                Text(
+                  'Section ${view.sectionIndex + 1} of ${view.sectionCount}',
+                  style: v.typography.bodySmall,
+                ),
+                if (view.nextSectionName != null)
+                  Text(
                     'Next: ${view.nextSectionName}',
-                    textAlign: TextAlign.end,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: v.typography.bodySmall,
                   ),
-                ),
               ],
-            ],
+            ),
           ),
         ],
       ),
@@ -1195,7 +1207,11 @@ class _TransportButton extends StatelessWidget {
           // difference unmistakable rather than a subtle tint.
           opacity: enabled ? 1 : 0.4,
           child: Container(
-            height: v.ergonomics.primaryControlHeight,
+            // At least this tall: large text needs more room.
+            constraints: BoxConstraints(
+              minHeight: v.ergonomics.primaryControlHeight,
+            ),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: style.background,
               borderRadius: BorderRadius.circular(style.radius),
@@ -1205,13 +1221,16 @@ class _TransportButton extends StatelessWidget {
               ),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, color: style.foreground, size: 22),
-                Text(
-                  label,
-                  style:
-                      v.typography.labelMedium.copyWith(color: style.foreground),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: v.typography.labelMedium
+                        .copyWith(color: style.foreground),
+                  ),
                 ),
               ],
             ),

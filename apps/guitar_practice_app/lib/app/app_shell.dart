@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/dna/dna_controller.dart';
 import '../features/history/history_screen.dart';
+import '../features/practice/interrupted_session.dart';
 import '../features/routines/routine_list_screen.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
@@ -53,6 +54,21 @@ class _AppShellState extends State<AppShell> {
   /// Practice tab is reflected on the Settings tab without a reload.
   late final DnaController _dna =
       DnaController(repository: widget.dependencies.dna)..load();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      offerInterruptedSession(
+        context: context,
+        dependencies: widget.dependencies,
+        // Read when needed: the settings are still loading at this point.
+        settings: () => widget.settings.settings,
+        onMetronomeBpmChanged: widget.settings.setMetronomeBpm,
+      );
+    });
+  }
 
   @override
   void dispose() {

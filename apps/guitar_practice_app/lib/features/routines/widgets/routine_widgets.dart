@@ -35,7 +35,9 @@ class PrimaryActionButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: Container(
-          height: v.ergonomics.primaryControlHeight,
+          // At least this tall: large text wraps instead of overflowing.
+          constraints:
+              BoxConstraints(minHeight: v.ergonomics.primaryControlHeight),
           decoration: BoxDecoration(
             color: style.background,
             borderRadius: BorderRadius.circular(style.radius),
@@ -44,7 +46,6 @@ class PrimaryActionButton extends StatelessWidget {
               width: style.borderWidth,
             ),
           ),
-          alignment: Alignment.center,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -52,10 +53,13 @@ class PrimaryActionButton extends StatelessWidget {
                 Icon(icon, color: style.foreground, size: 22),
                 SizedBox(width: v.spacing.sm),
               ],
-              Text(
-                label,
-                style: v.typography.labelLarge.copyWith(
-                  color: style.foreground,
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: v.typography.labelLarge.copyWith(
+                    color: style.foreground,
+                  ),
                 ),
               ),
             ],

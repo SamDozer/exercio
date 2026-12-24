@@ -599,15 +599,23 @@ class _BackgroundCueRow extends StatelessWidget {
               Icon(icon, color: colour, size: 20),
               SizedBox(width: v.spacing.sm),
               Expanded(
-                child: Text(
-                  'Background target cues',
-                  style: v.typography.labelLarge,
+                // The status drops below the title when both don't fit.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: v.spacing.sm,
+                  children: [
+                    Text(
+                      'Background target cues',
+                      style: v.typography.labelLarge,
+                    ),
+                    Text(
+                      status,
+                      key: const Key('settings.backgroundCues.status'),
+                      style: v.typography.labelMedium.copyWith(color: colour),
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                status,
-                key: const Key('settings.backgroundCues.status'),
-                style: v.typography.labelMedium.copyWith(color: colour),
               ),
             ],
           ),
