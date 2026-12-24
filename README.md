@@ -70,7 +70,7 @@ File checksums are in `SHA256SUMS.txt` on the [release page](https://github.com/
 ## What it does
 
 - **Routines.** Split your practice time into sections, each with its own exercises and target length.
-- **Guitar DNA.** Answer eight questions about your playing and get a routine that fits your time. You can edit it before saving.
+- **Guitar DNA.** Answer a few questions about your guitar, your playing and the guitarists you like (52 are built in), and get a routine that fits your time. You can edit it before saving.
 - **Practice mode.** A section timer, a focus timer for one exercise, and a sound when you reach the target.
 - **Metronome.** Six sound packs. It keeps playing with the screen locked.
 - **Tempo progression.** Set a start and a target BPM. After enough clean attempts, the app suggests the next step.

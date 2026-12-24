@@ -8,6 +8,20 @@ import '../routines/widgets/routine_widgets.dart';
 /// What changed, newest first. The user-facing half of CHANGELOG.md.
 const List<({String version, List<String> changes})> kReleaseNotes = [
   (
+    version: '0.3.0',
+    changes: [
+      'Guitar DNA now asks which guitar you play, what you play with and what '
+          'you can already play cleanly. Your routine and its tempos follow.',
+      'Fine-tune, in Guitar DNA: choose how you want to practise, add the song '
+          'you are learning, a gig or exam, and hands that need care.',
+      '38 more guitarists, 52 in all, 18 of them from jazz fusion.',
+      '14 new practice topics, from slide guitar to Arabic melodies.',
+      'Routines of 2 and 3 hours, with a warm-up and limits on hard sections.',
+      'A quiet line suggests a break after 45 minutes of playing. You can turn '
+          'it off in Settings.',
+    ],
+  ),
+  (
     version: '0.2.1',
     changes: [
       'If your phone closes Exercio during practice, the session is offered '

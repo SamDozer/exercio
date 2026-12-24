@@ -562,6 +562,7 @@ void main() {
         profile: profile,
         result: DnaEngine.compute(profile),
         onBuildRoutine: () {},
+        onFineTune: () {},
       ),
     );
   });

@@ -9,6 +9,33 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- Guitar DNA asks which guitar you play, what you play with, and what you can
+  already play cleanly. The answers leave out what doesn't fit and set the
+  starting tempo
+- Fine-tune, a page of optional questions: how you want to practise, what
+  usually goes wrong, what is coming up, the song you are learning, and hands
+  that need care
+- Eight ways to practise, based on what guitarists have said about their own
+  practice
+- 38 guitarists, for 52 in total. 18 of the new ones play jazz fusion
+- 14 practice topics, for 161 in total
+- Routines of 2 and 3 hours. They start with a warm-up, and no section that is
+  hard on the hands lasts more than 20 minutes
+- A line that suggests a break after 45 minutes without a rest, or after 25 if
+  you said your hands need care. Settings can turn it off
+
+### Changed
+
+- The list of guitarists is grouped, and its search ignores accents and dots
+- Typing part of a name, such as "Hendrix", chooses the built-in guitarist when
+  only one fits
+- The database version is now 7. Older backups still import. A backup made by
+  0.3.0 needs 0.3.0 or newer
+
 ## [0.2.1] - 2026-12-24
 
 ### Added

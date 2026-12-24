@@ -15,10 +15,9 @@ Two rules constrain everything below:
 
 ---
 
-## CURRENT — v0.2
+## CURRENT — v0.3
 
-Released.
-
+- [x] More questions, more guitarists and ways to practise in Guitar DNA (0.3.0)
 - [x] Permanent release signing
 - [x] Export and import all data as one JSON file
 - [x] About, What's new, Report a bug and Delete everything in Settings
@@ -28,21 +27,18 @@ Released.
 
 ---
 
-## NEXT — v0.3 Guitar DNA
-
-- 20 more guitarists, for 34 in total
-- Signature moves for each one, opening exercises written for this app. No
-  copied riffs, and no guitarist is involved with or endorses Exercio
-- Seven more questions, each of which changes the routine: your guitar, pick or
-  fingers, what you can already play, what usually goes wrong, what is coming
-  up, the song you are learning, and hands that need an easier start
-
----
-
-## THEN — v0.4 Languages
+## NEXT — v0.4 Languages
 
 The most used languages first, right-to-left ones included. This comes after
 Guitar DNA so that its new text is translated once.
+
+---
+
+## LATER — Technique cards
+
+Signature techniques for the built-in guitarists, each with tabs and exercises
+written for this app. No copied riffs, and no guitarist is involved with or
+endorses Exercio.
 
 ---
 

@@ -3,11 +3,11 @@ Exercio is a free, open-source guitar practice app for Android. Build structured
 <b>Custom routines</b>
 Split practice into sections with target lengths and exercises. Create, rename, reorder, or delete sections freely, and reuse the same exercise across routines with different tempos or targets. Deleting a routine or exercise keeps past history intact.
 
-<b>147 topics in 15 categories — or your own</b>
+<b>161 topics in 15 categories — or your own</b>
 Search built-in topics covering picking, legato, rhythm, improvisation, fretboard, ear training, harmony, and creativity, or type any custom exercise name.
 
 <b>Guitar DNA</b>
-Answer eight quick questions about your playing, goals, time, and influences. Exercio matches your answers locally against 14 built-in guitarist profiles (plus custom influences you add), shows an eight-axis radar chart with a text summary, and generates an editable routine matching your exact target length. Every section explains why it is there — deterministic and on-device, with no cloud or AI. Skip, re-run, or edit everything before saving.
+Answer a few quick questions about your guitar, playing, goals, time, and influences. Exercio matches your answers locally against 52 built-in guitarist profiles (plus custom influences you add), shows an eight-axis radar chart with a text summary, and generates an editable routine matching your exact target length. Every section explains why it is there — deterministic and on-device, with no cloud or AI. Skip, re-run, or edit everything before saving.
 
 <b>Practice mode</b>
 Run a section timer beside a separate focus timer for one exercise. Jump between sections from the top strip, move manually or with auto-advance, and pause or resume anytime. A cue sounds at your target time without cutting you off.
