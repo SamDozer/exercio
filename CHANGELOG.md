@@ -9,7 +9,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-25
+
+The first release since 0.2.0. It includes everything in 0.3.0 and 0.2.1 below,
+which were not released on their own.
 
 ### Added
 
@@ -32,7 +35,7 @@ Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
 - Several screens no longer cut off text on a small phone with very large text
 
-## [0.3.0] - Unreleased
+## [0.3.0] - Not released on its own
 
 ### Added
 
@@ -59,7 +62,7 @@ Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 - The database version is now 7. Older backups still import. A backup made by
   0.3.0 needs 0.3.0 or newer
 
-## [0.2.1] - 2026-12-24
+## [0.2.1] - Not released on its own
 
 ### Added
 
@@ -218,6 +221,7 @@ First public release. The MVP, feature-complete and tested on real hardware.
   without warning in that case. Foreground practice is unaffected.
 - **Tested by one person on one phone.** That is what "beta" means here.
 
-[Unreleased]: https://github.com/SamDozer/exercio/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/SamDozer/exercio/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/SamDozer/exercio/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/SamDozer/exercio/compare/v0.1.0-beta.1...v0.2.0
 [0.1.0-beta.1]: https://github.com/SamDozer/exercio/releases/tag/v0.1.0-beta.1

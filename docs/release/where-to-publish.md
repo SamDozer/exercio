@@ -8,7 +8,7 @@ Store texts and images are ready in:
 
 The same text in 14 more languages is in the other folders of [`fastlane/metadata/android`](../../fastlane/metadata/android), for stores that accept translations.
 
-Release files for v0.2.0 are on [GitHub Releases](https://github.com/SamDozer/exercio/releases/tag/v0.2.0).
+Release files are on [GitHub Releases](https://github.com/SamDozer/exercio/releases/latest).
 
 ## App stores
 
