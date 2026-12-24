@@ -87,6 +87,7 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
                   container: true,
                   child: Text(
                     '${_step + 1} / $_stepCount',
+                    textDirection: TextDirection.ltr,
                     style: v.typography.labelMedium
                         .copyWith(color: v.colors.textSecondary),
                   ),
@@ -378,7 +379,6 @@ class _InspirationStepState extends State<_InspirationStep> {
           ),
         ),
         SizedBox(height: v.spacing.md),
-
         if (answers.inspirations.isNotEmpty) ...[
           Text(context.l10n.chosen, style: v.typography.labelLarge),
           SizedBox(height: v.spacing.sm),
@@ -401,19 +401,19 @@ class _InspirationStepState extends State<_InspirationStep> {
           ),
           SizedBox(height: v.spacing.md),
         ],
-
         if (matches.isEmpty && _query.trim().isNotEmpty)
           Text(
             context.l10n.noneBuiltIn(_search.text.trim()),
-            style: v.typography.bodyMedium
-                .copyWith(color: v.colors.textSecondary),
+            style:
+                v.typography.bodyMedium.copyWith(color: v.colors.textSecondary),
           ),
         for (final group in InspirationGroup.values)
           if (matches.any((preset) => preset.group == group)) ...[
             SizedBox(height: v.spacing.sm),
             Semantics(
               header: true,
-              child: Text(context.l10n.term(group.label), style: v.typography.labelLarge),
+              child: Text(context.l10n.term(group.label),
+                  style: v.typography.labelLarge),
             ),
             SizedBox(height: v.spacing.sm),
             for (final preset in matches)
@@ -476,8 +476,7 @@ class _TraitStep extends StatelessWidget {
                 DnaChoiceChip(
                   key: Key('dna.trait.${selection.inspirationId}.${trait.id}'),
                   label: context.l10n.term(trait.displayName),
-                  selected:
-                      answers.hasTrait(selection.inspirationId, trait.id),
+                  selected: answers.hasTrait(selection.inspirationId, trait.id),
                   onTap: () {
                     answers.toggleTrait(selection.inspirationId, trait.id);
                     onChanged();
@@ -525,7 +524,9 @@ class _TimeStep extends StatelessWidget {
             for (final minutes in DnaAnswers.offeredDurations)
               DnaChoiceChip(
                 key: Key('dna.duration.$minutes'),
-                label: minutes < 120 ? context.l10n.minutesShort(minutes) : context.l10n.hoursLong(minutes ~/ 60),
+                label: minutes < 120
+                    ? context.l10n.minutesShort(minutes)
+                    : context.l10n.hoursLong(minutes ~/ 60),
                 selected: answers.sessionDurationMinutes == minutes,
                 onTap: () {
                   answers.sessionDurationMinutes = minutes;

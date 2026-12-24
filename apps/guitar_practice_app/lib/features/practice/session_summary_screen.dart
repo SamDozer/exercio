@@ -26,35 +26,40 @@ class SessionSummaryScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: v.spacing.xl),
-              Text(context.l10n.sessionComplete, style: v.typography.displayMedium),
-              SizedBox(height: v.spacing.xs),
-              Text(summary.routineName, style: v.typography.bodyLarge),
-              SizedBox(height: v.spacing.xl),
-
-              _SummaryRow(
-                key: const Key('summary.active'),
-                label: context.l10n.practised,
-                value: formatClock(summary.activeDuration),
-                emphasise: true,
+              Expanded(
+                child: ListView(
+                  children: [
+                    SizedBox(height: v.spacing.xl),
+                    Text(context.l10n.sessionComplete,
+                        style: v.typography.displayMedium),
+                    SizedBox(height: v.spacing.xs),
+                    Text(summary.routineName, style: v.typography.bodyLarge),
+                    SizedBox(height: v.spacing.xl),
+                    _SummaryRow(
+                      key: const Key('summary.active'),
+                      label: context.l10n.practised,
+                      value: formatClock(summary.activeDuration),
+                      emphasise: true,
+                    ),
+                    _SummaryRow(
+                      key: const Key('summary.paused'),
+                      label: context.l10n.paused,
+                      value: formatClock(summary.pausedDuration),
+                    ),
+                    _SummaryRow(
+                      key: const Key('summary.sections'),
+                      label: context.l10n.sections,
+                      value: context.l10n.visitedOf(
+                          summary.sectionsVisited, summary.sectionCount),
+                    ),
+                    _SummaryRow(
+                      key: const Key('summary.attempts'),
+                      label: context.l10n.exerciseAttempts,
+                      value: '${summary.attemptCount}',
+                    ),
+                  ],
+                ),
               ),
-              _SummaryRow(
-                key: const Key('summary.paused'),
-                label: context.l10n.paused,
-                value: formatClock(summary.pausedDuration),
-              ),
-              _SummaryRow(
-                key: const Key('summary.sections'),
-                label: context.l10n.sections,
-                value: context.l10n.visitedOf(summary.sectionsVisited, summary.sectionCount),
-              ),
-              _SummaryRow(
-                key: const Key('summary.attempts'),
-                label: context.l10n.exerciseAttempts,
-                value: '${summary.attemptCount}',
-              ),
-
-              const Spacer(),
               PrimaryActionButton(
                 key: const Key('summary.done'),
                 label: context.l10n.done,
@@ -88,8 +93,11 @@ class _SummaryRow extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: v.spacing.md),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // The value moves below its label when both don't fit on one line.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: v.spacing.sm,
         children: [
           Text(label, style: v.typography.bodyLarge),
           Text(

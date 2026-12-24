@@ -59,6 +59,9 @@ extension L10nWording on AppLocalizations {
   /// The translation of [english], or [english] itself when there is none.
   String term(String english) => kTerms[localeName]?[english] ?? english;
 
+  bool hasTerm(String english) =>
+      isEnglish || (kTerms[localeName]?.containsKey(english) ?? false);
+
   /// A duration the way a musician reads it.
   String duration(Duration value) {
     final all = value.inMinutes;

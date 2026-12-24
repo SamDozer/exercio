@@ -52,6 +52,39 @@ void main() {
       expect((args['accentedBeat']! as Map)['frequencyHz'], 1600.0);
     });
 
+    test('the notification words are asked for again on every start', () async {
+      var language = 'English';
+      final translated = AndroidMetronomeController(
+        notificationWords: () => (
+          title: language,
+          playing: 'playing $language',
+          stop: 'stop $language',
+        ),
+      );
+      await translated.start(_spec());
+      language = 'العربية';
+      await translated.start(_spec());
+      await controller.start(_spec());
+
+      final sent = [
+        for (final call in calls)
+          (call.arguments as Map<Object?, Object?>)['notification'],
+      ];
+      expect(sent, [
+        {
+          'title': 'English',
+          'playing': 'playing English',
+          'stop': 'stop English',
+        },
+        {
+          'title': 'العربية',
+          'playing': 'playing العربية',
+          'stop': 'stop العربية',
+        },
+        null,
+      ]);
+    });
+
     test('an arbitrary accent pattern crosses intact', () async {
       await controller.start(
         _spec(
@@ -106,7 +139,8 @@ void main() {
 
     test('an out-of-range BPM never reaches the platform', () async {
       await expectLater(controller.setBpm(2), throwsA(isA<AudioException>()));
-      await expectLater(controller.setBpm(9999), throwsA(isA<AudioException>()));
+      await expectLater(
+          controller.setBpm(9999), throwsA(isA<AudioException>()));
       expect(calls, isEmpty);
     });
 
@@ -201,10 +235,12 @@ void main() {
 
       final args = calls.single.arguments as Map<Object?, Object?>;
       final sounds = args['sounds']! as Map<Object?, Object?>;
-      expect(sounds.keys, containsAll(['exerciseTargetCue', 'sectionTargetCue']));
+      expect(
+          sounds.keys, containsAll(['exerciseTargetCue', 'sectionTargetCue']));
     });
 
-    test('preload skips invalid sounds rather than failing wholesale', () async {
+    test('preload skips invalid sounds rather than failing wholesale',
+        () async {
       await player.preload({
         AudioCueId.exerciseTargetCue: _regular,
         AudioCueId.sectionTargetCue:
@@ -236,7 +272,8 @@ void main() {
         const AndroidMetronomeController().stop(),
         throwsA(
           isA<AudioException>()
-              .having((e) => e.failure, 'failure', AudioFailure.engineUnavailable)
+              .having(
+                  (e) => e.failure, 'failure', AudioFailure.engineUnavailable)
               .having((e) => e.code, 'code', 'engine_unavailable')
               .having(
                 (e) => e.message,
@@ -248,8 +285,8 @@ void main() {
     });
 
     test('an invalid-configuration code maps through', () async {
-      responder = (_) =>
-          throw PlatformException(code: 'invalid_configuration', message: 'bad');
+      responder = (_) => throw PlatformException(
+          code: 'invalid_configuration', message: 'bad');
 
       await expectLater(
         const AndroidMetronomeController().stop(),

@@ -96,6 +96,7 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
       builder: (context) {
         final v = context.practiceTheme.visual;
         return AlertDialog(
+          scrollable: true,
           title: Text(context.l10n.whyNamed(context.l10n.term(section.name))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -147,7 +148,8 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
                   key: const Key('draft.regenerate'),
                   icon: const Icon(Icons.refresh),
                   tooltip: context.l10n.regenerate,
-                  onPressed: _controller.isSaving ? null : _controller.regenerate,
+                  onPressed:
+                      _controller.isSaving ? null : _controller.regenerate,
                 ),
               ],
             ),
@@ -185,7 +187,8 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
                                 onEditMinutes: () => _editMinutes(index),
                                 onEditTopics: () => _editTopics(index),
                                 onChangeCategory: () => _changeCategory(index),
-                                onRemove: () => _controller.removeSection(index),
+                                onRemove: () =>
+                                    _controller.removeSection(index),
                                 onExplain: () => _explain(index),
                               );
                             },
@@ -311,7 +314,8 @@ class _DraftSectionCard extends StatelessWidget {
                     child: Icon(
                       Icons.drag_handle,
                       color: v.colors.textSecondary,
-                      semanticLabel: context.l10n.reorderNamed(context.l10n.term(section.name)),
+                      semanticLabel: context.l10n
+                          .reorderNamed(context.l10n.term(section.name)),
                     ),
                   ),
                 ),
@@ -337,13 +341,17 @@ class _DraftSectionCard extends StatelessWidget {
                     _ => onRemove(),
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'topics', child: Text(context.l10n.changeTopics)),
+                    PopupMenuItem(
+                        value: 'topics',
+                        child: Text(context.l10n.changeTopics)),
                     PopupMenuItem(
                       value: 'category',
                       child: Text(context.l10n.changeSection),
                     ),
-                    PopupMenuItem(value: 'why', child: Text(context.l10n.whyThis)),
-                    PopupMenuItem(value: 'remove', child: Text(context.l10n.remove)),
+                    PopupMenuItem(
+                        value: 'why', child: Text(context.l10n.whyThis)),
+                    PopupMenuItem(
+                        value: 'remove', child: Text(context.l10n.remove)),
                   ],
                 ),
               ],
@@ -449,18 +457,15 @@ class _MinutesDialogState extends State<_MinutesDialog> {
             key: const Key('draft.minutes.down'),
             icon: const Icon(Icons.remove),
             tooltip: context.l10n.shorter,
-            onPressed: _minutes > 1
-                ? () => setState(() => _minutes--)
-                : null,
+            onPressed: _minutes > 1 ? () => setState(() => _minutes--) : null,
           ),
-          Text(context.l10n.minutesShort(_minutes), style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.minutesShort(_minutes),
+              style: Theme.of(context).textTheme.titleLarge),
           IconButton(
             key: const Key('draft.minutes.up'),
             icon: const Icon(Icons.add),
             tooltip: context.l10n.longer,
-            onPressed: _minutes < 240
-                ? () => setState(() => _minutes++)
-                : null,
+            onPressed: _minutes < 240 ? () => setState(() => _minutes++) : null,
           ),
         ],
       ),

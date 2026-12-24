@@ -141,6 +141,24 @@ silently.
 Ids are permanent. Renaming a topic is fine; changing its id orphans every
 exercise linked to it.
 
+### Fix or add a translation
+
+All of it is in `apps/guitar_practice_app/lib/l10n/`:
+
+- `app_<language>.arb` has the screen text. `app_en.arb` is the original.
+- `terms/<language>.dart` has names the app stores in English, such as topics
+  and categories. The English text is the key, so don't change that side.
+
+After editing an `.arb` file, run `flutter gen-l10n` in
+`apps/guitar_practice_app` and commit the generated files too.
+
+New English text needs a translation in every language, and the tests in
+`test/l10n/` fail until it has one. They also check placeholders, plural forms,
+and that every screen fits a small phone at double text size.
+
+To add a language, add both files, list it in `kLanguageNames`, `kTerms` and
+`android/app/src/main/res/xml/locales_config.xml`.
+
 ### Change the database schema
 
 `packages/practice_data/lib/src/database/`.

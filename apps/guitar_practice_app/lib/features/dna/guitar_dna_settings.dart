@@ -118,13 +118,14 @@ class GuitarDnaSettings extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                result.pathName,
+                context.l10n.pathName(result.pathName),
                 key: const Key('settings.dna.path-name'),
                 style: v.typography.headingSmall,
               ),
               SizedBox(height: v.spacing.xs),
               Text(
-                context.l10n.minutesAndDays(profile.sessionDurationMinutes, profile.daysPerWeek),
+                context.l10n.minutesAndDays(
+                    profile.sessionDurationMinutes, profile.daysPerWeek),
                 style: v.typography.bodySmall
                     .copyWith(color: v.colors.textSecondary),
               ),

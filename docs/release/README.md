@@ -25,7 +25,8 @@ cp build/app/outputs/bundle/release/app-release.aab $OUT/Exercio.aab
 ```
 
 Then check them from the repository root. `--above` is the highest version code
-ever released: 4002 up to 0.2.0, 5000 for 0.2.1 and 5001 for 0.3.0.
+ever released: 4002 up to 0.2.0, 5000 for 0.2.1, 5001 for 0.3.0 and
+5002 for 0.4.0.
 
 ```bash
 python tool/check_apks.py apps/guitar_practice_app/build/release-files --above 4002

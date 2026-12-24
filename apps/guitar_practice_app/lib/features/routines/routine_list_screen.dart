@@ -77,15 +77,18 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
 
     final choice = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder: (sheetContext) {
         final v = sheetContext.practiceTheme.visual;
         return SafeArea(
-          child: Column(
+          child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
                 padding: EdgeInsets.all(v.spacing.md),
-                child: Text(context.l10n.newRoutine, style: v.typography.headingSmall),
+                child: Text(context.l10n.newRoutine,
+                    style: v.typography.headingSmall),
               ),
               ListTile(
                 key: const Key('routines.new.generate'),
@@ -105,7 +108,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
               ),
               SizedBox(height: v.spacing.sm),
             ],
-          ),
+          )),
         );
       },
     );
@@ -235,7 +238,9 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
                 title: context.l10n.noRoutines,
                 message: context.l10n.noRoutinesDetail,
                 action: PrimaryActionButton(
-                  label: _canGenerate ? context.l10n.buildRoutine : context.l10n.newRoutine,
+                  label: _canGenerate
+                      ? context.l10n.buildRoutine
+                      : context.l10n.newRoutine,
                   icon: _canGenerate ? Icons.auto_awesome : Icons.add,
                   onPressed: _canGenerate ? _generateRoutine : _createRoutine,
                 ),
@@ -283,9 +288,10 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
         backgroundColor: v.colors.primary,
         foregroundColor: v.colors.onPrimary,
         icon: const Icon(Icons.add),
-        label: Text(context.l10n.addRoutine, style: v.typography.labelLarge.copyWith(
-          color: v.colors.onPrimary,
-        )),
+        label: Text(context.l10n.addRoutine,
+            style: v.typography.labelLarge.copyWith(
+              color: v.colors.onPrimary,
+            )),
       ),
     );
   }

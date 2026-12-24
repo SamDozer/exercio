@@ -15,8 +15,9 @@ Two rules constrain everything below:
 
 ---
 
-## CURRENT — v0.3
+## CURRENT — v0.4
 
+- [x] 14 more languages, right-to-left ones included (0.4.0)
 - [x] More questions, more guitarists and ways to practise in Guitar DNA (0.3.0)
 - [x] Permanent release signing
 - [x] Export and import all data as one JSON file
@@ -24,17 +25,11 @@ Two rules constrain everything below:
 - [x] Interrupted sessions are offered back (0.2.1)
 - [ ] Bug fixes from real use on phones that are not the one it was tested on
 - [ ] Accessibility review with a real screen reader
+- [ ] Translations checked by people who speak each language
 
 ---
 
-## NEXT — v0.4 Languages
-
-The most used languages first, right-to-left ones included. This comes after
-Guitar DNA so that its new text is translated once.
-
----
-
-## LATER — Technique cards
+## NEXT — Technique cards
 
 Signature techniques for the built-in guitarists, each with tabs and exercises
 written for this app. No copied riffs, and no guitarist is involved with or

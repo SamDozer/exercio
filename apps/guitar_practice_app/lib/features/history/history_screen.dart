@@ -81,7 +81,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               // frames while the user is practising on another tab.
               return Center(
                 key: const Key('history.loading'),
-                child: Text(context.l10n.historyLoading, style: v.typography.bodyMedium),
+                child: Text(context.l10n.historyLoading,
+                    style: v.typography.bodyMedium),
               );
             }
             final error = _controller.error;
@@ -155,11 +156,11 @@ class _TotalsCard extends StatelessWidget {
       decoration: v.components.elevatedCard.toDecoration(),
       child: Row(
         children: [
-          stat('practised', formatClock(totals.activeDuration),
+          stat(context.l10n.practised, formatClock(totals.activeDuration),
               const Key('history.totalActive')),
-          stat('sessions', '${totals.sessionCount}',
+          stat(context.l10n.sessions, '${totals.sessionCount}',
               const Key('history.totalSessions')),
-          stat('attempts', '${totals.attemptCount}',
+          stat(context.l10n.attempts, '${totals.attemptCount}',
               const Key('history.totalAttempts')),
         ],
       ),

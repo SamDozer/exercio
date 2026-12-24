@@ -79,7 +79,10 @@ class WhatsNewScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.all(v.spacing.md),
           children: [
-            for (final release in kReleaseNotes) ...[
+            // Older notes were only ever written in English.
+            for (final release in kReleaseNotes.where(
+              (release) => release.changes.every(context.l10n.hasTerm),
+            )) ...[
               Text(
                 context.l10n.versionLabel(release.version),
                 style: v.typography.headingSmall,
@@ -88,7 +91,8 @@ class WhatsNewScreen extends StatelessWidget {
               for (final change in release.changes)
                 Padding(
                   padding: EdgeInsets.only(bottom: v.spacing.sm),
-                  child: Text('•  ${context.l10n.term(change)}', style: v.typography.bodyMedium),
+                  child: Text('•  ${context.l10n.term(change)}',
+                      style: v.typography.bodyMedium),
                 ),
               SizedBox(height: v.spacing.lg),
             ],
@@ -181,7 +185,8 @@ void registerFontLicences() {
     for (final font in fonts.entries) {
       yield LicenseEntryWithLineBreaks(
         [font.key],
-        await rootBundle.loadString('assets/fonts/licenses/OFL-${font.value}.txt'),
+        await rootBundle
+            .loadString('assets/fonts/licenses/OFL-${font.value}.txt'),
       );
     }
   });

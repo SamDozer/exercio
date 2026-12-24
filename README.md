@@ -76,6 +76,7 @@ File checksums are in `SHA256SUMS.txt` on the [release page](https://github.com/
 - **Tempo progression.** Set a start and a target BPM. After enough clean attempts, the app suggests the next step.
 - **Library.** 161 topics in 15 categories, and you can add your own exercises.
 - **History.** Every session and attempt, with ratings, notes and a tempo graph.
+- **15 languages.** English, Arabic, Persian, Spanish, Brazilian Portuguese, French, German, Italian, Russian, Turkish, Hindi, Indonesian, Chinese, Japanese and Korean. The app follows your phone, or you can choose in Settings.
 - **Your data.** Export everything to one file, import it on a new phone, or delete it all.
 
 ## Privacy
@@ -85,6 +86,7 @@ There is no account, no ads and no analytics. The app has no internet permission
 ## Help out
 
 - Tell me how it runs on your phone, especially the sound: [open an issue](https://github.com/SamDozer/exercio/issues/new/choose).
+- If a translation reads wrong in your language, [tell me the better wording](https://github.com/SamDozer/exercio/issues/new/choose). Most of them have not been checked by a native speaker yet.
 - Themes and sound packs make good first contributions. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the app and where things live.
 - If you find it useful, a star helps other guitarists find it.
 

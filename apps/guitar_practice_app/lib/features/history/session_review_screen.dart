@@ -103,7 +103,8 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text(context.l10n.sessionReview, style: v.typography.headingMedium),
+        title:
+            Text(context.l10n.sessionReview, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -132,7 +133,6 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                   sectionCount: _controller.sections.length,
                 ),
                 SizedBox(height: v.spacing.lg),
-
                 _SectionHeader(context.l10n.sections),
                 for (final section in _controller.sections)
                   _SectionCard(
@@ -145,21 +145,18 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                     onObserve: (attempt) =>
                         _addObservation(attempt: attempt.attempt),
                   ),
-
                 if (_controller.progressions.isNotEmpty) ...[
                   SizedBox(height: v.spacing.lg),
                   _SectionHeader(context.l10n.nextTime),
                   for (final progression in _controller.progressions)
                     _ProgressionCard(progression: progression),
                 ],
-
                 SizedBox(height: v.spacing.lg),
                 _SectionHeader(context.l10n.notes),
                 _NoteCard(
                   note: _controller.note,
                   onEdit: _editSessionNote,
                 ),
-
                 SizedBox(height: v.spacing.md),
                 _SectionHeader(context.l10n.observations),
                 for (final observation in _controller.observations)
@@ -233,22 +230,22 @@ class _SummaryCard extends StatelessWidget {
           Row(
             children: [
               _Stat(
-                label: 'active',
+                label: context.l10n.practised,
                 value: formatClock(run.activeDuration),
                 valueKey: const Key('review.active'),
               ),
               _Stat(
-                label: 'paused',
+                label: context.l10n.paused,
                 value: formatClock(run.pausedDuration),
                 valueKey: const Key('review.paused'),
               ),
               _Stat(
-                label: 'sections',
+                label: context.l10n.sections,
                 value: '$sectionCount',
                 valueKey: const Key('review.sectionCount'),
               ),
               _Stat(
-                label: 'attempts',
+                label: context.l10n.attempts,
                 value: '$attemptCount',
                 valueKey: const Key('review.attemptCount'),
               ),
@@ -411,20 +408,23 @@ class _AttemptTile extends StatelessWidget {
           ],
         ),
         SizedBox(height: v.spacing.xs),
-        Row(
+        Wrap(
           children: [
             TextButton(
               key: Key('review.attempt.${attempt.id}.detail'),
               onPressed: onEditDetail,
               child: Text(
-                attempt.detail == null ? context.l10n.addDetail : context.l10n.editDetail,
+                attempt.detail == null
+                    ? context.l10n.addDetail
+                    : context.l10n.editDetail,
                 style: v.typography.labelMedium,
               ),
             ),
             TextButton(
               key: Key('review.attempt.${attempt.id}.observe'),
               onPressed: onObserve,
-              child: Text(context.l10n.observe, style: v.typography.labelMedium),
+              child:
+                  Text(context.l10n.observe, style: v.typography.labelMedium),
             ),
           ],
         ),
@@ -524,7 +524,8 @@ class _ProgressionCard extends StatelessWidget {
     } else if (state.readyToAdvance) {
       status = context.l10n.readyFor(state.recommendedNextBpm);
     } else {
-      status = context.l10n.cleanOf(state.consecutiveClean, state.cleanAttemptsRequired, state.currentBpm);
+      status = context.l10n.cleanOf(state.consecutiveClean,
+          state.cleanAttemptsRequired, state.currentBpm);
     }
 
     return Padding(
@@ -610,7 +611,8 @@ class _ObservationCard extends StatelessWidget {
       observation.exerciseAttemptId == null
           ? context.l10n.term(observation.exerciseNameSnapshot)
           : observation.exerciseNameSnapshot,
-      if (observation.bpmAtTime != null) context.l10n.bpmValue(observation.bpmAtTime!),
+      if (observation.bpmAtTime != null)
+        context.l10n.bpmValue(observation.bpmAtTime!),
     ];
 
     return Padding(

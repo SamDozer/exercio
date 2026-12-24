@@ -119,10 +119,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
     return showModalBottomSheet<_TopicPlacement>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: v.components.bottomSheet.background,
       builder: (sheetContext) {
-        Widget option(String label, String detail, _TopicPlacement value,
-            Key key) {
+        Widget option(
+            String label, String detail, _TopicPlacement value, Key key) {
           return ListTile(
             key: key,
             title: Text(label, style: v.typography.bodyLarge),
@@ -132,12 +133,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         }
 
         return SafeArea(
-          child: Column(
+          child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
                 padding: EdgeInsets.all(v.spacing.md),
-                child: Text(context.l10n.term(topic.name), style: v.typography.headingSmall),
+                child: Text(context.l10n.term(topic.name),
+                    style: v.typography.headingSmall),
               ),
               if (existing.isNotEmpty)
                 option(
@@ -149,8 +152,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               if (category != null)
                 option(
                   existing.isEmpty
-                      ? context.l10n.placementBoth(context.l10n.term(category.name), context.l10n.term(topic.name))
-                      : context.l10n.placementAnother(context.l10n.term(category.name)),
+                      ? context.l10n.placementBoth(
+                          context.l10n.term(category.name),
+                          context.l10n.term(topic.name))
+                      : context.l10n
+                          .placementAnother(context.l10n.term(category.name)),
                   context.l10n.placementBothDetail,
                   _TopicPlacement.intoNewCategorySection,
                   const Key('placement.category'),
@@ -163,7 +169,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               ),
               SizedBox(height: v.spacing.md),
             ],
-          ),
+          )),
         );
       },
     );
@@ -416,7 +422,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                               onDelete: () => _deleteSection(section),
                               onAddExercise: () => _addExercise(section),
                               onEditSlot: (slot) => _editSlot(section, slot),
-                              onRemoveSlot: (slot) => _removeSlot(section, slot),
+                              onRemoveSlot: (slot) =>
+                                  _removeSlot(section, slot),
                               onReorderSlots: (oldIndex, newIndex) =>
                                   _model.reorderSlots(
                                 section.id,
@@ -521,23 +528,37 @@ class _SectionCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: GestureDetector(
-                    onTap: onRename,
-                    child: Text(section.name, style: v.typography.headingSmall),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: onEditDuration,
-                  child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: v.ergonomics.minTouchTarget,
-                    ),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(horizontal: v.spacing.sm),
-                    child: Text(
-                      context.l10n.duration(section.plannedDuration),
-                      style: v.typography.numericMedium,
-                    ),
+                  // The time moves below the name when both don't fit.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: onRename,
+                        child: Text(
+                          section.name,
+                          style: v.typography.headingSmall,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: onEditDuration,
+                        child: Container(
+                          constraints: BoxConstraints(
+                            minHeight: v.ergonomics.minTouchTarget,
+                          ),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: v.spacing.sm),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Text(
+                              context.l10n.duration(section.plannedDuration),
+                              style: v.typography.numericMedium,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 PopupMenuButton<String>(
@@ -549,12 +570,14 @@ class _SectionCard extends StatelessWidget {
                     if (value == 'delete') onDelete();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'rename', child: Text(context.l10n.rename)),
+                    PopupMenuItem(
+                        value: 'rename', child: Text(context.l10n.rename)),
                     PopupMenuItem(
                       value: 'duration',
                       child: Text(context.l10n.changeLength),
                     ),
-                    PopupMenuItem(value: 'delete', child: Text(context.l10n.delete)),
+                    PopupMenuItem(
+                        value: 'delete', child: Text(context.l10n.delete)),
                   ],
                 ),
               ],

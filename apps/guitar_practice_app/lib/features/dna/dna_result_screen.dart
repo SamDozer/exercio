@@ -120,9 +120,10 @@ class DnaResultCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.yourPath, style: v.typography.labelMedium.copyWith(
-            color: v.colors.textSecondary,
-          )),
+          Text(context.l10n.yourPath,
+              style: v.typography.labelMedium.copyWith(
+                color: v.colors.textSecondary,
+              )),
           SizedBox(height: v.spacing.xs),
           Text(
             context.l10n.pathName(result.pathName),
@@ -130,7 +131,8 @@ class DnaResultCard extends StatelessWidget {
             style: v.typography.headingLarge,
           ),
           SizedBox(height: v.spacing.sm),
-          Text(context.l10n.pathSummaryOf(result), style: v.typography.bodyMedium),
+          Text(context.l10n.pathSummaryOf(result),
+              style: v.typography.bodyMedium),
 
           if (profile.inspirations.isNotEmpty) ...[
             SizedBox(height: v.spacing.md),
@@ -138,6 +140,7 @@ class DnaResultCard extends StatelessWidget {
               context.l10n.shapedBy(
                 profile.inspirations
                     .map(DnaEngine.inspirationName)
+                    .map(context.l10n.term)
                     .join(context.l10n.listComma),
               ),
               style: v.typography.bodySmall
@@ -175,8 +178,8 @@ class DnaResultCard extends StatelessWidget {
               profile.sessionDurationMinutes,
               profile.daysPerWeek,
             ),
-            style: v.typography.bodySmall
-                .copyWith(color: v.colors.textSecondary),
+            style:
+                v.typography.bodySmall.copyWith(color: v.colors.textSecondary),
           ),
           for (final extra in _extras(context.l10n))
             Padding(

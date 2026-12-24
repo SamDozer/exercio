@@ -124,7 +124,9 @@ class _RadarPainter extends CustomPainter {
       // rather than a spike out of a single point.
       final value = (dimensions[_axes[i]] ?? 0).clamp(0.08, 1.0);
       final point = _point(centre, radius, i, value);
-      i == 0 ? path.moveTo(point.dx, point.dy) : path.lineTo(point.dx, point.dy);
+      i == 0
+          ? path.moveTo(point.dx, point.dy)
+          : path.lineTo(point.dx, point.dy);
     }
     path.close();
 
@@ -138,7 +140,7 @@ class _RadarPainter extends CustomPainter {
     );
 
     for (var i = 0; i < _axes.length; i++) {
-      _label(canvas, centre, radius, i);
+      _label(canvas, size, centre, radius, i);
     }
   }
 
@@ -146,7 +148,9 @@ class _RadarPainter extends CustomPainter {
     final path = Path();
     for (var i = 0; i < _axes.length; i++) {
       final point = _point(centre, radius, i, 1);
-      i == 0 ? path.moveTo(point.dx, point.dy) : path.lineTo(point.dx, point.dy);
+      i == 0
+          ? path.moveTo(point.dx, point.dy)
+          : path.lineTo(point.dx, point.dy);
     }
     return path..close();
   }
@@ -161,17 +165,27 @@ class _RadarPainter extends CustomPainter {
     );
   }
 
-  void _label(Canvas canvas, Offset centre, double radius, int index) {
+  void _label(
+    Canvas canvas,
+    Size size,
+    Offset centre,
+    double radius,
+    int index,
+  ) {
     final painter = TextPainter(
       text: TextSpan(text: labels[index], style: labelStyle),
       textDirection: ui.TextDirection.ltr,
       textAlign: TextAlign.center,
-    )..layout(maxWidth: 90);
+    )..layout(maxWidth: size.width);
 
     final anchor = _point(centre, radius + 16, index, 1);
     painter.paint(
       canvas,
-      Offset(anchor.dx - painter.width / 2, anchor.dy - painter.height / 2),
+      Offset(
+        // A long word stays whole and moves in from the edge.
+        (anchor.dx - painter.width / 2).clamp(0, size.width - painter.width),
+        anchor.dy - painter.height / 2,
+      ),
     );
   }
 

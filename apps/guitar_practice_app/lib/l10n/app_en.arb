@@ -975,10 +975,9 @@
       }
     }
   },
+  "sessions": "Sessions",
+  "attempts": "Attempts",
   "playing": "Playing",
   "stop": "Stop",
-  "focus": "Focus",
-  "new1": "Exercio now speaks 15 languages, with right-to-left layouts for Arabic and Persian.",
-  "new2": "It follows your phone. To choose another language, open Settings > Language.",
-  "new3": "Topic search works in your language and in English."
+  "focus": "Focus"
 }

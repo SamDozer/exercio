@@ -197,7 +197,11 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
       );
     }
     if (_openCategory != null && _query.isEmpty) {
-      return CatalogSearch.searchTopics('', categoryId: _openCategory!.id);
+      return CatalogSearch.searchTopics(
+        '',
+        translate: translatedName,
+        categoryId: _openCategory!.id,
+      );
     }
     return CatalogSearch.search(_query, translate: translatedName);
   }
@@ -284,7 +288,6 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                 ],
               ),
             ),
-
             Flexible(
               // Slivers, not a ListView of children: every row below the fold
               // must stay unbuilt, whether the library holds ten exercises or a
@@ -305,13 +308,13 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                             label: context.l10n.createNamed(typed),
                             icon: Icons.add,
                             emphasised: true,
-                            onTap: () =>
-                                _choose(CatalogChoice.custom(typed)),
+                            onTap: () => _choose(CatalogChoice.custom(typed)),
                           ),
                         if (_openCategory != null && !widget.topicsOnly)
                           _PickerRow(
                             key: const Key('picker.useCategory'),
-                            label: context.l10n.useAsSection(context.l10n.term(_openCategory!.name)),
+                            label: context.l10n.useAsSection(
+                                context.l10n.term(_openCategory!.name)),
                             icon: Icons.folder_outlined,
                             emphasised: true,
                             onTap: () =>
@@ -328,11 +331,11 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                   // there, recents lead.
                   if (_recommendationsLead) ...[
                     ..._recommendationSlivers(v, results, scope),
-                    ..._recentSlivers(v, exercises, recentLabel,
-                        showExpandControl),
+                    ..._recentSlivers(
+                        v, exercises, recentLabel, showExpandControl),
                   ] else ...[
-                    ..._recentSlivers(v, exercises, recentLabel,
-                        showExpandControl),
+                    ..._recentSlivers(
+                        v, exercises, recentLabel, showExpandControl),
                     ..._recommendationSlivers(v, results, scope),
                   ],
 
@@ -426,9 +429,8 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
         // The category is part of what a topic means: "Triads" under Chords is
         // not "Triads" under Fretboard Knowledge.
         detail: result.isTopic ? result.categoryName : null,
-        icon: result.isTopic
-            ? Icons.local_offer_outlined
-            : Icons.folder_outlined,
+        icon:
+            result.isTopic ? Icons.local_offer_outlined : Icons.folder_outlined,
         trailing:
             result.isTopic ? null : const Icon(Icons.chevron_right, size: 20),
         onTap: () {
@@ -481,7 +483,8 @@ class _ExpandControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
-    final label = expanded ? context.l10n.showLess : context.l10n.showAll(total);
+    final label =
+        expanded ? context.l10n.showLess : context.l10n.showAll(total);
 
     return Semantics(
       button: true,
@@ -496,8 +499,7 @@ class _ExpandControl extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(v.shapes.controlRadius),
           child: Container(
-            constraints:
-                BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+            constraints: BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
             padding: EdgeInsets.symmetric(
               horizontal: v.spacing.md,
               vertical: v.spacing.sm,
@@ -506,8 +508,8 @@ class _ExpandControl extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: v.typography.labelLarge
-                      .copyWith(color: v.colors.primary),
+                  style:
+                      v.typography.labelLarge.copyWith(color: v.colors.primary),
                 ),
                 SizedBox(width: v.spacing.xs),
                 Icon(
@@ -566,8 +568,7 @@ class _PickerRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(v.shapes.cardRadius),
         child: Container(
-          constraints:
-              BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
+          constraints: BoxConstraints(minHeight: v.ergonomics.minTouchTarget),
           padding: EdgeInsets.symmetric(
             horizontal: v.spacing.md,
             vertical: v.spacing.sm,

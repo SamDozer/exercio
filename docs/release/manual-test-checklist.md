@@ -8,7 +8,23 @@ Install `Exercio-arm64-v8a.apk` yourself. Do **not** uninstall the existing
 app and do **not** clear its data: the first thing to prove is that the upgrade
 kept everything.
 
-## 0. New in 0.3.0
+## 0. New in 0.4.0
+
+- [ ] Installs over the version you have without uninstalling, and routines,
+      history and Guitar DNA are still there
+- [ ] With the phone in Arabic the app opens in Arabic, mirrored, and nothing
+      is cut off. Back arrows point right; timers and tempo read left to right
+- [ ] Settings > Language > English changes it at once, and it stays after
+      closing the app
+- [ ] Your own routine and exercise names are unchanged in every language
+- [ ] Start the metronome in Arabic: the notification is in Arabic, and Stop
+      works
+- [ ] Look at Russian, Hindi, Chinese and Japanese: no empty boxes instead of
+      letters, in all six themes
+- [ ] Android 13 or newer: the phone's settings for Exercio list the languages
+- [ ] Search a topic by its Arabic name, then by its English name
+
+## 0a. New in 0.3.0
 
 - [ ] Installs over 0.2.1 without uninstalling. Routines, history and Guitar
       DNA are still there, and the routine it suggests has not changed

@@ -1,0 +1,5 @@
+- ,
+    changes: [
+      
+- It follows your phone. To choose another language, open Settings > Language.
+- Topic search works in your language and in English.

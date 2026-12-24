@@ -9,6 +9,28 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- 14 more languages: Arabic, Persian, Spanish, Brazilian Portuguese, French,
+  German, Italian, Russian, Turkish, Hindi, Indonesian, Simplified Chinese,
+  Japanese and Korean. The app follows the phone, and Settings > Language
+  changes it
+- Right-to-left layout for Arabic and Persian
+- Topic search finds a topic by its name in your language or in English
+- The metronome notification and the example routine use your language
+
+### Changed
+
+- The database version is now 8. Older backups still import. A backup made by
+  0.4.0 needs 0.4.0 or newer
+- What's new shows older releases in English only
+
+### Fixed
+
+- Several screens no longer cut off text on a small phone with very large text
+
 ## [0.3.0] - Unreleased
 
 ### Added

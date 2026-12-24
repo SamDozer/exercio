@@ -30,7 +30,8 @@ class SessionOverviewScreen extends StatelessWidget {
       backgroundColor: v.colors.canvas,
       appBar: AppBar(
         backgroundColor: v.colors.surface,
-        title: Text(context.l10n.beforeStart, style: v.typography.headingMedium),
+        title:
+            Text(context.l10n.beforeStart, style: v.typography.headingMedium),
       ),
       body: SafeArea(
         child: Column(
@@ -59,11 +60,13 @@ class SessionOverviewScreen extends StatelessWidget {
                         color: v.colors.textSecondary,
                       ),
                       SizedBox(width: v.spacing.xs),
-                      Text(
-                        completionMode == SectionCompletionMode.autoAdvance
-                            ? context.l10n.advanceAuto
-                            : context.l10n.advanceManual,
-                        style: v.typography.bodySmall,
+                      Expanded(
+                        child: Text(
+                          completionMode == SectionCompletionMode.autoAdvance
+                              ? context.l10n.advanceAuto
+                              : context.l10n.advanceManual,
+                          style: v.typography.bodySmall,
+                        ),
                       ),
                     ],
                   ),
@@ -115,20 +118,21 @@ class _SectionRow extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(v.spacing.md),
         decoration: v.components.card.toDecoration(),
-        child: Row(
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: v.spacing.sm,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: v.typography.headingSmall),
-                  if (exerciseCount > 0)
-                    Text(
-                      context.l10n.exerciseCount(exerciseCount),
-                      style: v.typography.bodySmall,
-                    ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: v.typography.headingSmall),
+                if (exerciseCount > 0)
+                  Text(
+                    context.l10n.exerciseCount(exerciseCount),
+                    style: v.typography.bodySmall,
+                  ),
+              ],
             ),
             Text(
               context.l10n.duration(duration),

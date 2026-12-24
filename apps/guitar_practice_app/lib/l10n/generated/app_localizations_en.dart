@@ -1452,6 +1452,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sessions => 'Sessions';
+
+  @override
+  String get attempts => 'Attempts';
+
+  @override
   String get playing => 'Playing';
 
   @override
@@ -1459,15 +1465,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focus => 'Focus';
-
-  @override
-  String get new1 =>
-      'Exercio now speaks 15 languages, with right-to-left layouts for Arabic and Persian.';
-
-  @override
-  String get new2 =>
-      'It follows your phone. To choose another language, open Settings > Language.';
-
-  @override
-  String get new3 => 'Topic search works in your language and in English.';
 }
