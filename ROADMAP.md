@@ -22,14 +22,33 @@ Released.
 - [x] Permanent release signing
 - [x] Export and import all data as one JSON file
 - [x] About, What's new, Report a bug and Delete everything in Settings
+- [x] Interrupted sessions are offered back (0.2.1)
 - [ ] Bug fixes from real use on phones that are not the one it was tested on
 - [ ] Accessibility review with a real screen reader
 
 ---
 
-## NEXT — v0.3 Routine Sharing
+## NEXT — v0.3 Guitar DNA
 
-The one feature most obviously missing. You build a good routine and there is
+- 20 more guitarists, for 34 in total
+- Signature moves for each one, opening exercises written for this app. No
+  copied riffs, and no guitarist is involved with or endorses Exercio
+- Seven more questions, each of which changes the routine: your guitar, pick or
+  fingers, what you can already play, what usually goes wrong, what is coming
+  up, the song you are learning, and hands that need an easier start
+
+---
+
+## THEN — v0.4 Languages
+
+The most used languages first, right-to-left ones included. This comes after
+Guitar DNA so that its new text is translated once.
+
+---
+
+## THEN — v0.5 Routine Sharing
+
+You build a good routine and there is
 currently no way to give it to anyone.
 
 Sharing must work **locally first** — a file you can send however you like —
@@ -62,7 +81,7 @@ it. Probably none. A shared routine is a plan, not someone else's progress.
 
 ---
 
-## NEXT / LATER — v0.4 Optional Cloud Sync
+## LATER — v0.6 Optional Cloud Sync
 
 Only worth doing after sharing, because sharing solves the smaller problem
 first and teaches us the data format.
@@ -147,10 +166,6 @@ planned.
 - Backing tracks
 - Richer analytics
 - Practice reminders
-
-**Reach**
-
-- Localization
 
 ---
 

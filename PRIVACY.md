@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Exercio 0.2.0.** Last updated: 22 December 2026.
+**Exercio 0.2.1.** Last updated: 24 December 2026.
 
 ## Summary
 
@@ -14,6 +14,7 @@ One database in the app's private storage, which other apps can't read:
 
 - routines, sections and exercises
 - practice history: sessions, attempts and tempos
+- the session you are in, saved every few seconds and removed when it ends
 - ratings and notes
 - Guitar DNA answers
 - settings
@@ -34,6 +35,8 @@ Google's [backup documentation](https://developer.android.com/identity/data/auto
 
 **Settings > System > Export data** saves everything above to one file, in a place you choose. The file isn't encrypted, so anyone who can open it can read your notes and history. Import only reads the file you pick.
 
+If Exercio can't open your data, it offers **Save a copy of my data**. That file holds the whole database, notes included, and isn't encrypted either. Please don't attach it to a bug report, because reports are public.
+
 ## Deleting your data
 
 **Settings > System > Delete everything** erases all of it from the phone. Uninstalling the app does too. A Google backup copy, or a file you exported, isn't affected by either one. You can delete the backup from your Google account.
@@ -42,7 +45,7 @@ Google's [backup documentation](https://developer.android.com/identity/data/auto
 
 These open your browser, and from then on that website's privacy policy applies:
 
-- **Report a bug** opens GitHub, with your Exercio version and Android version already filled in. Nothing is posted until you submit it.
+- **Report a bug** opens GitHub, with your Exercio version and Android version already filled in. If your data couldn't be opened, the database's error number is added too. Nothing is posted until you submit it.
 - **Enjoying the app?**, the source code and this policy open GitHub.
 
 ## Permissions

@@ -9,6 +9,40 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Nothing yet. See [ROADMAP.md](ROADMAP.md) for what is being considered.
 
+## [0.2.1] - 2026-12-24
+
+### Added
+
+- A session is saved while you practise. If Android closes the app or the
+  battery dies, the next launch offers to continue it, save it or discard it
+- A section that ran at least twice its plan and an hour over it asks whether to
+  keep the full time or the planned time
+- A screen for when the practice data can't be opened, with a way to try again
+  and to save a copy of the data. The app used to stay on a blank screen
+
+### Fixed
+
+- An update or first launch that was interrupted could leave a database that
+  failed to open every time after that
+- Data from a newer version of the app was opened and marked as older
+- The universal APK could not be installed over the arm64 one. All files now
+  carry the same version code
+- Tapping outside a text box, or going back from an edited Guitar DNA routine,
+  threw away the changes without asking
+- Adding an exercise or section after removing one could give two the same place
+- Typing the name of a built-in guitarist added an empty copy of them
+- A fatigue rating given without any other rating was not saved
+- A Guitar DNA routine that failed to save could leave half of itself behind
+- Buttons and rows were cut off on several screens with very large text
+- Error messages showed raw technical text
+- An export interrupted by Android could leave an empty file that looked like a
+  backup
+
+### Changed
+
+- The database version is now 6. Backups from 0.1 and 0.2 still import. A backup
+  made by 0.2.1 needs 0.2.1 or newer
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

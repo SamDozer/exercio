@@ -8,6 +8,18 @@ import '../routines/widgets/routine_widgets.dart';
 /// What changed, newest first. The user-facing half of CHANGELOG.md.
 const List<({String version, List<String> changes})> kReleaseNotes = [
   (
+    version: '0.2.1',
+    changes: [
+      'If your phone closes Exercio during practice, the session is offered '
+          'back when you open it again.',
+      'A session left running for hours asks whether to keep the full time.',
+      "If your data can't be opened, the app says so and lets you save a copy.",
+      'An update that is interrupted can no longer damage your data.',
+      'Exercio asks before throwing away something you typed.',
+      'Screens fit better with very large text.',
+    ],
+  ),
+  (
     version: '0.2.0',
     changes: [
       'Export your data to a file, and import it on a new phone.',

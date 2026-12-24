@@ -4,9 +4,23 @@ Everything below is **PENDING**. None of it may be marked PASS until it has been
 done on real hardware, by hand. Automated tests and static review cannot
 substitute for any single line here — that is the whole reason this file exists.
 
-Install `app-arm64-v8a-release.apk` yourself. Do **not** uninstall the existing
+Install `Exercio-arm64-v8a.apk` yourself. Do **not** uninstall the existing
 app and do **not** clear its data: the first thing to prove is that the upgrade
 kept everything.
+
+## 0. New in 0.2.1
+
+- [ ] `Exercio-universal.apk` installs over the arm64 version, without
+      uninstalling, and everything is still there
+- [ ] Practise for two minutes, press Home, then close Exercio from Settings >
+      Apps > Force stop. Open it: "Your session was interrupted" appears with
+      about the right time
+- [ ] Continue: practice is paused at that time, and Resume carries on
+- [ ] Do it again and choose Save and finish: the session is in History once
+- [ ] Export data, then cancel the file picker: no empty file is left behind
+
+The "couldn't open your practice data" screen can't be reached on a healthy
+phone. Automated tests cover it, including with a damaged file.
 
 ## 1. Upgrade and startup
 

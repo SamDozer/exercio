@@ -1,6 +1,8 @@
 name: guitar_practice_app
 description: Structured guitar practice application.
-version: 0.2.0+2
+# Every release file carries this same number after the +. The next release
+# is 5001. See docs/release/README.md before building.
+version: 0.2.1+5000
 publish_to: none
 
 environment:
