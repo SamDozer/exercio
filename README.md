@@ -17,6 +17,8 @@ Android 7 or newer · 21 MB · no account · no ads · works offline
 [![Tests](https://github.com/SamDozer/exercio/actions/workflows/ci.yaml/badge.svg)](https://github.com/SamDozer/exercio/actions/workflows/ci.yaml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-black)](LICENSE)
 
+<a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives"></a>
+
 </div>
 
 ## Download
