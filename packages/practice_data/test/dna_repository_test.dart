@@ -44,6 +44,27 @@ void main() {
         generatedSummary: 'This path leans on rhythm and improvisation.',
       );
 
+  GuitarDNAProfile optional(List<CleanSkill> skills) => GuitarDNAProfile(
+        id: 'dna-1',
+        createdAtUtc: testNow,
+        updatedAtUtc: testNow,
+        mission: Mission.solosTellStories,
+        sessionDurationMinutes: 60,
+        daysPerWeek: 5,
+        experience: ExperienceProfile.repetitiveImproviser,
+        weakness: Weakness.rhythm,
+        dreamSkill: DreamSkill.improvise,
+        guitar: GuitarType.classical,
+        playedWith: PlayedWith.both,
+        cleanSkills: skills,
+        problem: PracticeProblem.unsure,
+        comingUp: ComingUp.exam,
+        currentSong: 'لاما بدا',
+        backAfterBreak: true,
+        stretchesBother: true,
+        practiceWay: PracticeWay.wholeNeck,
+      );
+
   test('a fresh install simply has no profile', () async {
     expect(await dna.load(), isNull);
   });
@@ -65,6 +86,56 @@ void main() {
       loaded.computedCategoryWeights['category:rhythm'],
       closeTo(0.85, 0.001),
     );
+  });
+
+  test('the optional answers round-trip, and stay unasked when unasked',
+      () async {
+    await dna.save(sample());
+    var loaded = (await dna.load())!;
+    expect(loaded.guitar, isNull);
+    expect(loaded.playedWith, isNull);
+    expect(loaded.cleanSkills, isNull);
+    expect(loaded.problem, isNull);
+    expect(loaded.comingUp, isNull);
+    expect(loaded.currentSong, isNull);
+    expect(loaded.backAfterBreak, isFalse);
+    expect(loaded.stretchesBother, isFalse);
+    expect(loaded.practiceWay, isNull);
+
+    await dna.save(optional(CleanSkill.values));
+    loaded = (await dna.load())!;
+    expect(loaded.guitar, GuitarType.classical);
+    expect(loaded.playedWith, PlayedWith.both);
+    expect(loaded.cleanSkills, CleanSkill.values);
+    expect(loaded.problem, PracticeProblem.unsure);
+    expect(loaded.comingUp, ComingUp.exam);
+    expect(loaded.currentSong, 'لاما بدا');
+    expect(loaded.backAfterBreak, isTrue);
+    expect(loaded.stretchesBother, isTrue);
+    expect(loaded.practiceWay, PracticeWay.wholeNeck);
+
+    await dna.save(optional(const []));
+    expect((await dna.load())!.cleanSkills, isEmpty,
+        reason: '"none of these yet" is an answer');
+  });
+
+  test('optional answers this version cannot read count as not asked',
+      () async {
+    await dna.save(optional(CleanSkill.values));
+    await db.customStatement(
+      "UPDATE guitar_dna_profiles SET guitar = 'harp', practice_way = 'x', "
+      "clean_skills = 'wholeSong,juggling';",
+    );
+    var loaded = (await dna.load())!;
+    expect(loaded.guitar, isNull);
+    expect(loaded.practiceWay, isNull);
+    expect(loaded.cleanSkills, [CleanSkill.wholeSong]);
+
+    await db.customStatement(
+      "UPDATE guitar_dna_profiles SET clean_skills = 'juggling';",
+    );
+    loaded = (await dna.load())!;
+    expect(loaded.cleanSkills, isNull, reason: 'not "none of these yet"');
   });
 
   test('inspirations keep their order and their traits', () async {

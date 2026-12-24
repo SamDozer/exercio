@@ -55,8 +55,29 @@ Future<void> downgradeToV4(PracticeDatabase db) async {
   await db.customStatement('PRAGMA user_version = 4;');
 }
 
-/// Removes only what schema v6 added: the shape of releases 0.1 and 0.2.
+/// Removes only what schema v7 added: the shape of release 0.2.1.
+Future<void> downgradeToV6(PracticeDatabase db) async {
+  for (final column in [
+    'guitar',
+    'played_with',
+    'clean_skills',
+    'problem',
+    'coming_up',
+    'current_song',
+    'back_after_break',
+    'stretches_bother',
+    'practice_way',
+  ]) {
+    await db.customStatement(
+      'ALTER TABLE guitar_dna_profiles DROP COLUMN $column;',
+    );
+  }
+  await db.customStatement('PRAGMA user_version = 6;');
+}
+
+/// Removes only what schemas v6 and v7 added: releases 0.1 and 0.2.
 Future<void> downgradeToV5(PracticeDatabase db) async {
+  await downgradeToV6(db);
   await db.customStatement('DROP TABLE IF EXISTS active_session;');
   await db.customStatement('PRAGMA user_version = 5;');
 }

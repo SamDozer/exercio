@@ -53,7 +53,7 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -120,6 +120,26 @@ class PracticeDatabase extends _$PracticeDatabase {
           if (from < 6) {
             // The session in progress, saved as it happens.
             await m.createTable(activeSessions);
+          }
+          // Before v5 there was no profile table, and the step above has just
+          // created it complete.
+          if (from >= 5 && from < 7) {
+            // More Guitar DNA answers, all nullable: a saved profile reads as
+            // "not asked" and keeps giving the routine it gave.
+            final t = guitarDnaProfiles;
+            for (final column in [
+              t.guitar,
+              t.playedWith,
+              t.cleanSkills,
+              t.problem,
+              t.comingUp,
+              t.currentSong,
+              t.backAfterBreak,
+              t.stretchesBother,
+              t.practiceWay,
+            ]) {
+              await m.addColumn(t, column);
+            }
           }
           await createPartialIndexes();
         }),

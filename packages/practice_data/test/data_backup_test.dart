@@ -74,6 +74,10 @@ Future<void> _fill(PracticeDatabase db) async {
         ),
       ],
       styles: const [MusicalStyle.funk],
+      guitar: GuitarType.acoustic,
+      cleanSkills: const [CleanSkill.oneScale],
+      currentSong: 'Little Wing',
+      stretchesBother: true,
     ),
   );
 }
@@ -171,6 +175,29 @@ void main() {
       await backup.deleteEverything();
       expect(await rows(), 0);
     });
+  });
+
+  test('a backup from version 0.2.1, before the new questions, still imports',
+      () async {
+    final json = jsonDecode(await export()) as Map<String, Object?>;
+    json['schemaVersion'] = 6;
+    final tables = json['tables']! as Map<String, Object?>;
+    for (final row in tables['guitar_dna_profiles']! as List) {
+      for (final column in [
+        'guitar', 'played_with', 'clean_skills', 'problem', 'coming_up',
+        'current_song', 'back_after_break', 'stretches_bother',
+        'practice_way', //
+      ]) {
+        expect((row as Map).containsKey(column), isTrue, reason: column);
+        row.remove(column);
+      }
+    }
+    await backup.importJson(jsonEncode(json));
+
+    final profile = (await DriftDnaRepository(db).load())!;
+    expect(profile.mission, Mission.ridiculousGroove);
+    expect(profile.guitar, isNull);
+    expect(profile.cleanSkills, isNull);
   });
 
   test('a backup from version 0.2 still imports', () async {

@@ -243,7 +243,7 @@ void main() {
       expect(
         (await upgraded.customSelect('PRAGMA user_version;').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
       await _expectPracticeIntact(upgraded, withCatalog: false);
 
@@ -264,7 +264,7 @@ void main() {
       expect(
         (await upgraded.customSelect('PRAGMA user_version;').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
       await _expectPracticeIntact(upgraded, withCatalog: true);
       expect(await DriftDnaRepository(upgraded).load(), isNull);
@@ -304,6 +304,47 @@ void main() {
       expect(profile!.mission, Mission.solosTellStories);
       expect(profile.inspirations.single.traitIds, ['trait:govan:phrasing']);
       await reopened.close();
+    });
+
+    test('a 0.2.1 profile keeps its answers and its routine', () async {
+      final profile = GuitarDNAProfile(
+        id: 'dna-1',
+        createdAtUtc: _seeded,
+        updatedAtUtc: _seeded,
+        mission: Mission.solosTellStories,
+        sessionDurationMinutes: 45,
+        daysPerWeek: 5,
+        experience: ExperienceProfile.plateaued,
+        weakness: Weakness.timing,
+        dreamSkill: DreamSkill.improvise,
+        inspirations: const [
+          InspirationSelection(
+            inspirationId: 'inspiration:guthrie-govan',
+            traitIds: ['trait:govan:phrasing'],
+          ),
+        ],
+        styles: const [MusicalStyle.fusion],
+      );
+      final seed = PracticeDatabase(NativeDatabase(file));
+      await _seedPractice(seed, withCatalog: true);
+      await DriftDnaRepository(seed).save(profile);
+      await downgradeToV6(seed);
+      await seed.close();
+
+      final upgraded = PracticeDatabase(NativeDatabase(file));
+      await _expectPracticeIntact(upgraded, withCatalog: true);
+      final loaded = (await DriftDnaRepository(upgraded).load())!;
+      expect(loaded.guitar, isNull);
+      expect(loaded.cleanSkills, isNull, reason: 'never asked');
+      expect(loaded.backAfterBreak, isFalse);
+      expect(loaded.practiceWay, isNull);
+
+      String describe(GuitarDNAProfile p) => [
+            for (final s in RoutineGenerator.generate(p).sections)
+              '${s.name} ${s.minutes} ${s.topicIds}',
+          ].join('\n');
+      expect(describe(loaded), describe(profile));
+      await upgraded.close();
     });
 
     test('upgrading twice is not a second migration', () async {

@@ -76,6 +76,65 @@ class $GuitarDnaProfilesTable extends GuitarDnaProfiles
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(1));
+  static const VerificationMeta _guitarMeta = const VerificationMeta('guitar');
+  @override
+  late final GeneratedColumn<String> guitar = GeneratedColumn<String>(
+      'guitar', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _playedWithMeta =
+      const VerificationMeta('playedWith');
+  @override
+  late final GeneratedColumn<String> playedWith = GeneratedColumn<String>(
+      'played_with', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _cleanSkillsMeta =
+      const VerificationMeta('cleanSkills');
+  @override
+  late final GeneratedColumn<String> cleanSkills = GeneratedColumn<String>(
+      'clean_skills', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _problemMeta =
+      const VerificationMeta('problem');
+  @override
+  late final GeneratedColumn<String> problem = GeneratedColumn<String>(
+      'problem', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _comingUpMeta =
+      const VerificationMeta('comingUp');
+  @override
+  late final GeneratedColumn<String> comingUp = GeneratedColumn<String>(
+      'coming_up', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _currentSongMeta =
+      const VerificationMeta('currentSong');
+  @override
+  late final GeneratedColumn<String> currentSong = GeneratedColumn<String>(
+      'current_song', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _backAfterBreakMeta =
+      const VerificationMeta('backAfterBreak');
+  @override
+  late final GeneratedColumn<bool> backAfterBreak = GeneratedColumn<bool>(
+      'back_after_break', aliasedName, true,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("back_after_break" IN (0, 1))'));
+  static const VerificationMeta _stretchesBotherMeta =
+      const VerificationMeta('stretchesBother');
+  @override
+  late final GeneratedColumn<bool> stretchesBother = GeneratedColumn<bool>(
+      'stretches_bother', aliasedName, true,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("stretches_bother" IN (0, 1))'));
+  static const VerificationMeta _practiceWayMeta =
+      const VerificationMeta('practiceWay');
+  @override
+  late final GeneratedColumn<String> practiceWay = GeneratedColumn<String>(
+      'practice_way', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtUtcMeta =
       const VerificationMeta('createdAtUtc');
   @override
@@ -101,6 +160,15 @@ class $GuitarDnaProfilesTable extends GuitarDnaProfiles
         generatedSummary,
         computedWeights,
         profileVersion,
+        guitar,
+        playedWith,
+        cleanSkills,
+        problem,
+        comingUp,
+        currentSong,
+        backAfterBreak,
+        stretchesBother,
+        practiceWay,
         createdAtUtc,
         updatedAtUtc
       ];
@@ -188,6 +256,54 @@ class $GuitarDnaProfilesTable extends GuitarDnaProfiles
           profileVersion.isAcceptableOrUnknown(
               data['profile_version']!, _profileVersionMeta));
     }
+    if (data.containsKey('guitar')) {
+      context.handle(_guitarMeta,
+          guitar.isAcceptableOrUnknown(data['guitar']!, _guitarMeta));
+    }
+    if (data.containsKey('played_with')) {
+      context.handle(
+          _playedWithMeta,
+          playedWith.isAcceptableOrUnknown(
+              data['played_with']!, _playedWithMeta));
+    }
+    if (data.containsKey('clean_skills')) {
+      context.handle(
+          _cleanSkillsMeta,
+          cleanSkills.isAcceptableOrUnknown(
+              data['clean_skills']!, _cleanSkillsMeta));
+    }
+    if (data.containsKey('problem')) {
+      context.handle(_problemMeta,
+          problem.isAcceptableOrUnknown(data['problem']!, _problemMeta));
+    }
+    if (data.containsKey('coming_up')) {
+      context.handle(_comingUpMeta,
+          comingUp.isAcceptableOrUnknown(data['coming_up']!, _comingUpMeta));
+    }
+    if (data.containsKey('current_song')) {
+      context.handle(
+          _currentSongMeta,
+          currentSong.isAcceptableOrUnknown(
+              data['current_song']!, _currentSongMeta));
+    }
+    if (data.containsKey('back_after_break')) {
+      context.handle(
+          _backAfterBreakMeta,
+          backAfterBreak.isAcceptableOrUnknown(
+              data['back_after_break']!, _backAfterBreakMeta));
+    }
+    if (data.containsKey('stretches_bother')) {
+      context.handle(
+          _stretchesBotherMeta,
+          stretchesBother.isAcceptableOrUnknown(
+              data['stretches_bother']!, _stretchesBotherMeta));
+    }
+    if (data.containsKey('practice_way')) {
+      context.handle(
+          _practiceWayMeta,
+          practiceWay.isAcceptableOrUnknown(
+              data['practice_way']!, _practiceWayMeta));
+    }
     if (data.containsKey('created_at_utc')) {
       context.handle(
           _createdAtUtcMeta,
@@ -235,6 +351,24 @@ class $GuitarDnaProfilesTable extends GuitarDnaProfiles
           DriftSqlType.string, data['${effectivePrefix}computed_weights']),
       profileVersion: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}profile_version'])!,
+      guitar: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}guitar']),
+      playedWith: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}played_with']),
+      cleanSkills: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}clean_skills']),
+      problem: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}problem']),
+      comingUp: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}coming_up']),
+      currentSong: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}current_song']),
+      backAfterBreak: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}back_after_break']),
+      stretchesBother: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}stretches_bother']),
+      practiceWay: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}practice_way']),
       createdAtUtc: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}created_at_utc'])!,
       updatedAtUtc: attachedDatabase.typeMapping
@@ -266,6 +400,18 @@ class GuitarDnaProfileRow extends DataClass
   /// Which shape of answers this row holds, so a future question set can be
   /// read rather than discarded.
   final int profileVersion;
+  final String? guitar;
+  final String? playedWith;
+
+  /// Comma-separated names. Empty means "none of these yet", which is an
+  /// answer; null is not.
+  final String? cleanSkills;
+  final String? problem;
+  final String? comingUp;
+  final String? currentSong;
+  final bool? backAfterBreak;
+  final bool? stretchesBother;
+  final String? practiceWay;
   final int createdAtUtc;
   final int updatedAtUtc;
   const GuitarDnaProfileRow(
@@ -280,6 +426,15 @@ class GuitarDnaProfileRow extends DataClass
       this.generatedSummary,
       this.computedWeights,
       required this.profileVersion,
+      this.guitar,
+      this.playedWith,
+      this.cleanSkills,
+      this.problem,
+      this.comingUp,
+      this.currentSong,
+      this.backAfterBreak,
+      this.stretchesBother,
+      this.practiceWay,
       required this.createdAtUtc,
       required this.updatedAtUtc});
   @override
@@ -302,6 +457,33 @@ class GuitarDnaProfileRow extends DataClass
       map['computed_weights'] = Variable<String>(computedWeights);
     }
     map['profile_version'] = Variable<int>(profileVersion);
+    if (!nullToAbsent || guitar != null) {
+      map['guitar'] = Variable<String>(guitar);
+    }
+    if (!nullToAbsent || playedWith != null) {
+      map['played_with'] = Variable<String>(playedWith);
+    }
+    if (!nullToAbsent || cleanSkills != null) {
+      map['clean_skills'] = Variable<String>(cleanSkills);
+    }
+    if (!nullToAbsent || problem != null) {
+      map['problem'] = Variable<String>(problem);
+    }
+    if (!nullToAbsent || comingUp != null) {
+      map['coming_up'] = Variable<String>(comingUp);
+    }
+    if (!nullToAbsent || currentSong != null) {
+      map['current_song'] = Variable<String>(currentSong);
+    }
+    if (!nullToAbsent || backAfterBreak != null) {
+      map['back_after_break'] = Variable<bool>(backAfterBreak);
+    }
+    if (!nullToAbsent || stretchesBother != null) {
+      map['stretches_bother'] = Variable<bool>(stretchesBother);
+    }
+    if (!nullToAbsent || practiceWay != null) {
+      map['practice_way'] = Variable<String>(practiceWay);
+    }
     map['created_at_utc'] = Variable<int>(createdAtUtc);
     map['updated_at_utc'] = Variable<int>(updatedAtUtc);
     return map;
@@ -326,6 +508,32 @@ class GuitarDnaProfileRow extends DataClass
           ? const Value.absent()
           : Value(computedWeights),
       profileVersion: Value(profileVersion),
+      guitar:
+          guitar == null && nullToAbsent ? const Value.absent() : Value(guitar),
+      playedWith: playedWith == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playedWith),
+      cleanSkills: cleanSkills == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cleanSkills),
+      problem: problem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(problem),
+      comingUp: comingUp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(comingUp),
+      currentSong: currentSong == null && nullToAbsent
+          ? const Value.absent()
+          : Value(currentSong),
+      backAfterBreak: backAfterBreak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backAfterBreak),
+      stretchesBother: stretchesBother == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stretchesBother),
+      practiceWay: practiceWay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(practiceWay),
       createdAtUtc: Value(createdAtUtc),
       updatedAtUtc: Value(updatedAtUtc),
     );
@@ -347,6 +555,15 @@ class GuitarDnaProfileRow extends DataClass
       generatedSummary: serializer.fromJson<String?>(json['generatedSummary']),
       computedWeights: serializer.fromJson<String?>(json['computedWeights']),
       profileVersion: serializer.fromJson<int>(json['profileVersion']),
+      guitar: serializer.fromJson<String?>(json['guitar']),
+      playedWith: serializer.fromJson<String?>(json['playedWith']),
+      cleanSkills: serializer.fromJson<String?>(json['cleanSkills']),
+      problem: serializer.fromJson<String?>(json['problem']),
+      comingUp: serializer.fromJson<String?>(json['comingUp']),
+      currentSong: serializer.fromJson<String?>(json['currentSong']),
+      backAfterBreak: serializer.fromJson<bool?>(json['backAfterBreak']),
+      stretchesBother: serializer.fromJson<bool?>(json['stretchesBother']),
+      practiceWay: serializer.fromJson<String?>(json['practiceWay']),
       createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
     );
@@ -366,6 +583,15 @@ class GuitarDnaProfileRow extends DataClass
       'generatedSummary': serializer.toJson<String?>(generatedSummary),
       'computedWeights': serializer.toJson<String?>(computedWeights),
       'profileVersion': serializer.toJson<int>(profileVersion),
+      'guitar': serializer.toJson<String?>(guitar),
+      'playedWith': serializer.toJson<String?>(playedWith),
+      'cleanSkills': serializer.toJson<String?>(cleanSkills),
+      'problem': serializer.toJson<String?>(problem),
+      'comingUp': serializer.toJson<String?>(comingUp),
+      'currentSong': serializer.toJson<String?>(currentSong),
+      'backAfterBreak': serializer.toJson<bool?>(backAfterBreak),
+      'stretchesBother': serializer.toJson<bool?>(stretchesBother),
+      'practiceWay': serializer.toJson<String?>(practiceWay),
       'createdAtUtc': serializer.toJson<int>(createdAtUtc),
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
     };
@@ -383,6 +609,15 @@ class GuitarDnaProfileRow extends DataClass
           Value<String?> generatedSummary = const Value.absent(),
           Value<String?> computedWeights = const Value.absent(),
           int? profileVersion,
+          Value<String?> guitar = const Value.absent(),
+          Value<String?> playedWith = const Value.absent(),
+          Value<String?> cleanSkills = const Value.absent(),
+          Value<String?> problem = const Value.absent(),
+          Value<String?> comingUp = const Value.absent(),
+          Value<String?> currentSong = const Value.absent(),
+          Value<bool?> backAfterBreak = const Value.absent(),
+          Value<bool?> stretchesBother = const Value.absent(),
+          Value<String?> practiceWay = const Value.absent(),
           int? createdAtUtc,
           int? updatedAtUtc}) =>
       GuitarDnaProfileRow(
@@ -403,6 +638,18 @@ class GuitarDnaProfileRow extends DataClass
             ? computedWeights.value
             : this.computedWeights,
         profileVersion: profileVersion ?? this.profileVersion,
+        guitar: guitar.present ? guitar.value : this.guitar,
+        playedWith: playedWith.present ? playedWith.value : this.playedWith,
+        cleanSkills: cleanSkills.present ? cleanSkills.value : this.cleanSkills,
+        problem: problem.present ? problem.value : this.problem,
+        comingUp: comingUp.present ? comingUp.value : this.comingUp,
+        currentSong: currentSong.present ? currentSong.value : this.currentSong,
+        backAfterBreak:
+            backAfterBreak.present ? backAfterBreak.value : this.backAfterBreak,
+        stretchesBother: stretchesBother.present
+            ? stretchesBother.value
+            : this.stretchesBother,
+        practiceWay: practiceWay.present ? practiceWay.value : this.practiceWay,
         createdAtUtc: createdAtUtc ?? this.createdAtUtc,
         updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
       );
@@ -432,6 +679,23 @@ class GuitarDnaProfileRow extends DataClass
       profileVersion: data.profileVersion.present
           ? data.profileVersion.value
           : this.profileVersion,
+      guitar: data.guitar.present ? data.guitar.value : this.guitar,
+      playedWith:
+          data.playedWith.present ? data.playedWith.value : this.playedWith,
+      cleanSkills:
+          data.cleanSkills.present ? data.cleanSkills.value : this.cleanSkills,
+      problem: data.problem.present ? data.problem.value : this.problem,
+      comingUp: data.comingUp.present ? data.comingUp.value : this.comingUp,
+      currentSong:
+          data.currentSong.present ? data.currentSong.value : this.currentSong,
+      backAfterBreak: data.backAfterBreak.present
+          ? data.backAfterBreak.value
+          : this.backAfterBreak,
+      stretchesBother: data.stretchesBother.present
+          ? data.stretchesBother.value
+          : this.stretchesBother,
+      practiceWay:
+          data.practiceWay.present ? data.practiceWay.value : this.practiceWay,
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
@@ -455,6 +719,15 @@ class GuitarDnaProfileRow extends DataClass
           ..write('generatedSummary: $generatedSummary, ')
           ..write('computedWeights: $computedWeights, ')
           ..write('profileVersion: $profileVersion, ')
+          ..write('guitar: $guitar, ')
+          ..write('playedWith: $playedWith, ')
+          ..write('cleanSkills: $cleanSkills, ')
+          ..write('problem: $problem, ')
+          ..write('comingUp: $comingUp, ')
+          ..write('currentSong: $currentSong, ')
+          ..write('backAfterBreak: $backAfterBreak, ')
+          ..write('stretchesBother: $stretchesBother, ')
+          ..write('practiceWay: $practiceWay, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
@@ -462,20 +735,30 @@ class GuitarDnaProfileRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      mission,
-      durationMinutes,
-      daysPerWeek,
-      experience,
-      weakness,
-      dreamSkill,
-      generatedPathName,
-      generatedSummary,
-      computedWeights,
-      profileVersion,
-      createdAtUtc,
-      updatedAtUtc);
+  int get hashCode => Object.hashAll([
+        id,
+        mission,
+        durationMinutes,
+        daysPerWeek,
+        experience,
+        weakness,
+        dreamSkill,
+        generatedPathName,
+        generatedSummary,
+        computedWeights,
+        profileVersion,
+        guitar,
+        playedWith,
+        cleanSkills,
+        problem,
+        comingUp,
+        currentSong,
+        backAfterBreak,
+        stretchesBother,
+        practiceWay,
+        createdAtUtc,
+        updatedAtUtc
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -491,6 +774,15 @@ class GuitarDnaProfileRow extends DataClass
           other.generatedSummary == this.generatedSummary &&
           other.computedWeights == this.computedWeights &&
           other.profileVersion == this.profileVersion &&
+          other.guitar == this.guitar &&
+          other.playedWith == this.playedWith &&
+          other.cleanSkills == this.cleanSkills &&
+          other.problem == this.problem &&
+          other.comingUp == this.comingUp &&
+          other.currentSong == this.currentSong &&
+          other.backAfterBreak == this.backAfterBreak &&
+          other.stretchesBother == this.stretchesBother &&
+          other.practiceWay == this.practiceWay &&
           other.createdAtUtc == this.createdAtUtc &&
           other.updatedAtUtc == this.updatedAtUtc);
 }
@@ -507,6 +799,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
   final Value<String?> generatedSummary;
   final Value<String?> computedWeights;
   final Value<int> profileVersion;
+  final Value<String?> guitar;
+  final Value<String?> playedWith;
+  final Value<String?> cleanSkills;
+  final Value<String?> problem;
+  final Value<String?> comingUp;
+  final Value<String?> currentSong;
+  final Value<bool?> backAfterBreak;
+  final Value<bool?> stretchesBother;
+  final Value<String?> practiceWay;
   final Value<int> createdAtUtc;
   final Value<int> updatedAtUtc;
   final Value<int> rowid;
@@ -522,6 +823,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
     this.generatedSummary = const Value.absent(),
     this.computedWeights = const Value.absent(),
     this.profileVersion = const Value.absent(),
+    this.guitar = const Value.absent(),
+    this.playedWith = const Value.absent(),
+    this.cleanSkills = const Value.absent(),
+    this.problem = const Value.absent(),
+    this.comingUp = const Value.absent(),
+    this.currentSong = const Value.absent(),
+    this.backAfterBreak = const Value.absent(),
+    this.stretchesBother = const Value.absent(),
+    this.practiceWay = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.updatedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -538,6 +848,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
     this.generatedSummary = const Value.absent(),
     this.computedWeights = const Value.absent(),
     this.profileVersion = const Value.absent(),
+    this.guitar = const Value.absent(),
+    this.playedWith = const Value.absent(),
+    this.cleanSkills = const Value.absent(),
+    this.problem = const Value.absent(),
+    this.comingUp = const Value.absent(),
+    this.currentSong = const Value.absent(),
+    this.backAfterBreak = const Value.absent(),
+    this.stretchesBother = const Value.absent(),
+    this.practiceWay = const Value.absent(),
     required int createdAtUtc,
     required int updatedAtUtc,
     this.rowid = const Value.absent(),
@@ -562,6 +881,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
     Expression<String>? generatedSummary,
     Expression<String>? computedWeights,
     Expression<int>? profileVersion,
+    Expression<String>? guitar,
+    Expression<String>? playedWith,
+    Expression<String>? cleanSkills,
+    Expression<String>? problem,
+    Expression<String>? comingUp,
+    Expression<String>? currentSong,
+    Expression<bool>? backAfterBreak,
+    Expression<bool>? stretchesBother,
+    Expression<String>? practiceWay,
     Expression<int>? createdAtUtc,
     Expression<int>? updatedAtUtc,
     Expression<int>? rowid,
@@ -578,6 +906,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
       if (generatedSummary != null) 'generated_summary': generatedSummary,
       if (computedWeights != null) 'computed_weights': computedWeights,
       if (profileVersion != null) 'profile_version': profileVersion,
+      if (guitar != null) 'guitar': guitar,
+      if (playedWith != null) 'played_with': playedWith,
+      if (cleanSkills != null) 'clean_skills': cleanSkills,
+      if (problem != null) 'problem': problem,
+      if (comingUp != null) 'coming_up': comingUp,
+      if (currentSong != null) 'current_song': currentSong,
+      if (backAfterBreak != null) 'back_after_break': backAfterBreak,
+      if (stretchesBother != null) 'stretches_bother': stretchesBother,
+      if (practiceWay != null) 'practice_way': practiceWay,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
       if (rowid != null) 'rowid': rowid,
@@ -596,6 +933,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
       Value<String?>? generatedSummary,
       Value<String?>? computedWeights,
       Value<int>? profileVersion,
+      Value<String?>? guitar,
+      Value<String?>? playedWith,
+      Value<String?>? cleanSkills,
+      Value<String?>? problem,
+      Value<String?>? comingUp,
+      Value<String?>? currentSong,
+      Value<bool?>? backAfterBreak,
+      Value<bool?>? stretchesBother,
+      Value<String?>? practiceWay,
       Value<int>? createdAtUtc,
       Value<int>? updatedAtUtc,
       Value<int>? rowid}) {
@@ -611,6 +957,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
       generatedSummary: generatedSummary ?? this.generatedSummary,
       computedWeights: computedWeights ?? this.computedWeights,
       profileVersion: profileVersion ?? this.profileVersion,
+      guitar: guitar ?? this.guitar,
+      playedWith: playedWith ?? this.playedWith,
+      cleanSkills: cleanSkills ?? this.cleanSkills,
+      problem: problem ?? this.problem,
+      comingUp: comingUp ?? this.comingUp,
+      currentSong: currentSong ?? this.currentSong,
+      backAfterBreak: backAfterBreak ?? this.backAfterBreak,
+      stretchesBother: stretchesBother ?? this.stretchesBother,
+      practiceWay: practiceWay ?? this.practiceWay,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
       rowid: rowid ?? this.rowid,
@@ -653,6 +1008,33 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
     if (profileVersion.present) {
       map['profile_version'] = Variable<int>(profileVersion.value);
     }
+    if (guitar.present) {
+      map['guitar'] = Variable<String>(guitar.value);
+    }
+    if (playedWith.present) {
+      map['played_with'] = Variable<String>(playedWith.value);
+    }
+    if (cleanSkills.present) {
+      map['clean_skills'] = Variable<String>(cleanSkills.value);
+    }
+    if (problem.present) {
+      map['problem'] = Variable<String>(problem.value);
+    }
+    if (comingUp.present) {
+      map['coming_up'] = Variable<String>(comingUp.value);
+    }
+    if (currentSong.present) {
+      map['current_song'] = Variable<String>(currentSong.value);
+    }
+    if (backAfterBreak.present) {
+      map['back_after_break'] = Variable<bool>(backAfterBreak.value);
+    }
+    if (stretchesBother.present) {
+      map['stretches_bother'] = Variable<bool>(stretchesBother.value);
+    }
+    if (practiceWay.present) {
+      map['practice_way'] = Variable<String>(practiceWay.value);
+    }
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<int>(createdAtUtc.value);
     }
@@ -679,6 +1061,15 @@ class GuitarDnaProfilesCompanion extends UpdateCompanion<GuitarDnaProfileRow> {
           ..write('generatedSummary: $generatedSummary, ')
           ..write('computedWeights: $computedWeights, ')
           ..write('profileVersion: $profileVersion, ')
+          ..write('guitar: $guitar, ')
+          ..write('playedWith: $playedWith, ')
+          ..write('cleanSkills: $cleanSkills, ')
+          ..write('problem: $problem, ')
+          ..write('comingUp: $comingUp, ')
+          ..write('currentSong: $currentSong, ')
+          ..write('backAfterBreak: $backAfterBreak, ')
+          ..write('stretchesBother: $stretchesBother, ')
+          ..write('practiceWay: $practiceWay, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('rowid: $rowid')
@@ -9641,6 +10032,15 @@ typedef $$GuitarDnaProfilesTableCreateCompanionBuilder
   Value<String?> generatedSummary,
   Value<String?> computedWeights,
   Value<int> profileVersion,
+  Value<String?> guitar,
+  Value<String?> playedWith,
+  Value<String?> cleanSkills,
+  Value<String?> problem,
+  Value<String?> comingUp,
+  Value<String?> currentSong,
+  Value<bool?> backAfterBreak,
+  Value<bool?> stretchesBother,
+  Value<String?> practiceWay,
   required int createdAtUtc,
   required int updatedAtUtc,
   Value<int> rowid,
@@ -9658,6 +10058,15 @@ typedef $$GuitarDnaProfilesTableUpdateCompanionBuilder
   Value<String?> generatedSummary,
   Value<String?> computedWeights,
   Value<int> profileVersion,
+  Value<String?> guitar,
+  Value<String?> playedWith,
+  Value<String?> cleanSkills,
+  Value<String?> problem,
+  Value<String?> comingUp,
+  Value<String?> currentSong,
+  Value<bool?> backAfterBreak,
+  Value<bool?> stretchesBother,
+  Value<String?> practiceWay,
   Value<int> createdAtUtc,
   Value<int> updatedAtUtc,
   Value<int> rowid,
@@ -9766,6 +10175,35 @@ class $$GuitarDnaProfilesTableFilterComposer
   ColumnFilters<int> get profileVersion => $composableBuilder(
       column: $table.profileVersion,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get guitar => $composableBuilder(
+      column: $table.guitar, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get playedWith => $composableBuilder(
+      column: $table.playedWith, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cleanSkills => $composableBuilder(
+      column: $table.cleanSkills, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get problem => $composableBuilder(
+      column: $table.problem, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get comingUp => $composableBuilder(
+      column: $table.comingUp, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currentSong => $composableBuilder(
+      column: $table.currentSong, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get backAfterBreak => $composableBuilder(
+      column: $table.backAfterBreak,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get stretchesBother => $composableBuilder(
+      column: $table.stretchesBother,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get practiceWay => $composableBuilder(
+      column: $table.practiceWay, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtUtc => $composableBuilder(
       column: $table.createdAtUtc, builder: (column) => ColumnFilters(column));
@@ -9886,6 +10324,35 @@ class $$GuitarDnaProfilesTableOrderingComposer
       column: $table.profileVersion,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get guitar => $composableBuilder(
+      column: $table.guitar, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get playedWith => $composableBuilder(
+      column: $table.playedWith, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cleanSkills => $composableBuilder(
+      column: $table.cleanSkills, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get problem => $composableBuilder(
+      column: $table.problem, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get comingUp => $composableBuilder(
+      column: $table.comingUp, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currentSong => $composableBuilder(
+      column: $table.currentSong, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get backAfterBreak => $composableBuilder(
+      column: $table.backAfterBreak,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get stretchesBother => $composableBuilder(
+      column: $table.stretchesBother,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get practiceWay => $composableBuilder(
+      column: $table.practiceWay, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAtUtc => $composableBuilder(
       column: $table.createdAtUtc,
       builder: (column) => ColumnOrderings(column));
@@ -9936,6 +10403,33 @@ class $$GuitarDnaProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get profileVersion => $composableBuilder(
       column: $table.profileVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get guitar =>
+      $composableBuilder(column: $table.guitar, builder: (column) => column);
+
+  GeneratedColumn<String> get playedWith => $composableBuilder(
+      column: $table.playedWith, builder: (column) => column);
+
+  GeneratedColumn<String> get cleanSkills => $composableBuilder(
+      column: $table.cleanSkills, builder: (column) => column);
+
+  GeneratedColumn<String> get problem =>
+      $composableBuilder(column: $table.problem, builder: (column) => column);
+
+  GeneratedColumn<String> get comingUp =>
+      $composableBuilder(column: $table.comingUp, builder: (column) => column);
+
+  GeneratedColumn<String> get currentSong => $composableBuilder(
+      column: $table.currentSong, builder: (column) => column);
+
+  GeneratedColumn<bool> get backAfterBreak => $composableBuilder(
+      column: $table.backAfterBreak, builder: (column) => column);
+
+  GeneratedColumn<bool> get stretchesBother => $composableBuilder(
+      column: $table.stretchesBother, builder: (column) => column);
+
+  GeneratedColumn<String> get practiceWay => $composableBuilder(
+      column: $table.practiceWay, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtUtc => $composableBuilder(
       column: $table.createdAtUtc, builder: (column) => column);
@@ -10051,6 +10545,15 @@ class $$GuitarDnaProfilesTableTableManager extends RootTableManager<
             Value<String?> generatedSummary = const Value.absent(),
             Value<String?> computedWeights = const Value.absent(),
             Value<int> profileVersion = const Value.absent(),
+            Value<String?> guitar = const Value.absent(),
+            Value<String?> playedWith = const Value.absent(),
+            Value<String?> cleanSkills = const Value.absent(),
+            Value<String?> problem = const Value.absent(),
+            Value<String?> comingUp = const Value.absent(),
+            Value<String?> currentSong = const Value.absent(),
+            Value<bool?> backAfterBreak = const Value.absent(),
+            Value<bool?> stretchesBother = const Value.absent(),
+            Value<String?> practiceWay = const Value.absent(),
             Value<int> createdAtUtc = const Value.absent(),
             Value<int> updatedAtUtc = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -10067,6 +10570,15 @@ class $$GuitarDnaProfilesTableTableManager extends RootTableManager<
             generatedSummary: generatedSummary,
             computedWeights: computedWeights,
             profileVersion: profileVersion,
+            guitar: guitar,
+            playedWith: playedWith,
+            cleanSkills: cleanSkills,
+            problem: problem,
+            comingUp: comingUp,
+            currentSong: currentSong,
+            backAfterBreak: backAfterBreak,
+            stretchesBother: stretchesBother,
+            practiceWay: practiceWay,
             createdAtUtc: createdAtUtc,
             updatedAtUtc: updatedAtUtc,
             rowid: rowid,
@@ -10083,6 +10595,15 @@ class $$GuitarDnaProfilesTableTableManager extends RootTableManager<
             Value<String?> generatedSummary = const Value.absent(),
             Value<String?> computedWeights = const Value.absent(),
             Value<int> profileVersion = const Value.absent(),
+            Value<String?> guitar = const Value.absent(),
+            Value<String?> playedWith = const Value.absent(),
+            Value<String?> cleanSkills = const Value.absent(),
+            Value<String?> problem = const Value.absent(),
+            Value<String?> comingUp = const Value.absent(),
+            Value<String?> currentSong = const Value.absent(),
+            Value<bool?> backAfterBreak = const Value.absent(),
+            Value<bool?> stretchesBother = const Value.absent(),
+            Value<String?> practiceWay = const Value.absent(),
             required int createdAtUtc,
             required int updatedAtUtc,
             Value<int> rowid = const Value.absent(),
@@ -10099,6 +10620,15 @@ class $$GuitarDnaProfilesTableTableManager extends RootTableManager<
             generatedSummary: generatedSummary,
             computedWeights: computedWeights,
             profileVersion: profileVersion,
+            guitar: guitar,
+            playedWith: playedWith,
+            cleanSkills: cleanSkills,
+            problem: problem,
+            comingUp: comingUp,
+            currentSong: currentSong,
+            backAfterBreak: backAfterBreak,
+            stretchesBother: stretchesBother,
+            practiceWay: practiceWay,
             createdAtUtc: createdAtUtc,
             updatedAtUtc: updatedAtUtc,
             rowid: rowid,

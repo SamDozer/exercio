@@ -108,7 +108,7 @@ void main() {
       final db = PracticeDatabase(
         NativeDatabase(File('${copies.path}/$i/practice.sqlite')),
       );
-      expect(await versionOf(db), 6, reason: 'power cut $i');
+      expect(await versionOf(db), 7, reason: 'power cut $i');
       if (withPractice) {
         final content = DriftContentRepository(db);
         final history = DriftHistoryRepository(db);
@@ -132,6 +132,7 @@ void main() {
     (1, downgradeToV1),
     (4, downgradeToV4),
     (5, downgradeToV5),
+    (6, downgradeToV6),
   ]) {
     test('an upgrade from version $from survives a power cut at every '
         'statement', () async {
@@ -149,7 +150,7 @@ void main() {
   test('data from a newer app is refused and left alone', () async {
     final seed = PracticeDatabase(NativeDatabase(file));
     await seedPractice(seed);
-    await seed.customStatement('PRAGMA user_version = 7;');
+    await seed.customStatement('PRAGMA user_version = 8;');
     await seed.close();
     final before = await file.readAsBytes();
 

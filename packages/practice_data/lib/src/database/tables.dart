@@ -306,6 +306,20 @@ class GuitarDnaProfiles extends Table {
   /// read rather than discarded.
   IntColumn get profileVersion => integer().withDefault(const Constant(1))();
 
+  // Added in schema v7. Null means the question was never answered.
+  TextColumn get guitar => text().nullable()();
+  TextColumn get playedWith => text().nullable()();
+
+  /// Comma-separated names. Empty means "none of these yet", which is an
+  /// answer; null is not.
+  TextColumn get cleanSkills => text().nullable()();
+  TextColumn get problem => text().nullable()();
+  TextColumn get comingUp => text().nullable()();
+  TextColumn get currentSong => text().nullable()();
+  BoolColumn get backAfterBreak => boolean().nullable()();
+  BoolColumn get stretchesBother => boolean().nullable()();
+  TextColumn get practiceWay => text().nullable()();
+
   IntColumn get createdAtUtc => integer()();
   IntColumn get updatedAtUtc => integer()();
 

@@ -1,10 +1,13 @@
 import 'package:meta/meta.dart';
 
 import '../catalog/practice_catalog.dart';
+import '../content/tempo_progression_policy.dart';
 import 'dna_engine.dart';
 import 'guitar_dna.dart';
 import 'inspiration_registry.dart';
+import 'player_answers.dart';
 import 'recommendation_weights.dart';
+import 'routine_rules.dart';
 
 /// One proposed section: a catalog category, some minutes, some topics.
 ///
@@ -18,6 +21,7 @@ class DraftSection {
     required this.minutes,
     this.topicIds = const [],
     this.reasons = const [],
+    this.song,
   });
 
   final String categoryId;
@@ -30,6 +34,9 @@ class DraftSection {
   /// Why this section is here, in the player's own words.
   final List<RecommendationReason> reasons;
 
+  /// The song the player is learning, practised first in this section.
+  final String? song;
+
   DraftSection copyWith({int? minutes, List<String>? topicIds}) =>
       DraftSection(
         categoryId: categoryId,
@@ -37,6 +44,7 @@ class DraftSection {
         minutes: minutes ?? this.minutes,
         topicIds: topicIds ?? this.topicIds,
         reasons: reasons,
+        song: song,
       );
 }
 
@@ -74,8 +82,22 @@ abstract final class RoutineGenerator {
     if (minutes <= 30) return 4;
     if (minutes <= 45) return 5;
     if (minutes <= 60) return 6;
-    return 8;
+    if (minutes <= 90) return 8;
+    if (minutes <= 120) return 9;
+    return 11;
   }
+
+  /// The tempo to climb through in a section, or null when nothing is known
+  /// about what the player can do.
+  static TempoProgressionPolicy? tempoFor(
+    GuitarDNAProfile profile,
+    String categoryId,
+  ) =>
+      RoutineRules(profile, minimumSectionMinutes).tempoFor(categoryId);
+
+  /// Whether every exercise gets a time of its own.
+  static bool timesEachExercise(GuitarDNAProfile profile) =>
+      profile.problem == PracticeProblem.unsure;
 
   /// Broad families, used only to stop one strong preference filling the whole
   /// routine with near-identical sections.
@@ -104,22 +126,42 @@ abstract final class RoutineGenerator {
   }) {
     final result = precomputed ?? DnaEngine.compute(profile, weights: weights);
     final total = profile.sessionDurationMinutes;
-    final wanted = sectionCountFor(total);
+    final rules = RoutineRules(profile, minimumSectionMinutes);
 
-    final chosen = _chooseCategories(result, wanted);
-    final minutes = _allocate(chosen, result.categoryScores, total);
+    final scores = {
+      for (final MapEntry(:key, :value) in result.categoryScores.entries)
+        if (rules.hasTopics(key)) key: value + rules.categoryShift(key),
+    };
+    final ranked = scores.keys.toList()
+      ..sort((a, b) {
+        final byScore = scores[b]!.compareTo(scores[a]!);
+        return byScore != 0 ? byScore : a.compareTo(b);
+      });
+
+    final chosen = rules.choose(
+      ranked: ranked,
+      plainCount: sectionCountFor(total),
+      pick: (chosen, count) => _chooseCategories(ranked, chosen, count),
+    );
+    final minutes = rules.split(chosen, scores, _allocate);
 
     final sections = <DraftSection>[];
     for (var i = 0; i < chosen.length; i++) {
       final categoryId = chosen[i];
       final category = PracticeCatalog.findCategory(categoryId);
+      final (specific, general) = rules.reasonsFor(categoryId);
       sections.add(
         DraftSection(
           categoryId: categoryId,
           name: category?.name ?? categoryId,
           minutes: minutes[i],
-          topicIds: _rankTopics(categoryId, profile, limit: 2),
-          reasons: result.reasons[categoryId] ?? const [],
+          song: categoryId == Cat.repertoire ? rules.song : null,
+          topicIds: _rankTopics(categoryId, profile, rules),
+          reasons: [
+            ...specific,
+            ...?result.reasons[categoryId],
+            ...general,
+          ],
         ),
       );
     }
@@ -136,16 +178,24 @@ abstract final class RoutineGenerator {
   /// The rule exists so a technique-heavy profile does not produce Picking,
   /// Speed, Legato, Technique, Warm-up and nothing else. It is deliberately
   /// weak: a strong preference still wins, it just cannot take *every* slot.
-  static List<String> _chooseCategories(DnaResult result, int wanted) {
-    final ranked = result.rankedCategories;
-    final chosen = <String>[];
+  static List<String> _chooseCategories(
+    List<String> ranked,
+    List<String> forced,
+    int wanted,
+  ) {
+    final chosen = [...forced];
     final perFamily = <String, int>{};
+    for (final categoryId in forced) {
+      final family = _families[categoryId] ?? 'other';
+      perFamily[family] = (perFamily[family] ?? 0) + 1;
+    }
 
     // No family may hold more than roughly half the routine.
     final familyCap = (wanted / 2).ceil();
 
     for (final categoryId in ranked) {
       if (chosen.length >= wanted) break;
+      if (chosen.contains(categoryId)) continue;
       final family = _families[categoryId] ?? 'other';
       if ((perFamily[family] ?? 0) >= familyCap) continue;
       chosen.add(categoryId);
@@ -180,7 +230,7 @@ abstract final class RoutineGenerator {
     if (count <= 0) return [total];
 
     final used = categories.take(count).toList();
-    final weights = [for (final id in used) (scores[id] ?? 0).clamp(0.001, 1.0)];
+    final weights = [for (final id in used) (scores[id] ?? 0).clamp(0.001, 2.0)];
     final weightTotal = weights.reduce((a, b) => a + b);
 
     // Distribute the discretionary time above the floors.
@@ -221,10 +271,13 @@ abstract final class RoutineGenerator {
   /// generator recommends from the library, it never invents content.
   static List<String> _rankTopics(
     String categoryId,
-    GuitarDNAProfile profile, {
-    int limit = 2,
-  }) {
-    final topics = PracticeCatalog.topicsIn(categoryId);
+    GuitarDNAProfile profile,
+    RoutineRules rules,
+  ) {
+    final topics = [
+      for (final topic in PracticeCatalog.topicsIn(categoryId))
+        if (rules.allows(topic.id)) topic,
+    ];
     if (topics.isEmpty) return const [];
 
     final scores = <String, double>{
@@ -256,12 +309,14 @@ abstract final class RoutineGenerator {
       boost(DnaWeightTables.styleTopics[style] ?? const [], 0.60);
     }
 
+    rules.topicShifts.forEach((id, amount) => boost([id], amount));
+
     final ranked = scores.keys.toList()
       ..sort((a, b) {
         final byScore = scores[b]!.compareTo(scores[a]!);
         return byScore != 0 ? byScore : a.compareTo(b);
       });
 
-    return ranked.take(limit).toList();
+    return ranked.take(rules.topicsIn(categoryId)).toList();
   }
 }

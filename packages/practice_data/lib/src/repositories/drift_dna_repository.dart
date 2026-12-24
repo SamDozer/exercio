@@ -64,6 +64,15 @@ class DriftDnaRepository implements DnaRepository {
       computedCategoryWeights: _decodeWeights(row.computedWeights),
       generatedPathName: row.generatedPathName,
       generatedSummary: row.generatedSummary,
+      guitar: _byNameOrNull(GuitarType.values, row.guitar),
+      playedWith: _byNameOrNull(PlayedWith.values, row.playedWith),
+      cleanSkills: _decodeSkills(row.cleanSkills),
+      problem: _byNameOrNull(PracticeProblem.values, row.problem),
+      comingUp: _byNameOrNull(ComingUp.values, row.comingUp),
+      currentSong: row.currentSong,
+      backAfterBreak: row.backAfterBreak ?? false,
+      stretchesBother: row.stretchesBother ?? false,
+      practiceWay: _byNameOrNull(PracticeWay.values, row.practiceWay),
     );
   }
 
@@ -87,6 +96,17 @@ class DriftDnaRepository implements DnaRepository {
               generatedSummary: Value(profile.generatedSummary),
               computedWeights:
                   Value(_encodeWeights(profile.computedCategoryWeights)),
+              guitar: Value(profile.guitar?.name),
+              playedWith: Value(profile.playedWith?.name),
+              cleanSkills: Value(
+                profile.cleanSkills?.map((skill) => skill.name).join(','),
+              ),
+              problem: Value(profile.problem?.name),
+              comingUp: Value(profile.comingUp?.name),
+              currentSong: Value(profile.currentSong),
+              backAfterBreak: Value(profile.backAfterBreak),
+              stretchesBother: Value(profile.stretchesBother),
+              practiceWay: Value(profile.practiceWay?.name),
               createdAtUtc: toStoredTime(profile.createdAtUtc),
               updatedAtUtc: toStoredTime(profile.updatedAtUtc),
             ),
@@ -141,7 +161,18 @@ class DriftDnaRepository implements DnaRepository {
     return fallback;
   }
 
-  static T? _byNameOrNull<T extends Enum>(List<T> values, String name) {
+  /// Null stays "not asked", and so does a list with nothing readable in it.
+  static List<CleanSkill>? _decodeSkills(String? stored) {
+    if (stored == null) return null;
+    if (stored.isEmpty) return const [];
+    final skills = [
+      for (final name in stored.split(','))
+        _byNameOrNull(CleanSkill.values, name),
+    ].nonNulls.toList();
+    return skills.isEmpty ? null : skills;
+  }
+
+  static T? _byNameOrNull<T extends Enum>(List<T> values, String? name) {
     for (final value in values) {
       if (value.name == name) return value;
     }
