@@ -418,3 +418,22 @@ class SettingsRows extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// The session being practised right now, so a killed app can offer it back.
+///
+/// Never more than one row, and gone as soon as the session is in history.
+/// The session is one JSON value: it is only ever read whole, and a later
+/// field then needs no migration. Added in schema v6.
+@DataClassName('ActiveSessionRow')
+class ActiveSessions extends Table {
+  @override
+  String get tableName => 'active_session';
+
+  IntColumn get id => integer()();
+  IntColumn get savedAtUtc => integer()();
+  IntColumn get formatVersion => integer()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

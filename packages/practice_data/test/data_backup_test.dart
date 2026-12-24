@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 import 'package:test/test.dart';
@@ -142,6 +143,41 @@ void main() {
     for (final entry in (await _tables(backup)).entries) {
       expect(entry.value, isEmpty, reason: entry.key);
     }
+  });
+
+  group('a session in progress', () {
+    Future<int> rows() async =>
+        (await db.select(db.activeSessions).get()).length;
+
+    setUp(() => db.into(db.activeSessions).insert(
+          ActiveSessionsCompanion.insert(
+            id: const Value(1),
+            savedAtUtc: 0,
+            formatVersion: 1,
+            payload: '{}',
+          ),
+        ));
+
+    test('is not part of a backup', () async {
+      expect(await _tables(backup), isNot(contains('active_session')));
+    });
+
+    test('goes when a backup replaces everything', () async {
+      await backup.importJson(await export());
+      expect(await rows(), 0);
+    });
+
+    test('goes when everything is deleted', () async {
+      await backup.deleteEverything();
+      expect(await rows(), 0);
+    });
+  });
+
+  test('a backup from version 0.2 still imports', () async {
+    final json = jsonDecode(await export()) as Map<String, Object?>;
+    json['schemaVersion'] = 5;
+    await backup.importJson(jsonEncode(json));
+    expect(await DriftHistoryRepository(db).listSessionRuns(), hasLength(1));
   });
 
   group('a bad file changes nothing', () {

@@ -9216,6 +9216,269 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   }
 }
 
+class $ActiveSessionsTable extends ActiveSessions
+    with TableInfo<$ActiveSessionsTable, ActiveSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActiveSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _savedAtUtcMeta =
+      const VerificationMeta('savedAtUtc');
+  @override
+  late final GeneratedColumn<int> savedAtUtc = GeneratedColumn<int>(
+      'saved_at_utc', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _formatVersionMeta =
+      const VerificationMeta('formatVersion');
+  @override
+  late final GeneratedColumn<int> formatVersion = GeneratedColumn<int>(
+      'format_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _payloadMeta =
+      const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+      'payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, savedAtUtc, formatVersion, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'active_session';
+  @override
+  VerificationContext validateIntegrity(Insertable<ActiveSessionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('saved_at_utc')) {
+      context.handle(
+          _savedAtUtcMeta,
+          savedAtUtc.isAcceptableOrUnknown(
+              data['saved_at_utc']!, _savedAtUtcMeta));
+    } else if (isInserting) {
+      context.missing(_savedAtUtcMeta);
+    }
+    if (data.containsKey('format_version')) {
+      context.handle(
+          _formatVersionMeta,
+          formatVersion.isAcceptableOrUnknown(
+              data['format_version']!, _formatVersionMeta));
+    } else if (isInserting) {
+      context.missing(_formatVersionMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta,
+          payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActiveSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActiveSessionRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      savedAtUtc: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}saved_at_utc'])!,
+      formatVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}format_version'])!,
+      payload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+    );
+  }
+
+  @override
+  $ActiveSessionsTable createAlias(String alias) {
+    return $ActiveSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class ActiveSessionRow extends DataClass
+    implements Insertable<ActiveSessionRow> {
+  final int id;
+  final int savedAtUtc;
+  final int formatVersion;
+  final String payload;
+  const ActiveSessionRow(
+      {required this.id,
+      required this.savedAtUtc,
+      required this.formatVersion,
+      required this.payload});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['saved_at_utc'] = Variable<int>(savedAtUtc);
+    map['format_version'] = Variable<int>(formatVersion);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  ActiveSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ActiveSessionsCompanion(
+      id: Value(id),
+      savedAtUtc: Value(savedAtUtc),
+      formatVersion: Value(formatVersion),
+      payload: Value(payload),
+    );
+  }
+
+  factory ActiveSessionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActiveSessionRow(
+      id: serializer.fromJson<int>(json['id']),
+      savedAtUtc: serializer.fromJson<int>(json['savedAtUtc']),
+      formatVersion: serializer.fromJson<int>(json['formatVersion']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'savedAtUtc': serializer.toJson<int>(savedAtUtc),
+      'formatVersion': serializer.toJson<int>(formatVersion),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  ActiveSessionRow copyWith(
+          {int? id, int? savedAtUtc, int? formatVersion, String? payload}) =>
+      ActiveSessionRow(
+        id: id ?? this.id,
+        savedAtUtc: savedAtUtc ?? this.savedAtUtc,
+        formatVersion: formatVersion ?? this.formatVersion,
+        payload: payload ?? this.payload,
+      );
+  ActiveSessionRow copyWithCompanion(ActiveSessionsCompanion data) {
+    return ActiveSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      savedAtUtc:
+          data.savedAtUtc.present ? data.savedAtUtc.value : this.savedAtUtc,
+      formatVersion: data.formatVersion.present
+          ? data.formatVersion.value
+          : this.formatVersion,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveSessionRow(')
+          ..write('id: $id, ')
+          ..write('savedAtUtc: $savedAtUtc, ')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, savedAtUtc, formatVersion, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActiveSessionRow &&
+          other.id == this.id &&
+          other.savedAtUtc == this.savedAtUtc &&
+          other.formatVersion == this.formatVersion &&
+          other.payload == this.payload);
+}
+
+class ActiveSessionsCompanion extends UpdateCompanion<ActiveSessionRow> {
+  final Value<int> id;
+  final Value<int> savedAtUtc;
+  final Value<int> formatVersion;
+  final Value<String> payload;
+  const ActiveSessionsCompanion({
+    this.id = const Value.absent(),
+    this.savedAtUtc = const Value.absent(),
+    this.formatVersion = const Value.absent(),
+    this.payload = const Value.absent(),
+  });
+  ActiveSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int savedAtUtc,
+    required int formatVersion,
+    required String payload,
+  })  : savedAtUtc = Value(savedAtUtc),
+        formatVersion = Value(formatVersion),
+        payload = Value(payload);
+  static Insertable<ActiveSessionRow> custom({
+    Expression<int>? id,
+    Expression<int>? savedAtUtc,
+    Expression<int>? formatVersion,
+    Expression<String>? payload,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (savedAtUtc != null) 'saved_at_utc': savedAtUtc,
+      if (formatVersion != null) 'format_version': formatVersion,
+      if (payload != null) 'payload': payload,
+    });
+  }
+
+  ActiveSessionsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? savedAtUtc,
+      Value<int>? formatVersion,
+      Value<String>? payload}) {
+    return ActiveSessionsCompanion(
+      id: id ?? this.id,
+      savedAtUtc: savedAtUtc ?? this.savedAtUtc,
+      formatVersion: formatVersion ?? this.formatVersion,
+      payload: payload ?? this.payload,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (savedAtUtc.present) {
+      map['saved_at_utc'] = Variable<int>(savedAtUtc.value);
+    }
+    if (formatVersion.present) {
+      map['format_version'] = Variable<int>(formatVersion.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('savedAtUtc: $savedAtUtc, ')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$PracticeDatabase extends GeneratedDatabase {
   _$PracticeDatabase(QueryExecutor e) : super(e);
   $PracticeDatabaseManager get managers => $PracticeDatabaseManager(this);
@@ -9246,6 +9509,7 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
       $AttemptAssessmentsTable(this);
   late final $ObservationsTable observations = $ObservationsTable(this);
   late final $SettingsRowsTable settingsRows = $SettingsRowsTable(this);
+  late final $ActiveSessionsTable activeSessions = $ActiveSessionsTable(this);
   late final Index idxSectionTemplatesParent = Index(
       'idx_section_templates_parent',
       'CREATE INDEX idx_section_templates_parent ON section_templates (session_template_id)');
@@ -9299,6 +9563,7 @@ abstract class _$PracticeDatabase extends GeneratedDatabase {
         attemptAssessments,
         observations,
         settingsRows,
+        activeSessions,
         idxSectionTemplatesParent,
         idxExerciseSlotsSection,
         idxExerciseSlotsExercise,
@@ -14882,6 +15147,160 @@ typedef $$SettingsRowsTableProcessedTableManager = ProcessedTableManager<
     ),
     SettingsRow,
     PrefetchHooks Function()>;
+typedef $$ActiveSessionsTableCreateCompanionBuilder = ActiveSessionsCompanion
+    Function({
+  Value<int> id,
+  required int savedAtUtc,
+  required int formatVersion,
+  required String payload,
+});
+typedef $$ActiveSessionsTableUpdateCompanionBuilder = ActiveSessionsCompanion
+    Function({
+  Value<int> id,
+  Value<int> savedAtUtc,
+  Value<int> formatVersion,
+  Value<String> payload,
+});
+
+class $$ActiveSessionsTableFilterComposer
+    extends Composer<_$PracticeDatabase, $ActiveSessionsTable> {
+  $$ActiveSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get savedAtUtc => $composableBuilder(
+      column: $table.savedAtUtc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnFilters(column));
+}
+
+class $$ActiveSessionsTableOrderingComposer
+    extends Composer<_$PracticeDatabase, $ActiveSessionsTable> {
+  $$ActiveSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get savedAtUtc => $composableBuilder(
+      column: $table.savedAtUtc, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ActiveSessionsTableAnnotationComposer
+    extends Composer<_$PracticeDatabase, $ActiveSessionsTable> {
+  $$ActiveSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get savedAtUtc => $composableBuilder(
+      column: $table.savedAtUtc, builder: (column) => column);
+
+  GeneratedColumn<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$ActiveSessionsTableTableManager extends RootTableManager<
+    _$PracticeDatabase,
+    $ActiveSessionsTable,
+    ActiveSessionRow,
+    $$ActiveSessionsTableFilterComposer,
+    $$ActiveSessionsTableOrderingComposer,
+    $$ActiveSessionsTableAnnotationComposer,
+    $$ActiveSessionsTableCreateCompanionBuilder,
+    $$ActiveSessionsTableUpdateCompanionBuilder,
+    (
+      ActiveSessionRow,
+      BaseReferences<_$PracticeDatabase, $ActiveSessionsTable, ActiveSessionRow>
+    ),
+    ActiveSessionRow,
+    PrefetchHooks Function()> {
+  $$ActiveSessionsTableTableManager(
+      _$PracticeDatabase db, $ActiveSessionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActiveSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActiveSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActiveSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> savedAtUtc = const Value.absent(),
+            Value<int> formatVersion = const Value.absent(),
+            Value<String> payload = const Value.absent(),
+          }) =>
+              ActiveSessionsCompanion(
+            id: id,
+            savedAtUtc: savedAtUtc,
+            formatVersion: formatVersion,
+            payload: payload,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int savedAtUtc,
+            required int formatVersion,
+            required String payload,
+          }) =>
+              ActiveSessionsCompanion.insert(
+            id: id,
+            savedAtUtc: savedAtUtc,
+            formatVersion: formatVersion,
+            payload: payload,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ActiveSessionsTableProcessedTableManager = ProcessedTableManager<
+    _$PracticeDatabase,
+    $ActiveSessionsTable,
+    ActiveSessionRow,
+    $$ActiveSessionsTableFilterComposer,
+    $$ActiveSessionsTableOrderingComposer,
+    $$ActiveSessionsTableAnnotationComposer,
+    $$ActiveSessionsTableCreateCompanionBuilder,
+    $$ActiveSessionsTableUpdateCompanionBuilder,
+    (
+      ActiveSessionRow,
+      BaseReferences<_$PracticeDatabase, $ActiveSessionsTable, ActiveSessionRow>
+    ),
+    ActiveSessionRow,
+    PrefetchHooks Function()>;
 
 class $PracticeDatabaseManager {
   final _$PracticeDatabase _db;
@@ -14925,4 +15344,6 @@ class $PracticeDatabaseManager {
       $$ObservationsTableTableManager(_db, _db.observations);
   $$SettingsRowsTableTableManager get settingsRows =>
       $$SettingsRowsTableTableManager(_db, _db.settingsRows);
+  $$ActiveSessionsTableTableManager get activeSessions =>
+      $$ActiveSessionsTableTableManager(_db, _db.activeSessions);
 }

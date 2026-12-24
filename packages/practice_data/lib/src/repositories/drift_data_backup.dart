@@ -28,8 +28,11 @@ class DriftDataBackup {
   final PracticeDatabase _db;
 
   /// Parents before children, so foreign keys hold on every insert.
+  ///
+  /// The session in progress is left out: it is not a record of anything yet.
   late final List<TableInfo<Table, Object?>> _tables = [
-    ..._db.allTables.where((t) => !_linksToExercises(t)),
+    ..._db.allTables
+        .where((t) => t != _db.activeSessions && !_linksToExercises(t)),
     ..._db.allTables.where(_linksToExercises),
   ];
 
@@ -92,6 +95,7 @@ class DriftDataBackup {
   Future<void> deleteEverything() => _db.transaction(_eraseRows);
 
   Future<void> _eraseRows() async {
+    await _db.delete(_db.activeSessions).go();
     for (final table in _tables.reversed) {
       await _db.customStatement('DELETE FROM "${table.actualTableName}";');
     }

@@ -5,6 +5,7 @@ import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 import 'package:test/test.dart';
 
+import 'support/old_schemas.dart';
 import 'support/test_database.dart';
 
 /// Everything a real install holds, upgraded through every migration.
@@ -15,60 +16,6 @@ import 'support/test_database.dart';
 /// one thing an upgrade may never lose.
 ///
 /// Deliberately never deletes and recreates the file: that would test nothing.
-
-/// The shape schema v1 actually had, applied to an open database.
-Future<void> _downgradeToV1(PracticeDatabase db) async {
-  await db.customStatement('DROP TABLE settings_rows;');
-  await db.customStatement(
-    'CREATE TABLE settings_rows ('
-    'id INTEGER NOT NULL, '
-    'section_completion_mode TEXT NOT NULL, '
-    'theme_id TEXT NOT NULL, '
-    'keep_screen_on INTEGER NOT NULL, '
-    'PRIMARY KEY (id));',
-  );
-  for (final drop in [
-    'ALTER TABLE exercises DROP COLUMN difficulty;',
-    'ALTER TABLE exercises DROP COLUMN video_url;',
-    'ALTER TABLE exercises DROP COLUMN video_label;',
-    'ALTER TABLE section_templates DROP COLUMN catalog_category_id;',
-    'ALTER TABLE section_templates DROP COLUMN catalog_topic_id;',
-    'ALTER TABLE attempt_assessments DROP COLUMN fatigue_rating;',
-    'ALTER TABLE attempt_assessments DROP COLUMN quality_score;',
-    'DROP TABLE IF EXISTS exercise_topics;',
-    'DROP TABLE IF EXISTS exercise_tags;',
-    'DROP TABLE IF EXISTS practice_tags;',
-    'DROP TABLE IF EXISTS profile_styles;',
-    'DROP TABLE IF EXISTS profile_inspiration_traits;',
-    'DROP TABLE IF EXISTS profile_inspirations;',
-    'DROP TABLE IF EXISTS guitar_dna_profiles;',
-  ]) {
-    await db.customStatement(drop);
-  }
-  // Dropping the table took the seeded settings with it, so put them back in
-  // the shape v1 stored them. A real v1 install had this row; the test would
-  // otherwise be checking that an absent row defaults, which proves nothing.
-  await db.customStatement(
-    'INSERT INTO settings_rows '
-    '(id, section_completion_mode, theme_id, keep_screen_on) '
-    "VALUES (1, 'autoAdvance', 'prism_echo', 1);",
-  );
-
-  await db.customStatement('PRAGMA user_version = 1;');
-}
-
-/// Removes only what schema v5 added, leaving a Stage 10.5 database.
-Future<void> _downgradeToV4(PracticeDatabase db) async {
-  for (final drop in [
-    'DROP TABLE IF EXISTS profile_styles;',
-    'DROP TABLE IF EXISTS profile_inspiration_traits;',
-    'DROP TABLE IF EXISTS profile_inspirations;',
-    'DROP TABLE IF EXISTS guitar_dna_profiles;',
-  ]) {
-    await db.customStatement(drop);
-  }
-  await db.customStatement('PRAGMA user_version = 4;');
-}
 
 final _seeded = DateTime.utc(2026, 5, 12, 19, 30);
 
@@ -289,14 +236,14 @@ void main() {
     test('a pre-library database keeps a full day of practice', () async {
       final seed = PracticeDatabase(NativeDatabase(file));
       await _seedPractice(seed, withCatalog: false);
-      await _downgradeToV1(seed);
+      await downgradeToV1(seed);
       await seed.close();
 
       final upgraded = PracticeDatabase(NativeDatabase(file));
       expect(
         (await upgraded.customSelect('PRAGMA user_version;').getSingle())
             .read<int>('user_version'),
-        5,
+        6,
       );
       await _expectPracticeIntact(upgraded, withCatalog: false);
 
@@ -310,14 +257,14 @@ void main() {
     test('a Stage 10.5 database keeps its catalog links too', () async {
       final seed = PracticeDatabase(NativeDatabase(file));
       await _seedPractice(seed, withCatalog: true);
-      await _downgradeToV4(seed);
+      await downgradeToV4(seed);
       await seed.close();
 
       final upgraded = PracticeDatabase(NativeDatabase(file));
       expect(
         (await upgraded.customSelect('PRAGMA user_version;').getSingle())
             .read<int>('user_version'),
-        5,
+        6,
       );
       await _expectPracticeIntact(upgraded, withCatalog: true);
       expect(await DriftDnaRepository(upgraded).load(), isNull);
@@ -362,7 +309,7 @@ void main() {
     test('upgrading twice is not a second migration', () async {
       final seed = PracticeDatabase(NativeDatabase(file));
       await _seedPractice(seed, withCatalog: false);
-      await _downgradeToV1(seed);
+      await downgradeToV1(seed);
       await seed.close();
 
       for (var open = 0; open < 3; open++) {

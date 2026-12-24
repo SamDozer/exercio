@@ -4,6 +4,20 @@ import 'tables.dart';
 
 part 'practice_database.g.dart';
 
+/// The data was written by a later version of the app.
+///
+/// Opening it anyway would mark it as older than it is, and the next upgrade
+/// would then try to add what is already there.
+class NewerDatabaseException implements Exception {
+  const NewerDatabaseException();
+
+  static const String message =
+      'This data was saved by a newer version of Exercio.';
+
+  @override
+  String toString() => message;
+}
+
 /// The local practice database.
 ///
 /// Pure Dart: the [QueryExecutor] is injected by whoever opens it, so this
@@ -30,6 +44,7 @@ part 'practice_database.g.dart';
     AttemptAssessments,
     Observations,
     SettingsRows,
+    ActiveSessions,
   ],
 )
 class PracticeDatabase extends _$PracticeDatabase {
@@ -38,15 +53,17 @@ class PracticeDatabase extends _$PracticeDatabase {
   /// Bumped only alongside a migration step in [migration]. Schema changes are
   /// **never** resolved by deleting a user's database.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
+        onCreate: (m) => _allOrNothing(() async {
           await m.createAll();
           await createPartialIndexes();
-        },
-        onUpgrade: (m, from, to) async {
+        }),
+        onUpgrade: (m, from, to) => _allOrNothing(() async {
+          if (from > to) throw const NewerDatabaseException();
+
           // Each version adds its own `if (from < n)` block here.
           // Nothing is dropped, and no data is deleted.
           if (from < 2) {
@@ -100,12 +117,27 @@ class PracticeDatabase extends _$PracticeDatabase {
             await m.createTable(profileInspirationTraits);
             await m.createTable(profileStyles);
           }
+          if (from < 6) {
+            // The session in progress, saved as it happens.
+            await m.createTable(activeSessions);
+          }
           await createPartialIndexes();
-        },
+        }),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON;');
         },
       );
+
+  /// Runs a migration so that an interruption leaves the database as it was.
+  ///
+  /// The version is written inside the same transaction. drift writes it only
+  /// after the migration returns, and an app killed between the two would run
+  /// the same steps again and fail on every launch after that.
+  Future<void> _allOrNothing(Future<void> Function() migrate) =>
+      transaction(() async {
+        await migrate();
+        await customStatement('PRAGMA user_version = $schemaVersion;');
+      });
 
   /// Partial unique indexes, which drift's annotations cannot express.
   ///
