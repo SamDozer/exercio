@@ -33,7 +33,7 @@ class CatalogResult {
 
 /// Local, offline, case-insensitive search over the built-in catalog.
 ///
-/// Small enough to scan directly: 15 categories and 147 topics is nothing, and
+/// Small enough to scan directly: 15 categories and 161 topics is nothing, and
 /// an index would be more code than it saves.
 abstract final class CatalogSearch {
   /// Categories and topics matching [query], best matches first.
@@ -109,7 +109,7 @@ abstract final class CatalogSearch {
   /// when [categoryId] is null.
   ///
   /// Used by Add Exercise: a section classified as Picking recommends picking
-  /// topics, and an unclassified section searches all 147.
+  /// topics, and an unclassified section searches all 161.
   static List<CatalogResult> searchTopics(
     String query, {
     String? categoryId,

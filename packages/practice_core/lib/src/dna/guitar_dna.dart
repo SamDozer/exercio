@@ -1,5 +1,8 @@
 import 'package:meta/meta.dart';
 
+import 'player_answers.dart';
+import 'practice_way.dart';
+
 /// What the player wants to be said about them in three years.
 enum Mission {
   techniqueUnreal,
@@ -127,6 +130,15 @@ class GuitarDNAProfile {
     this.computedCategoryWeights = const {},
     this.generatedPathName,
     this.generatedSummary,
+    this.guitar,
+    this.playedWith,
+    this.cleanSkills,
+    this.problem,
+    this.comingUp,
+    this.currentSong,
+    this.backAfterBreak = false,
+    this.stretchesBother = false,
+    this.practiceWay,
   });
 
   final String id;
@@ -148,6 +160,36 @@ class GuitarDNAProfile {
   /// A descriptive label, never a classification of the player.
   final String? generatedPathName;
   final String? generatedSummary;
+
+  // Everything below is optional. Null means "not asked", and a profile with
+  // none of it produces the routine it always did.
+
+  final GuitarType? guitar;
+  final PlayedWith? playedWith;
+
+  /// Null means not asked. Empty means asked, and none of them yet.
+  final List<CleanSkill>? cleanSkills;
+
+  final PracticeProblem? problem;
+  final ComingUp? comingUp;
+
+  /// The song being learned, as the player typed it.
+  final String? currentSong;
+
+  final bool backAfterBreak;
+  final bool stretchesBother;
+
+  /// Null means a mixed routine.
+  final PracticeWay? practiceWay;
+
+  static const int maxSongLength = 80;
+
+  SkillLevel? get skillLevel {
+    final skills = cleanSkills;
+    return skills == null ? null : SkillLevel.forCount(skills.toSet().length);
+  }
+
+  bool get handsNeedCare => backAfterBreak || stretchesBother;
 
   /// At most three inspirations: past that the averaging stops meaning much,
   /// and the choice stops being a choice.
@@ -184,6 +226,15 @@ class GuitarDNAProfile {
           computedCategoryWeights ?? this.computedCategoryWeights,
       generatedPathName: generatedPathName ?? this.generatedPathName,
       generatedSummary: generatedSummary ?? this.generatedSummary,
+      guitar: guitar,
+      playedWith: playedWith,
+      cleanSkills: cleanSkills,
+      problem: problem,
+      comingUp: comingUp,
+      currentSong: currentSong,
+      backAfterBreak: backAfterBreak,
+      stretchesBother: stretchesBother,
+      practiceWay: practiceWay,
     );
   }
 }

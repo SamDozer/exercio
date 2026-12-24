@@ -74,7 +74,7 @@ File checksums are in `SHA256SUMS.txt` on the [release page](https://github.com/
 - **Practice mode.** A section timer, a focus timer for one exercise, and a sound when you reach the target.
 - **Metronome.** Six sound packs. It keeps playing with the screen locked.
 - **Tempo progression.** Set a start and a target BPM. After enough clean attempts, the app suggests the next step.
-- **Library.** 147 topics in 15 categories, and you can add your own exercises.
+- **Library.** 161 topics in 15 categories, and you can add your own exercises.
 - **History.** Every session and attempt, with ratings, notes and a tempo graph.
 - **Your data.** Export everything to one file, import it on a new phone, or delete it all.
 

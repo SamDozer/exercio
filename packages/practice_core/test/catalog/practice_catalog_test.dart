@@ -5,11 +5,11 @@ import 'package:test/test.dart';
 /// quietly reduced, renamed, merged or deduplicated by a later refactor.
 void main() {
   group('the catalog is exactly what was specified', () {
-    test('15 categories, 147 topics', () {
+    test('15 categories, 161 topics', () {
       expect(PracticeCatalog.categories, hasLength(15));
-      expect(PracticeCatalog.topics, hasLength(147));
+      expect(PracticeCatalog.topics, hasLength(161));
       expect(PracticeCatalog.categoryCount, 15);
-      expect(PracticeCatalog.topicCount, 147);
+      expect(PracticeCatalog.topicCount, 161);
     });
 
     test('the categories are these, in this order', () {
@@ -41,13 +41,13 @@ void main() {
         'Picking': 11,
         'Legato': 8,
         'Speed Development': 7,
-        'Rhythm': 8,
-        'Fretboard Knowledge': 17,
+        'Rhythm': 11,
+        'Fretboard Knowledge': 18,
         'Ear Training': 7,
         'Improvisation': 10,
-        'Technique': 16,
-        'Chords': 10,
-        'Musical Vocabulary': 10,
+        'Technique': 21,
+        'Chords': 13,
+        'Musical Vocabulary': 12,
         'Creativity': 9,
         'Repertoire': 6,
         'Theory': 9,
@@ -63,7 +63,7 @@ void main() {
       }
       expect(
         expected.values.reduce((a, b) => a + b),
-        147,
+        161,
         reason: 'the per-category counts must add up',
       );
     });
@@ -122,6 +122,9 @@ void main() {
           'Accents',
           'Syncopation',
           'Tuplets',
+          'Shuffle',
+          'Muted Strumming',
+          'Saying Rhythms Aloud',
         ],
         'Fretboard Knowledge': [
           'Notes',
@@ -141,6 +144,7 @@ void main() {
           'Voice Leading',
           'Double Stops',
           'Chord Tone Mapping',
+          'Four Notes Per String',
         ],
         'Ear Training': [
           'Interval Recognition',
@@ -180,6 +184,11 @@ void main() {
           'Fingerstyle',
           'Volume Swells',
           'Whammy Bar',
+          'Slide Guitar',
+          'Travis Picking',
+          'Thumb Slap',
+          'Picado',
+          'Rasgueado',
         ],
         'Chords': [
           'Open Chords',
@@ -192,6 +201,9 @@ void main() {
           'Slash Chords',
           'Chord Melody',
           'Comping',
+          'Thumb-Over Chords',
+          'Power Chords',
+          'Open Tunings',
         ],
         'Musical Vocabulary': [
           'Licks',
@@ -204,6 +216,8 @@ void main() {
           'Country Vocabulary',
           'Neo Soul Vocabulary',
           'Intervallic Lines',
+          'Neoclassical Lines',
+          'Arabic Melodies',
         ],
         'Creativity': [
           'Restriction Exercises',
@@ -295,7 +309,7 @@ void main() {
       final topicIds = PracticeCatalog.topics.map((t) => t.id).toSet();
 
       expect(categoryIds, hasLength(15));
-      expect(topicIds, hasLength(147));
+      expect(topicIds, hasLength(161));
       expect(categoryIds.intersection(topicIds), isEmpty);
     });
 
@@ -415,8 +429,8 @@ void main() {
       expect(scoped.every((r) => r.categoryName == 'Picking'), isTrue);
     });
 
-    test('unscoped topic search covers all 147', () {
-      expect(CatalogSearch.searchTopics('', limit: 200), hasLength(147));
+    test('unscoped topic search covers all 161', () {
+      expect(CatalogSearch.searchTopics('', limit: 200), hasLength(161));
     });
 
     test('a scoped search still filters by name', () {

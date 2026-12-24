@@ -320,7 +320,7 @@ class _CatalogPickerSheetState extends State<CatalogPickerSheet> {
                   // Recommendations come first when they are ABOUT something:
                   // ten Technique topics beat repeating what you already own.
                   // Unscoped they are the whole catalog, and burying the user's
-                  // own exercises under 147 generic rows helps nobody — so
+                  // own exercises under 161 generic rows helps nobody — so
                   // there, recents lead.
                   if (_recommendationsLead) ...[
                     ..._recommendationSlivers(v, results, scope),

@@ -276,7 +276,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       context,
       title: 'Add exercise',
       // A classified section recommends its own topics first; an unclassified
-      // one searches all 147.
+      // one searches all 161.
       scopeCategoryId: section.section.catalogCategoryId,
       topicsOnly: true,
       recentQuery: widget.repositories.recent,

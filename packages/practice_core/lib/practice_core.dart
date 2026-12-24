@@ -12,6 +12,8 @@ export 'src/common/clocks.dart';
 export 'src/dna/dna_engine.dart';
 export 'src/dna/guitar_dna.dart';
 export 'src/dna/inspiration_registry.dart';
+export 'src/dna/player_answers.dart';
+export 'src/dna/practice_way.dart';
 export 'src/dna/recommendation_weights.dart';
 export 'src/dna/routine_generator.dart';
 export 'src/common/lifecycle.dart';
