@@ -39,10 +39,15 @@ class PracticeScreen extends StatefulWidget {
 class _PracticeScreenState extends State<PracticeScreen> {
   PracticeSessionController get _controller => widget.controller;
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _controller.startSession();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(_controller.saveProgress()),
+    );
     // Acquired here and released in dispose, so the wake request cannot
     // outlive the screen that needs it — not while editing, not in history,
     // and not after the summary.
@@ -51,6 +56,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     // Unconditional: releasing something never acquired is a no-op, and that
     // is cheaper than trusting a flag to still be true.
     widget.screenWake.release();

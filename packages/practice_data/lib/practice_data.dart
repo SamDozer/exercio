@@ -9,6 +9,7 @@ export 'src/database/practice_database.dart';
 export 'src/database/tables.dart';
 export 'src/mapping.dart'
     show PartialProgressionPolicyException, fromDayKey, toDayKey;
+export 'src/repositories/drift_active_session_repository.dart';
 export 'src/repositories/drift_catalog_repository.dart';
 export 'src/repositories/drift_content_repository.dart';
 export 'src/repositories/drift_data_backup.dart';
