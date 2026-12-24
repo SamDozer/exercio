@@ -101,61 +101,76 @@ class AppDependencies {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
 
-    final content = DriftContentRepository(database);
-    final activeSessions = DriftActiveSessionRepository(database);
-    final interrupted =
-        await InterruptedSession.find(activeSessions, content);
-    final dependencies = AppDependencies._(
-      database: database,
-      routines: RoutineRepositories(
+    try {
+      final content = DriftContentRepository(database);
+      final activeSessions = DriftActiveSessionRepository(database);
+      final interrupted =
+          await InterruptedSession.find(activeSessions, content);
+      final dependencies = AppDependencies._(
+        database: database,
+        routines: RoutineRepositories(
+          content: content,
+          catalog: DriftCatalogRepository(database),
+          recent: DriftRecentExerciseQuery(database),
+        ),
+        settings: DriftSettingsRepository(database),
         content: content,
         catalog: DriftCatalogRepository(database),
-        recent: DriftRecentExerciseQuery(database),
-      ),
-      settings: DriftSettingsRepository(database),
-      content: content,
-      catalog: DriftCatalogRepository(database),
-      dna: DriftDnaRepository(database),
-      progress: DriftProgressQuery(database),
-      history: DriftHistoryRepository(database),
-      notes: DriftNotesRepository(database),
-      progression: DriftProgressionQuery(database),
-      audio: audioOverride ??
-          const PracticeAudioBinding(
-            metronome: AndroidMetronomeController(),
-            cuePlayer: AndroidCuePlayer(),
-          ),
-      monotonic: monotonicOverride ?? PlatformMonotonicClock(),
-      wall: wallOverride ?? const SystemWallClock(),
-      screenWake: screenWakeOverride ?? PlatformScreenWake(),
-      deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
-      backup: DriftDataBackup(database),
-      system: systemOverride ?? const PlatformAppSystem(),
-      activeSessions: activeSessions,
-      interrupted: interrupted,
-    );
+        dna: DriftDnaRepository(database),
+        progress: DriftProgressQuery(database),
+        history: DriftHistoryRepository(database),
+        notes: DriftNotesRepository(database),
+        progression: DriftProgressionQuery(database),
+        audio: audioOverride ??
+            const PracticeAudioBinding(
+              metronome: AndroidMetronomeController(),
+              cuePlayer: AndroidCuePlayer(),
+            ),
+        monotonic: monotonicOverride ?? PlatformMonotonicClock(),
+        wall: wallOverride ?? const SystemWallClock(),
+        screenWake: screenWakeOverride ?? PlatformScreenWake(),
+        deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
+        backup: DriftDataBackup(database),
+        system: systemOverride ?? const PlatformAppSystem(),
+        activeSessions: activeSessions,
+        interrupted: interrupted,
+      );
 
-    // Anything a previous run armed is stale by definition. An interrupted
-    // session comes back paused and arms its own when the player resumes, so
-    // an alarm surviving a crash or an update must never sound into an
-    // unrelated moment.
-    //
-    // Deliberately not awaited. Startup must not block on a platform channel:
-    // the reply only arrives once the framework is pumping messages, so
-    // awaiting it here would deadlock anything that builds dependencies before
-    // the first frame.
-    unawaited(
-      dependencies.deadlines.cancelAll().catchError(
-        (Object error) => developer.log(
-          'stale deadline cleanup failed',
+      // Anything a previous run armed is stale by definition. An interrupted
+      // session comes back paused and arms its own when the player resumes, so
+      // an alarm surviving a crash or an update must never sound into an
+      // unrelated moment.
+      //
+      // Deliberately not awaited. Startup must not block on a platform channel:
+      // the reply only arrives once the framework is pumping messages, so
+      // awaiting it here would deadlock anything that builds dependencies before
+      // the first frame.
+      unawaited(
+        dependencies.deadlines.cancelAll().catchError(
+          (Object error) => developer.log(
+            'stale deadline cleanup failed',
+            name: 'practice.startup',
+            error: error,
+          ),
+        ),
+      );
+
+      await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
+      return dependencies;
+    } on Object {
+      // Released, so the next try or a rescue copy finds the file at rest. The
+      // reason opening failed matters more than any trouble closing.
+      try {
+        await database.close();
+      } on Object catch (error) {
+        developer.log(
+          'closing after a failed start failed too',
           name: 'practice.startup',
           error: error,
-        ),
-      ),
-    );
-
-    await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
-    return dependencies;
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<void> dispose() => database.close();

@@ -1,16 +1,55 @@
+import 'dart:developer' as developer;
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app/app_dependencies.dart';
 import 'app/app_shell.dart';
+import 'app/startup_failure.dart';
 import 'features/settings/about_screens.dart';
 import 'features/settings/settings_controller.dart';
+import 'runtime/app_system.dart';
 import 'theme/theme_adapter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicences();
-  final dependencies = await AppDependencies.create();
-  runApp(GuitarPracticeApp(dependencies: dependencies));
+  await startApp();
+}
+
+/// Opens the data and shows the app, or says why it can't.
+Future<void> startApp({
+  Future<AppDependencies> Function() open = AppDependencies.create,
+  AppSystem system = const PlatformAppSystem(),
+  Future<Directory> Function() dataDirectory =
+      getApplicationDocumentsDirectory,
+}) async {
+  try {
+    runApp(GuitarPracticeApp(dependencies: await open()));
+  } on Object catch (error, stack) {
+    developer.log(
+      'the practice data could not be opened',
+      name: 'practice.startup',
+      error: error,
+      stackTrace: stack,
+    );
+    runApp(
+      StartupFailureApp(
+        // A new screen each time, so its buttons work again after a retry that
+        // failed too.
+        key: UniqueKey(),
+        error: error,
+        system: system,
+        dataDirectory: dataDirectory,
+        onRetry: () => startApp(
+          open: open,
+          system: system,
+          dataDirectory: dataDirectory,
+        ),
+      ),
+    );
+  }
 }
 
 /// Composition root.

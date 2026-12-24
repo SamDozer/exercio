@@ -2,17 +2,12 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:practice_data/practice_data.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../runtime/app_system.dart';
+import '../../runtime/project_links.dart';
 import '../../theme/theme_adapter.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'about_screens.dart';
-
-const String _repository = 'https://github.com/SamDozer/exercio';
-
-Future<bool> _openInBrowser(Uri link) =>
-    launchUrl(link, mode: LaunchMode.externalApplication);
 
 /// About the app, and everything the user can do with their data as a whole.
 class SystemSection extends StatefulWidget {
@@ -20,7 +15,7 @@ class SystemSection extends StatefulWidget {
     required this.backup,
     required this.system,
     required this.onDataReplaced,
-    this.openLink = _openInBrowser,
+    this.openLink = openInBrowser,
     super.key,
   });
 
@@ -86,9 +81,9 @@ class _SystemSectionState extends State<SystemSection> {
       MaterialPageRoute<void>(
         builder: (_) => AboutScreen(
           version: info.version,
-          onOpenSource: () => _open(Uri.parse(_repository)),
+          onOpenSource: () => _open(Uri.parse(kRepository)),
           onOpenPrivacy: () =>
-              _open(Uri.parse('$_repository/blob/main/PRIVACY.md')),
+              _open(Uri.parse('$kRepository/blob/main/PRIVACY.md')),
         ),
       ),
     );
@@ -96,16 +91,7 @@ class _SystemSectionState extends State<SystemSection> {
 
   Future<void> _reportBug() async {
     final info = await widget.system.appInfo();
-    // The keys are the field ids in .github/ISSUE_TEMPLATE/bug_report.yml.
-    await _open(
-      Uri.parse('$_repository/issues/new').replace(
-        queryParameters: {
-          'template': 'bug_report.yml',
-          if (info.version.isNotEmpty) 'version': info.version,
-          if (info.android.isNotEmpty) 'android': 'Android ${info.android}',
-        },
-      ),
-    );
+    await _open(bugReportLink(info));
   }
 
   Future<void> _export() async {
@@ -213,7 +199,7 @@ class _SystemSectionState extends State<SystemSection> {
               'star',
               Icons.favorite_outline,
               'Enjoying the app?',
-              () => _open(Uri.parse(_repository)),
+              () => _open(Uri.parse(kRepository)),
             ),
             row('bug', Icons.bug_report_outlined, 'Report a bug', _reportBug),
             row('export', Icons.upload_file, 'Export data', _export),
