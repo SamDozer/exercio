@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/practice_theme.dart';
 import '../../../theme/theme_adapter.dart';
+import 'discard_guard.dart';
 
 /// Shared building blocks for the routine screens.
 ///
@@ -172,56 +173,104 @@ Future<String?> promptForText(
   TextInputType? keyboardType,
   String confirmLabel = 'Save',
 }) {
-  final controller = TextEditingController(text: initialValue);
-  final formKey = GlobalKey<FormState>();
-
   return showDialog<String>(
     context: context,
-    builder: (dialogContext) {
-      final v = dialogContext.practiceTheme.visual;
+    builder: (_) => _TextPrompt(
+      title: title,
+      label: label,
+      initialValue: initialValue,
+      validator: validator,
+      keyboardType: keyboardType,
+      confirmLabel: confirmLabel,
+    ),
+  );
+}
 
-      return AlertDialog(
+class _TextPrompt extends StatefulWidget {
+  const _TextPrompt({
+    required this.title,
+    required this.label,
+    required this.initialValue,
+    required this.validator,
+    required this.keyboardType,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String label;
+  final String initialValue;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
+  final String confirmLabel;
+
+  @override
+  State<_TextPrompt> createState() => _TextPromptState();
+}
+
+class _TextPromptState extends State<_TextPrompt> {
+  final _formKey = GlobalKey<FormState>();
+  late final _text = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return ListenableBuilder(
+      listenable: _text,
+      builder: (context, child) => DiscardGuard(
+        dirty: _text.text != widget.initialValue,
+        title: 'Discard what you typed?',
+        child: child!,
+      ),
+      child: AlertDialog(
         backgroundColor: v.components.dialog.background,
-        title: Text(title, style: v.typography.headingSmall),
+        title: Text(widget.title, style: v.typography.headingSmall),
         content: Form(
-          key: formKey,
+          key: _formKey,
           child: TextFormField(
-            controller: controller,
+            controller: _text,
             autofocus: true,
-            keyboardType: keyboardType,
+            keyboardType: widget.keyboardType,
             style: v.typography.bodyLarge,
             decoration: InputDecoration(
-              labelText: label,
+              labelText: widget.label,
               labelStyle: v.typography.labelMedium,
             ),
-            validator: validator,
+            validator: widget.validator,
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
+            onPressed: () => Navigator.of(context).pop(),
             child: Text('Cancel', style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.of(dialogContext).pop(controller.text.trim());
+              if (_formKey.currentState?.validate() ?? false) {
+                Navigator.of(context).pop(_text.text.trim());
               }
             },
-            child: Text(confirmLabel, style: v.typography.labelLarge),
+            child: Text(widget.confirmLabel, style: v.typography.labelLarge),
           ),
         ],
-      );
-    },
-  );
+      ),
+    );
+  }
 }
 
 /// Confirms a destructive action.
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
-  required String message,
+  String? message,
   String confirmLabel = 'Delete',
+  String cancelLabel = 'Cancel',
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -231,11 +280,13 @@ Future<bool> confirmDestructive(
       return AlertDialog(
         backgroundColor: v.components.dialog.background,
         title: Text(title, style: v.typography.headingSmall),
-        content: Text(message, style: v.typography.bodyMedium),
+        content: message == null
+            ? null
+            : Text(message, style: v.typography.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Cancel', style: v.typography.labelMedium),
+            child: Text(cancelLabel, style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),

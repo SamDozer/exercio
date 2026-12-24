@@ -329,6 +329,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       backgroundColor:
           context.practiceTheme.visual.components.bottomSheet.background,
       isScrollControlled: true,
+      // Dragging would close it without asking about unsaved changes.
+      enableDrag: false,
       builder: (_) => SlotEditorSheet(
         exercise: exercise,
         slot: slot,

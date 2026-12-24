@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
 import '../../theme/theme_adapter.dart';
+import '../routines/widgets/discard_guard.dart';
 import '../routines/widgets/routine_widgets.dart';
 import 'routine_draft_controller.dart';
 
@@ -129,71 +130,75 @@ class _RoutineDraftScreenState extends State<RoutineDraftScreen> {
       builder: (context, _) {
         final sections = _controller.sections;
 
-        return Scaffold(
-          backgroundColor: v.colors.canvas,
-          appBar: AppBar(
-            backgroundColor: v.colors.surface,
-            title: Text(
-              'Your routine',
-              style: v.typography.headingMedium,
-            ),
-            actions: [
-              IconButton(
-                key: const Key('draft.regenerate'),
-                icon: const Icon(Icons.refresh),
-                tooltip: 'Regenerate',
-                onPressed: _controller.isSaving ? null : _controller.regenerate,
+        return DiscardGuard(
+          dirty: _controller.isEdited,
+          title: 'Discard this routine?',
+          child: Scaffold(
+            backgroundColor: v.colors.canvas,
+            appBar: AppBar(
+              backgroundColor: v.colors.surface,
+              title: Text(
+                'Your routine',
+                style: v.typography.headingMedium,
               ),
-            ],
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                _Header(
-                  name: _controller.name,
-                  allocated: _controller.allocatedMinutes,
-                  requested: _controller.requestedMinutes,
-                  onRename: _rename,
-                ),
-                Expanded(
-                  child: sections.isEmpty
-                      ? EmptyState(
-                          title: 'Nothing left',
-                          message: 'Add a section, or regenerate to start '
-                              'again from your answers.',
-                          action: PrimaryActionButton(
-                            label: 'Regenerate',
-                            icon: Icons.refresh,
-                            onPressed: _controller.regenerate,
-                          ),
-                        )
-                      : ReorderableListView.builder(
-                          key: const Key('draft.list'),
-                          padding: EdgeInsets.all(v.spacing.md),
-                          itemCount: sections.length,
-                          onReorderItem: _controller.reorder,
-                          itemBuilder: (context, index) {
-                            final section = sections[index];
-                            return _DraftSectionCard(
-                              key: ValueKey(section.categoryId),
-                              section: section,
-                              index: index,
-                              onEditMinutes: () => _editMinutes(index),
-                              onEditTopics: () => _editTopics(index),
-                              onChangeCategory: () => _changeCategory(index),
-                              onRemove: () => _controller.removeSection(index),
-                              onExplain: () => _explain(index),
-                            );
-                          },
-                        ),
-                ),
-                _Actions(
-                  isSaving: _controller.isSaving,
-                  canAdd: _controller.availableCategories.isNotEmpty,
-                  onAdd: _addSection,
-                  onSave: _save,
+              actions: [
+                IconButton(
+                  key: const Key('draft.regenerate'),
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'Regenerate',
+                  onPressed: _controller.isSaving ? null : _controller.regenerate,
                 ),
               ],
+            ),
+            body: SafeArea(
+              child: Column(
+                children: [
+                  _Header(
+                    name: _controller.name,
+                    allocated: _controller.allocatedMinutes,
+                    requested: _controller.requestedMinutes,
+                    onRename: _rename,
+                  ),
+                  Expanded(
+                    child: sections.isEmpty
+                        ? EmptyState(
+                            title: 'Nothing left',
+                            message: 'Add a section, or regenerate to start '
+                                'again from your answers.',
+                            action: PrimaryActionButton(
+                              label: 'Regenerate',
+                              icon: Icons.refresh,
+                              onPressed: _controller.regenerate,
+                            ),
+                          )
+                        : ReorderableListView.builder(
+                            key: const Key('draft.list'),
+                            padding: EdgeInsets.all(v.spacing.md),
+                            itemCount: sections.length,
+                            onReorderItem: _controller.reorder,
+                            itemBuilder: (context, index) {
+                              final section = sections[index];
+                              return _DraftSectionCard(
+                                key: ValueKey(section.categoryId),
+                                section: section,
+                                index: index,
+                                onEditMinutes: () => _editMinutes(index),
+                                onEditTopics: () => _editTopics(index),
+                                onChangeCategory: () => _changeCategory(index),
+                                onRemove: () => _controller.removeSection(index),
+                                onExplain: () => _explain(index),
+                              );
+                            },
+                          ),
+                  ),
+                  _Actions(
+                    isSaving: _controller.isSaving,
+                    canAdd: _controller.availableCategories.isNotEmpty,
+                    onAdd: _addSection,
+                    onSave: _save,
+                  ),
+                ],
+              ),
             ),
           ),
         );
