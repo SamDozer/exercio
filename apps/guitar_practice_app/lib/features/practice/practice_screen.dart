@@ -171,6 +171,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         _SectionStrip(controller: _controller, view: view),
                         SizedBox(height: v.spacing.md),
                         _TimerArea(controller: _controller),
+                        if (_controller.isBreakDue && !view.isEnding)
+                          const _BreakNote(),
                         SizedBox(height: v.spacing.lg),
                         if (view.endFailed)
                           _EndFailedNote(
@@ -244,6 +246,30 @@ class _Header extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One quiet line. The timer keeps running and nothing waits for an answer.
+class _BreakNote extends StatelessWidget {
+  const _BreakNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Padding(
+      padding: EdgeInsets.only(top: v.spacing.md),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          'Time for a five-minute break. Pause and rest your hands.',
+          key: const Key('practice.break'),
+          textAlign: TextAlign.center,
+          style: v.typography.bodyMedium
+              .copyWith(color: v.colors.textSecondary),
+        ),
+      ),
     );
   }
 }

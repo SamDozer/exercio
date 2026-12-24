@@ -217,15 +217,29 @@ class RoutineDraftController extends ChangeNotifier {
         ),
       );
 
-      for (var j = 0; j < draft.topicIds.length; j++) {
-        final exercise = await _exerciseForTopic(draft.topicIds[j], nowUtc);
-        if (exercise == null) continue;
+      final exercises = [
+        if (draft.song != null) await _exerciseForSong(draft.song!, nowUtc),
+        for (final topicId in draft.topicIds)
+          if (await _exerciseForTopic(topicId, nowUtc) case final exercise?)
+            exercise,
+      ];
+      final tempo = RoutineGenerator.tempoFor(_profile, draft.categoryId);
+      for (var j = 0; j < exercises.length; j++) {
+        final exercise = exercises[j];
         await _content.saveSlot(
           ExerciseSlot(
             id: '',
             sectionTemplateId: section.id,
             exerciseId: exercise.id,
             position: j,
+            // An exercise that already has a tempo keeps it.
+            progressionOverride: exercise.defaultBpm == null &&
+                    exercise.defaultProgression == null
+                ? tempo
+                : null,
+            focusTargetDuration: RoutineGenerator.timesEachExercise(_profile)
+                ? _timeFor(j, exercises.length, draft.minutes)
+                : null,
             lifecycle: Lifecycle.initial(nowUtc),
           ),
         );
@@ -233,6 +247,27 @@ class RoutineDraftController extends ChangeNotifier {
     }
 
     return routine.id;
+  }
+
+  /// An equal part of the section, the first exercise taking what is left over
+  /// so the parts add up to the whole.
+  static Duration _timeFor(int index, int count, int minutes) {
+    final total = minutes * 60;
+    final each = total ~/ count;
+    return Duration(seconds: index == 0 ? total - each * (count - 1) : each);
+  }
+
+  /// The player's own song, under its own name. One they already practise is
+  /// used as it is, history and tempo included.
+  Future<Exercise> _exerciseForSong(String song, DateTime nowUtc) async {
+    for (final existing in await _content.listExercises()) {
+      if (existing.name.trim().toLowerCase() == song.toLowerCase()) {
+        return existing;
+      }
+    }
+    return _content.saveExercise(
+      Exercise(id: '', name: song, lifecycle: Lifecycle.initial(nowUtc)),
+    );
   }
 
   /// Reuses the exercise already linked to a topic rather than creating a

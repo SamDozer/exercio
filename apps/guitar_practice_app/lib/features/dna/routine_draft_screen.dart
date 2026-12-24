@@ -291,6 +291,7 @@ class _DraftSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = context.practiceTheme.visual;
     final topics = [
+      if (section.song != null) section.song!,
       for (final id in section.topicIds)
         PracticeCatalog.findTopic(id)?.name ?? id,
     ];

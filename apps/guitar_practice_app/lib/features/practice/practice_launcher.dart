@@ -3,6 +3,7 @@ import 'package:practice_core/practice_core.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../audio/metronome_sound_pack.dart';
+import '../../runtime/plain_error.dart';
 import '../../theme/practice_theme.dart';
 import '../../theme/theme_adapter.dart';
 import 'exercise_insight.dart';
@@ -23,6 +24,7 @@ Future<void> startPractice({
   void Function(int bpm)? onMetronomeBpmChanged,
 }) async {
   final plan = await PracticePlan.load(dependencies.content, routineId);
+  final breakReminder = await _breakReminder(dependencies, settings);
   if (plan == null || !context.mounted) return;
 
   if (!plan.isPractisable) {
@@ -45,6 +47,7 @@ Future<void> startPractice({
             plan: plan,
             theme: theme,
             settings: settings,
+            breakReminder: breakReminder,
             onMetronomeBpmChanged: onMetronomeBpmChanged,
           );
 
@@ -73,16 +76,19 @@ Future<void> resumePractice({
   required ActiveSession session,
   AppSettings settings = const AppSettings(),
   void Function(int bpm)? onMetronomeBpmChanged,
-}) {
+}) async {
+  final breakReminder = await _breakReminder(dependencies, settings);
+  if (!context.mounted) return;
   final controller = _controllerFor(
     dependencies: dependencies,
     plan: plan,
     theme: context.practiceTheme,
     settings: settings,
+    breakReminder: breakReminder,
     onMetronomeBpmChanged: onMetronomeBpmChanged,
     resume: session,
   );
-  return Navigator.of(context).push(
+  await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => PracticeScreen(
         controller: controller,
@@ -93,11 +99,32 @@ Future<void> resumePractice({
   );
 }
 
+/// Sooner for a player whose hands need care, and null when turned off.
+Future<BreakReminder?> _breakReminder(
+  AppDependencies dependencies,
+  AppSettings settings,
+) async {
+  if (!settings.fields.breakReminder) return null;
+  GuitarDNAProfile? profile;
+  try {
+    profile = await dependencies.dna.load();
+  } on Object catch (error, stack) {
+    // A profile that can't be read must not keep anyone from practising.
+    plainError('Could not load your Guitar DNA.', error, stack);
+  }
+  return BreakReminder(
+    profile?.handsNeedCare ?? false
+        ? BreakReminder.gentle
+        : BreakReminder.usual,
+  );
+}
+
 PracticeSessionController _controllerFor({
   required AppDependencies dependencies,
   required PracticePlan plan,
   required PracticeTheme theme,
   required AppSettings settings,
+  required BreakReminder? breakReminder,
   required void Function(int bpm)? onMetronomeBpmChanged,
   ActiveSession? resume,
 }) =>
@@ -112,6 +139,7 @@ PracticeSessionController _controllerFor({
       deadlines: dependencies.deadlines,
       activeSessions: dependencies.activeSessions,
       resume: resume,
+      breakReminder: breakReminder,
       // The metronome's remembered tempo, and the callback that stores a
       // new one at a boundary rather than per slider frame.
       metronomeBpm: settings.metronomeBpm,

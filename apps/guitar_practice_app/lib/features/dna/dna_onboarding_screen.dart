@@ -5,10 +5,10 @@ import '../../theme/theme_adapter.dart';
 import 'dna_answers.dart';
 import 'widgets/dna_choice.dart';
 
-/// The eight questions.
+/// The questions, about one per screen.
 ///
-/// One question per screen, answers preserved when moving back, and no step is
-/// skippable except the two that are genuinely optional. The whole flow is
+/// Answers are preserved when moving back, and only the ones a routine can do
+/// without may be skipped. The whole flow is
 /// abandonable at any point: closing it saves nothing.
 class DnaOnboardingScreen extends StatefulWidget {
   const DnaOnboardingScreen({this.initial, super.key});
@@ -24,17 +24,17 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
   late final DnaAnswers _answers = widget.initial ?? DnaAnswers();
   int _step = 0;
 
-  static const int _stepCount = 8;
+  static const int _stepCount = 10;
 
   /// Whether the current step has the answer it needs to move on.
   ///
-  /// Inspirations and styles are optional: a player with no guitar hero still
-  /// deserves a routine.
+  /// The rest are optional: a player with no guitar hero still deserves a
+  /// routine.
   bool get _canAdvance => switch (_step) {
         0 => _answers.mission != null,
-        4 => _answers.experience != null,
-        5 => _answers.weakness != null,
-        7 => _answers.dreamSkill != null,
+        5 => _answers.experience != null,
+        7 => _answers.weakness != null,
+        9 => _answers.dreamSkill != null,
         _ => true,
       };
 
@@ -124,12 +124,14 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
 
   Widget _buildStep() => switch (_step) {
         0 => _MissionStep(answers: _answers, onChanged: _refresh),
-        1 => _InspirationStep(answers: _answers, onChanged: _refresh),
-        2 => _TraitStep(answers: _answers, onChanged: _refresh),
-        3 => _TimeStep(answers: _answers, onChanged: _refresh),
-        4 => _ExperienceStep(answers: _answers, onChanged: _refresh),
-        5 => _WeaknessStep(answers: _answers, onChanged: _refresh),
-        6 => _StyleStep(answers: _answers, onChanged: _refresh),
+        1 => _GuitarStep(answers: _answers, onChanged: _refresh),
+        2 => _InspirationStep(answers: _answers, onChanged: _refresh),
+        3 => _TraitStep(answers: _answers, onChanged: _refresh),
+        4 => _TimeStep(answers: _answers, onChanged: _refresh),
+        5 => _ExperienceStep(answers: _answers, onChanged: _refresh),
+        6 => _SkillStep(answers: _answers, onChanged: _refresh),
+        7 => _WeaknessStep(answers: _answers, onChanged: _refresh),
+        8 => _StyleStep(answers: _answers, onChanged: _refresh),
         _ => _DreamStep(answers: _answers, onChanged: _refresh),
       };
 
@@ -212,6 +214,101 @@ class _MissionStep extends StatelessWidget {
           ),
           SizedBox(height: v.spacing.sm),
         ],
+      ],
+    );
+  }
+}
+
+class _GuitarStep extends StatelessWidget {
+  const _GuitarStep({required this.answers, required this.onChanged});
+
+  final DnaAnswers answers;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const DnaStepHeader(
+          title: 'Which guitar do you play?',
+          subtitle: 'Leaves out what your guitar or hand can\'t do. You can '
+              'skip this.',
+        ),
+        for (final guitar in GuitarType.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.guitar.${guitar.name}'),
+            label: guitar.label,
+            selected: answers.guitar == guitar,
+            onTap: () {
+              answers.guitar = answers.guitar == guitar ? null : guitar;
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+        SizedBox(height: v.spacing.md),
+        Text('What do you play with?', style: v.typography.headingSmall),
+        SizedBox(height: v.spacing.sm),
+        for (final playedWith in PlayedWith.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.played-with.${playedWith.name}'),
+            label: playedWith.label,
+            selected: answers.playedWith == playedWith,
+            onTap: () {
+              answers.playedWith =
+                  answers.playedWith == playedWith ? null : playedWith;
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+      ],
+    );
+  }
+}
+
+class _SkillStep extends StatelessWidget {
+  const _SkillStep({required this.answers, required this.onChanged});
+
+  final DnaAnswers answers;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const DnaStepHeader(
+          title: 'What can you already play cleanly?',
+          subtitle: 'Tick all that apply. It sets the starting tempo. You can '
+              'skip this.',
+        ),
+        for (final skill in CleanSkill.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.skill.${skill.name}'),
+            label: skill.label,
+            selected: answers.cleanSkills?.contains(skill) ?? false,
+            onTap: () {
+              answers.toggleSkill(skill);
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+        DnaChoiceTile(
+          key: const Key('dna.skill.none'),
+          label: 'None of these yet',
+          selected: answers.hasNoSkillsYet,
+          onTap: () {
+            answers.toggleNoSkillsYet();
+            onChanged();
+          },
+        ),
       ],
     );
   }
@@ -315,20 +412,31 @@ class _InspirationStepState extends State<_InspirationStep> {
             style: v.typography.bodyMedium
                 .copyWith(color: v.colors.textSecondary),
           ),
-        for (final preset in matches) ...[
-          DnaChoiceTile(
-            key: Key('dna.inspiration.${preset.id}'),
-            label: preset.displayName,
-            selected: answers.hasInspiration(preset.id),
-            enabled: answers.hasInspiration(preset.id) || !full,
-            onTap: () {
-              answers.toggleInspiration(preset.id);
-              widget.onChanged();
-              setState(() {});
-            },
-          ),
-          SizedBox(height: v.spacing.sm),
-        ],
+        for (final group in InspirationGroup.values)
+          if (matches.any((preset) => preset.group == group)) ...[
+            SizedBox(height: v.spacing.sm),
+            Semantics(
+              header: true,
+              child: Text(group.label, style: v.typography.labelLarge),
+            ),
+            SizedBox(height: v.spacing.sm),
+            for (final preset in matches)
+              if (preset.group == group) ...[
+                DnaChoiceTile(
+                  key: Key('dna.inspiration.${preset.id}'),
+                  label: preset.displayName,
+                  selected: answers.hasInspiration(preset.id),
+                  enabled: answers.hasInspiration(preset.id) ||
+                      answers.canChooseInspiration(preset.id),
+                  onTap: () {
+                    answers.toggleInspiration(preset.id);
+                    widget.onChanged();
+                    setState(() {});
+                  },
+                ),
+                SizedBox(height: v.spacing.sm),
+              ],
+          ],
       ],
     );
   }
@@ -423,7 +531,7 @@ class _TimeStep extends StatelessWidget {
             for (final minutes in DnaAnswers.offeredDurations)
               DnaChoiceChip(
                 key: Key('dna.duration.$minutes'),
-                label: '$minutes min',
+                label: minutes < 120 ? '$minutes min' : '${minutes ~/ 60} hours',
                 selected: answers.sessionDurationMinutes == minutes,
                 onTap: () {
                   answers.sessionDurationMinutes = minutes;
@@ -432,6 +540,15 @@ class _TimeStep extends StatelessWidget {
               ),
           ],
         ),
+        if (answers.sessionDurationMinutes >= 120) ...[
+          SizedBox(height: v.spacing.md),
+          Text(
+            'Build up to this. Add about 10 minutes a day.'
+            '${answers.daysPerWeek == 7 ? ' Keep one day a week off.' : ''}',
+            key: const Key('dna.duration.advice'),
+            style: v.typography.bodyMedium.copyWith(color: v.colors.warning),
+          ),
+        ],
         SizedBox(height: v.spacing.lg),
         Text('Days per week', style: v.typography.headingSmall),
         SizedBox(height: v.spacing.sm),

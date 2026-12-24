@@ -14,6 +14,7 @@ class DnaResultScreen extends StatelessWidget {
     required this.profile,
     required this.result,
     this.onBuildRoutine,
+    this.onFineTune,
     this.onEditAnswers,
     super.key,
   });
@@ -21,6 +22,7 @@ class DnaResultScreen extends StatelessWidget {
   final GuitarDNAProfile profile;
   final DnaResult result;
   final VoidCallback? onBuildRoutine;
+  final VoidCallback? onFineTune;
   final VoidCallback? onEditAnswers;
 
   @override
@@ -57,6 +59,15 @@ class DnaResultScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            if (onFineTune != null) ...[
+              SizedBox(height: v.spacing.sm),
+              OutlinedButton.icon(
+                key: const Key('dna.result.fine-tune'),
+                onPressed: onFineTune,
+                icon: const Icon(Icons.tune),
+                label: const Text('Fine-tune (optional)'),
+              ),
+            ],
             if (onEditAnswers != null) ...[
               SizedBox(height: v.spacing.sm),
               TextButton(
@@ -82,6 +93,21 @@ class DnaResultCard extends StatelessWidget {
 
   final GuitarDNAProfile profile;
   final DnaResult result;
+
+  /// The optional answers, so the player can see what a routine will use.
+  List<String> get _extras => [
+        if (profile.guitar != null) 'Guitar: ${profile.guitar!.label}',
+        if (profile.playedWith != null)
+          'Played with: ${profile.playedWith!.label}',
+        if (profile.practiceWay != null)
+          'How you practise: ${profile.practiceWay!.label}',
+        if (profile.problem != null)
+          'What goes wrong: ${profile.problem!.label}',
+        if (profile.comingUp != null) 'Coming up: ${profile.comingUp!.label}',
+        if (profile.currentSong != null) 'Song: ${profile.currentSong}',
+        if (profile.backAfterBreak) 'Hands: Back after a break',
+        if (profile.stretchesBother) 'Hands: No wide stretches',
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +170,15 @@ class DnaResultCard extends StatelessWidget {
             style: v.typography.bodySmall
                 .copyWith(color: v.colors.textSecondary),
           ),
+          for (final extra in _extras)
+            Padding(
+              padding: EdgeInsets.only(top: v.spacing.xs),
+              child: Text(
+                extra,
+                style: v.typography.bodySmall
+                    .copyWith(color: v.colors.textSecondary),
+              ),
+            ),
         ],
       ),
     );

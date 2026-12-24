@@ -47,6 +47,7 @@ export 'src/repositories/settings_repository.dart';
 export 'src/progression/progression_evaluator.dart';
 export 'src/progression/progression_state.dart';
 export 'src/session/active_session.dart';
+export 'src/session/break_reminder.dart';
 export 'src/session/completed_attempt.dart';
 export 'src/session/focus_reducer.dart';
 export 'src/session/focus_state.dart';

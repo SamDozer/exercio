@@ -154,13 +154,15 @@ class DnaChoiceChip extends StatelessWidget {
                   Icon(Icons.check, size: 16, color: v.colors.primary),
                   SizedBox(width: v.spacing.xs),
                 ],
-                Text(
-                  label,
-                  style: v.typography.labelLarge.copyWith(
-                    color: enabled
-                        ? v.colors.textPrimary
-                        : v.colors.textDisabled,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: v.typography.labelLarge.copyWith(
+                      color: enabled
+                          ? v.colors.textPrimary
+                          : v.colors.textDisabled,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ],

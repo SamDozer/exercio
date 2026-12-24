@@ -20,6 +20,7 @@ class PracticeFields {
     this.fatigueRating = false,
     this.qualityScore = true,
     this.outcomeRating = true,
+    this.breakReminder = true,
   });
 
   /// The shipped defaults: useful without being cluttered.
@@ -48,6 +49,9 @@ class PracticeFields {
   /// The user is told that in settings rather than prevented.
   final bool outcomeRating;
 
+  /// Whether a break is suggested after a long stretch of playing.
+  final bool breakReminder;
+
   /// Whether anything at all is asked after an attempt.
   ///
   /// With every rating off, finishing an attempt simply records it and moves
@@ -66,6 +70,7 @@ class PracticeFields {
     bool? fatigueRating,
     bool? qualityScore,
     bool? outcomeRating,
+    bool? breakReminder,
   }) {
     return PracticeFields(
       targetBpm: targetBpm ?? this.targetBpm,
@@ -79,6 +84,7 @@ class PracticeFields {
       fatigueRating: fatigueRating ?? this.fatigueRating,
       qualityScore: qualityScore ?? this.qualityScore,
       outcomeRating: outcomeRating ?? this.outcomeRating,
+      breakReminder: breakReminder ?? this.breakReminder,
     );
   }
 
@@ -96,6 +102,9 @@ class PracticeFields {
         if (fatigueRating) 'fatigueRating',
         if (qualityScore) 'qualityScore',
         if (outcomeRating) 'outcomeRating',
+        // Written when off: settings saved before this existed have no flag
+        // for it, and must read as on.
+        if (!breakReminder) 'breakReminderOff',
       ].join(',');
 
   /// Reads the stored flags.
@@ -134,6 +143,7 @@ class PracticeFields {
       fatigueRating: on.contains('fatigueRating'),
       qualityScore: on.contains('qualityScore'),
       outcomeRating: on.contains('outcomeRating'),
+      breakReminder: !on.contains('breakReminderOff'),
     );
   }
 

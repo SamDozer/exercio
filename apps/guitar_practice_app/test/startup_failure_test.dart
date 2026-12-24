@@ -208,7 +208,9 @@ void main() {
   test('newer data is recognised, through the isolate', () async {
     final file = File('${folder.path}/practice.sqlite');
     final first = PracticeDatabase(NativeDatabase(file));
-    await first.customStatement('PRAGMA user_version = 7;');
+    await first.customStatement(
+      'PRAGMA user_version = ${first.schemaVersion + 1};',
+    );
     await first.close();
     Object? error;
     try {

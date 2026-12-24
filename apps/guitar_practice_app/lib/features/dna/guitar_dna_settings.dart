@@ -47,6 +47,12 @@ class GuitarDnaSettings extends StatelessWidget {
     );
   }
 
+  Future<void> _fineTune(BuildContext context) async {
+    final profile = dna.profile;
+    if (profile == null) return;
+    await openFineTune(context: context, dna: dna, profile: profile);
+  }
+
   Future<void> _generate(BuildContext context) async {
     final profile = dna.profile;
     if (profile == null) return;
@@ -138,6 +144,11 @@ class GuitarDnaSettings extends StatelessWidget {
                     key: const Key('settings.dna.edit'),
                     onPressed: () => _edit(context),
                     child: const Text('Change answers'),
+                  ),
+                  OutlinedButton(
+                    key: const Key('settings.dna.fine-tune'),
+                    onPressed: () => _fineTune(context),
+                    child: const Text('Fine-tune'),
                   ),
                   OutlinedButton(
                     key: const Key('settings.dna.generate'),

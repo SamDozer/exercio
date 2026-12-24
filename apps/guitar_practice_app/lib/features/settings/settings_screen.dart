@@ -92,6 +92,8 @@ class SettingsScreen extends StatelessWidget {
                       SizedBox(height: v.spacing.md),
                       _KeepAwakeToggle(controller: controller),
                       SizedBox(height: v.spacing.md),
+                      _BreakReminderToggle(controller: controller),
+                      SizedBox(height: v.spacing.md),
                       _BackgroundCueRow(controller: controller),
                     ],
                   ),
@@ -652,6 +654,38 @@ class _BackgroundCueRow extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _BreakReminderToggle extends StatelessWidget {
+  const _BreakReminderToggle({required this.controller});
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+    final fields = controller.fields;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: v.spacing.md),
+      decoration: v.components.card.toDecoration(),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          key: const Key('settings.breakReminder'),
+          contentPadding: EdgeInsets.zero,
+          value: fields.breakReminder,
+          onChanged: (on) =>
+              controller.setFields(fields.copyWith(breakReminder: on)),
+          title: Text('Suggest breaks', style: v.typography.labelLarge),
+          subtitle: Text(
+            'One quiet line after 45 minutes without a rest, or 25 if you '
+            'told Guitar DNA about your hands. It never stops the timer.',
+            style: v.typography.bodySmall,
+          ),
+        ),
       ),
     );
   }

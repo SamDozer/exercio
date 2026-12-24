@@ -208,6 +208,7 @@ class PracticeSessionController extends ChangeNotifier {
     ExerciseInsightLoader? insights,
     ActiveSessionRepository? activeSessions,
     ActiveSession? resume,
+    BreakReminder? breakReminder,
     this.fields = PracticeFields.defaults,
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
     int metronomeBpm = MetronomeBpm.defaultBpm,
@@ -220,6 +221,7 @@ class PracticeSessionController extends ChangeNotifier {
             MetronomeBpm.clamp(resume?.metronomeBpm ?? metronomeBpm),
         _activeSessions = activeSessions,
         _resumed = resume,
+        _breakReminder = breakReminder,
         _soundPack = soundPack ?? MetronomeSoundPacks.defaultPack,
         _deadlines = deadlines,
         _insights = insights,
@@ -247,6 +249,15 @@ class PracticeSessionController extends ChangeNotifier {
 
   /// Which optional fields the user wants to see.
   final PracticeFields fields;
+
+  /// Null when the player turned it off.
+  final BreakReminder? _breakReminder;
+
+  /// Whether to suggest a rest. It never pauses or stops anything.
+  bool get isBreakDue => _breakReminder?.isDue ?? false;
+
+  void _observeBreak() =>
+      _breakReminder?.observe(now: _now, active: _state.activeAt(_now));
 
   ExerciseInsight _insight = ExerciseInsight.empty;
 
@@ -313,6 +324,7 @@ class PracticeSessionController extends ChangeNotifier {
         _attempts.length,
         _sessionMetronomeBpm,
         suggestedBpm,
+        isBreakDue,
       ]);
   final Map<String, String> _details = {};
 
@@ -538,6 +550,7 @@ class PracticeSessionController extends ChangeNotifier {
 
     _startedAtUtc = saved.startedAtUtc;
     _state = saved.toSessionState(_now);
+    _observeBreak();
     _attempts.addAll(saved.attempts);
     _outcomes.addAll(saved.outcomes);
     _qualityScores.addAll(saved.qualityScores);
@@ -1259,6 +1272,7 @@ class PracticeSessionController extends ChangeNotifier {
 
     final transition = reduce(_state, event, _now);
     _state = transition.next;
+    _observeBreak();
 
     final structureBefore = signatureBefore;
 

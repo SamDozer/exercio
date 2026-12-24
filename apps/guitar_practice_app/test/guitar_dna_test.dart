@@ -98,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('dna.next')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dna.inspiration.search')), findsOneWidget);
+      expect(find.byKey(const Key('dna.guitar.electric')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('dna.back')));
       await tester.pumpAndSettle();
@@ -127,6 +127,8 @@ void main() {
       await tester.tap(find.byKey(const Key('dna.mission.techniqueUnreal')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('dna.next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('dna.next'))); // no guitar
       await tester.pumpAndSettle();
 
       for (final id in const [
@@ -166,6 +168,8 @@ void main() {
       await tester.pumpWidget(_under(DnaOnboardingScreen(initial: answers)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('dna.next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('dna.next'))); // no guitar
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -221,12 +225,17 @@ void main() {
       }
 
       await answer('dna.mission.fretboardInsideOut');
+      expect(find.text('2 / 10'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dna.guitar.classical')));
+      await answer('dna.played-with.fingers');
       await tester.tap(find.byKey(const Key('dna.next'))); // no inspirations
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('dna.next'))); // no traits
       await tester.pumpAndSettle();
       await answer('dna.duration.45');
       await answer('dna.experience.plateaued');
+      await tester.tap(find.byKey(const Key('dna.skill.oneScale')));
+      await answer('dna.skill.barreChords');
       await answer('dna.weakness.theory');
       await tester.tap(find.byKey(const Key('dna.next'))); // no styles
       await tester.pumpAndSettle();
@@ -238,6 +247,12 @@ void main() {
       expect(returned!.sessionDurationMinutes, 45);
       expect(returned!.weakness, Weakness.theory);
       expect(returned!.dreamSkill, DreamSkill.knowTheFretboard);
+      expect(returned!.guitar, GuitarType.classical);
+      expect(returned!.playedWith, PlayedWith.fingers);
+      expect(
+        returned!.cleanSkills,
+        unorderedEquals([CleanSkill.oneScale, CleanSkill.barreChords]),
+      );
       expect(
         await dnaRepository.load(),
         isNull,
