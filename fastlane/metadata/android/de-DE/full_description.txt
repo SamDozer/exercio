@@ -1,0 +1,24 @@
+Exercio ist eine kostenlose App zum Gitarreüben. Erstelle eine Routine, übe sie mit Timer und Metronom und sieh, wie sich dein Spiel verändert. Die App läuft offline und braucht kein Konto.
+
+<b>Routinen</b>
+Teile deine Übezeit in Abschnitte mit eigenen Übungen und eigener Dauer. Wähle aus 161 Themen in 15 Kategorien oder schreib eigene.
+
+<b>Guitar DNA</b>
+Beantworte ein paar Fragen zu deiner Gitarre, deinem Spiel, deinen Vorbildern und deiner Zeit. Wähle aus 52 Gitarristen oder gib einen beliebigen Namen ein. Exercio schlägt eine passende Routine vor und erklärt jeden Abschnitt. Vor dem Speichern kannst du alles ändern.
+
+<b>Übemodus</b>
+Ein Timer für den Abschnitt, ein zweiter für die aktuelle Übung und ein Ton, wenn das Ziel erreicht ist. Die App unterbricht dich nie.
+
+<b>Metronom</b>
+Sechs Klangpakete. Es läuft bei gesperrtem Bildschirm weiter und hat sein eigenes Tempo.
+
+<b>Temposteigerung</b>
+Lege Start- und Ziel-BPM fest. Nach genug sauberen Versuchen schlägt die App den nächsten Schritt vor.
+
+<b>Verlauf</b>
+Jede Sitzung und jeder Versuch, mit Bewertungen, Notizen und Tempokurve.
+
+<b>Deine Daten</b>
+Exportiere alles in eine Datei, importiere sie auf einem neuen Handy oder lösche alles.
+
+Keine Werbung, keine Analyse, keine Internetberechtigung. Der Quellcode steht unter der MIT-Lizenz auf GitHub.

@@ -53,13 +53,13 @@ class PracticeTopic {
   final bool builtIn;
 }
 
-/// The built-in practice catalog: 15 categories, 147 topics.
+/// The built-in practice catalog: 15 categories, 161 topics.
 ///
 /// Pure data, bundled and offline. There is no branch anywhere in the app on a
 /// category or topic id — the catalog recommends, it never restricts.
 abstract final class PracticeCatalog {
   static const int categoryCount = 15;
-  static const int topicCount = 147;
+  static const int topicCount = 161;
 
   static const List<PracticeCategory> categories = [
     PracticeCategory(
@@ -407,6 +407,24 @@ abstract final class PracticeCatalog {
       name: 'Tuplets',
       position: 7,
     ),
+    PracticeTopic(
+      id: 'topic:rhythm:shuffle',
+      categoryId: 'category:rhythm',
+      name: 'Shuffle',
+      position: 8,
+    ),
+    PracticeTopic(
+      id: 'topic:rhythm:muted-strumming',
+      categoryId: 'category:rhythm',
+      name: 'Muted Strumming',
+      position: 9,
+    ),
+    PracticeTopic(
+      id: 'topic:rhythm:saying-rhythms-aloud',
+      categoryId: 'category:rhythm',
+      name: 'Saying Rhythms Aloud',
+      position: 10,
+    ),
     // Fretboard Knowledge
     PracticeTopic(
       id: 'topic:fretboard-knowledge:notes',
@@ -509,6 +527,12 @@ abstract final class PracticeCatalog {
       categoryId: 'category:fretboard-knowledge',
       name: 'Chord Tone Mapping',
       position: 16,
+    ),
+    PracticeTopic(
+      id: 'topic:fretboard-knowledge:four-notes-per-string',
+      categoryId: 'category:fretboard-knowledge',
+      name: 'Four Notes Per String',
+      position: 17,
     ),
     // Ear Training
     PracticeTopic(
@@ -711,6 +735,36 @@ abstract final class PracticeCatalog {
       name: 'Whammy Bar',
       position: 15,
     ),
+    PracticeTopic(
+      id: 'topic:technique:slide-guitar',
+      categoryId: 'category:technique',
+      name: 'Slide Guitar',
+      position: 16,
+    ),
+    PracticeTopic(
+      id: 'topic:technique:travis-picking',
+      categoryId: 'category:technique',
+      name: 'Travis Picking',
+      position: 17,
+    ),
+    PracticeTopic(
+      id: 'topic:technique:thumb-slap',
+      categoryId: 'category:technique',
+      name: 'Thumb Slap',
+      position: 18,
+    ),
+    PracticeTopic(
+      id: 'topic:technique:picado',
+      categoryId: 'category:technique',
+      name: 'Picado',
+      position: 19,
+    ),
+    PracticeTopic(
+      id: 'topic:technique:rasgueado',
+      categoryId: 'category:technique',
+      name: 'Rasgueado',
+      position: 20,
+    ),
     // Chords
     PracticeTopic(
       id: 'topic:chords:open-chords',
@@ -772,6 +826,24 @@ abstract final class PracticeCatalog {
       name: 'Comping',
       position: 9,
     ),
+    PracticeTopic(
+      id: 'topic:chords:thumb-over-chords',
+      categoryId: 'category:chords',
+      name: 'Thumb-Over Chords',
+      position: 10,
+    ),
+    PracticeTopic(
+      id: 'topic:chords:power-chords',
+      categoryId: 'category:chords',
+      name: 'Power Chords',
+      position: 11,
+    ),
+    PracticeTopic(
+      id: 'topic:chords:open-tunings',
+      categoryId: 'category:chords',
+      name: 'Open Tunings',
+      position: 12,
+    ),
     // Musical Vocabulary
     PracticeTopic(
       id: 'topic:musical-vocabulary:licks',
@@ -832,6 +904,18 @@ abstract final class PracticeCatalog {
       categoryId: 'category:musical-vocabulary',
       name: 'Intervallic Lines',
       position: 9,
+    ),
+    PracticeTopic(
+      id: 'topic:musical-vocabulary:neoclassical-lines',
+      categoryId: 'category:musical-vocabulary',
+      name: 'Neoclassical Lines',
+      position: 10,
+    ),
+    PracticeTopic(
+      id: 'topic:musical-vocabulary:arabic-melodies',
+      categoryId: 'category:musical-vocabulary',
+      name: 'Arabic Melodies',
+      position: 11,
     ),
     // Creativity
     PracticeTopic(

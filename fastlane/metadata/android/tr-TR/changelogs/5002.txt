@@ -1,0 +1,3 @@
+- Exercio artık 15 dil konuşuyor; Arapça ve Farsça için sağdan sola düzen var.
+- Telefonunuzun dilini izler. Başka bir dil için Ayarlar > Dil bölümünü açın.
+- Konu araması hem sizin dilinizde hem İngilizce çalışır.

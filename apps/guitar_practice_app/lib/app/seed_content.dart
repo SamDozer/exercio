@@ -1,11 +1,16 @@
 import 'package:practice_core/practice_core.dart';
 
+import '../l10n/l10n.dart';
+
 /// A small example routine, written once on first launch.
 ///
 /// **Practice content is data, not an application feature.** This exists only
 /// so a new install is not an empty screen. It is deliberately tiny, entirely
 /// editable, and entirely deletable — it is an example, not a curriculum, and
 /// nothing in the app depends on any of these names existing.
+///
+/// It is written in the language the app speaks at that moment. After that the
+/// names are the player's.
 abstract final class SeedContent {
   static const String routineName = '30 Minute Practice';
 
@@ -37,8 +42,9 @@ abstract final class SeedContent {
     final routine = await content.saveSessionTemplate(
       SessionTemplate(
         id: '',
-        name: routineName,
-        description: 'An example routine — edit or delete it freely.',
+        name: currentL10n.term(routineName),
+        description:
+            currentL10n.term('An example routine — edit or delete it freely.'),
         lifecycle: Lifecycle.initial(nowUtc),
       ),
     );
@@ -53,7 +59,7 @@ abstract final class SeedContent {
         SectionTemplate(
           id: '',
           sessionTemplateId: routine.id,
-          name: entry.key,
+          name: currentL10n.term(entry.key),
           plannedDuration: durations[entry.key] ?? const Duration(minutes: 10),
           position: position++,
           lifecycle: Lifecycle.initial(nowUtc),
@@ -65,7 +71,7 @@ abstract final class SeedContent {
         final exercise = byName[exerciseName] ??= await content.saveExercise(
           Exercise(
             id: '',
-            name: exerciseName,
+            name: currentL10n.term(exerciseName),
             lifecycle: Lifecycle.initial(nowUtc),
           ),
         );

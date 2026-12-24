@@ -6,6 +6,7 @@ import 'package:practice_audio_api/practice_audio_api.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/l10n.dart';
 import '../../audio/metronome_sound_pack.dart';
 import '../../audio/practice_audio_binding.dart';
 import '../../runtime/practice_deadline_scheduler.dart';
@@ -151,6 +152,18 @@ class PracticeSummary {
     required this.attemptCount,
   });
 
+  /// Read from what was recorded, so the summary and History always agree.
+  factory PracticeSummary.of(CompletedSession session) => PracticeSummary(
+        routineName: session.run.templateNameSnapshot,
+        activeDuration: session.run.activeDuration,
+        pausedDuration: session.run.pausedDuration,
+        sectionsVisited: session.sectionRuns
+            .where((section) => section.activeDuration > Duration.zero)
+            .length,
+        sectionCount: session.sectionRuns.length,
+        attemptCount: session.attempts.length,
+      );
+
   final String routineName;
   final Duration activeDuration;
   final Duration pausedDuration;
@@ -194,6 +207,9 @@ class PracticeSessionController extends ChangeNotifier {
     required PracticeTheme theme,
     PracticeDeadlineScheduler deadlines = const NoopPracticeDeadlineScheduler(),
     ExerciseInsightLoader? insights,
+    ActiveSessionRepository? activeSessions,
+    ActiveSession? resume,
+    BreakReminder? breakReminder,
     this.fields = PracticeFields.defaults,
     SectionCompletionMode completionMode = SectionCompletionMode.manual,
     int metronomeBpm = MetronomeBpm.defaultBpm,
@@ -202,7 +218,11 @@ class PracticeSessionController extends ChangeNotifier {
     Uuid? uuid,
     Duration tickInterval = const Duration(seconds: 1),
   })  : _completionMode = completionMode,
-        _sessionMetronomeBpm = MetronomeBpm.clamp(metronomeBpm),
+        _sessionMetronomeBpm =
+            MetronomeBpm.clamp(resume?.metronomeBpm ?? metronomeBpm),
+        _activeSessions = activeSessions,
+        _resumed = resume,
+        _breakReminder = breakReminder,
         _soundPack = soundPack ?? MetronomeSoundPacks.defaultPack,
         _deadlines = deadlines,
         _insights = insights,
@@ -231,6 +251,15 @@ class PracticeSessionController extends ChangeNotifier {
   /// Which optional fields the user wants to see.
   final PracticeFields fields;
 
+  /// Null when the player turned it off.
+  final BreakReminder? _breakReminder;
+
+  /// Whether to suggest a rest. It never pauses or stops anything.
+  bool get isBreakDue => _breakReminder?.isDue ?? false;
+
+  void _observeBreak() =>
+      _breakReminder?.observe(now: _now, active: _state.activeAt(_now));
+
   ExerciseInsight _insight = ExerciseInsight.empty;
 
   /// Derived statistics for the current selection. Never stored.
@@ -247,9 +276,19 @@ class PracticeSessionController extends ChangeNotifier {
   Duration _now = Duration.zero;
   Timer? _ticker;
 
-  final String _sessionRunId = const Uuid().v4();
+  /// Where the running session is saved. Without it nothing is saved until the
+  /// session ends.
+  final ActiveSessionRepository? _activeSessions;
+
+  /// The interrupted session this one continues, if any.
+  final ActiveSession? _resumed;
+
+  late final String _sessionRunId =
+      _resumed?.sessionRunId ?? const Uuid().v4();
   late final Map<String, String> _sectionRunIds = {
     for (final section in plan.sections) section.id: const Uuid().v4(),
+    for (final section in _resumed?.sections ?? const <ActiveSection>[])
+      section.sectionTemplateId: section.sectionRunId,
   };
 
   /// Completed attempts, buffered until the session ends so history is written
@@ -286,6 +325,7 @@ class PracticeSessionController extends ChangeNotifier {
         _attempts.length,
         _sessionMetronomeBpm,
         suggestedBpm,
+        isBreakDue,
       ]);
   final Map<String, String> _details = {};
 
@@ -342,6 +382,9 @@ class PracticeSessionController extends ChangeNotifier {
 
   /// Written exactly once, however many times ending is attempted.
   bool _historyCommitted = false;
+
+  /// What the player chose for a session that ran long.
+  bool? _trimToPlan;
 
   /// Fixed at the first attempt, so a retry records the same end time.
   DateTime? _endedAtUtc;
@@ -490,9 +533,149 @@ class PracticeSessionController extends ChangeNotifier {
   Future<void> startSession() async {
     if (_state.status != SessionStatus.idle) return;
 
+    final resumed = _resumed;
+    if (resumed != null) return _continue(resumed);
+
     _startedAtUtc = _wall.nowUtc();
     await _dispatch(StartSession(startedAtUtc: _startedAtUtc!));
     _startTicker();
+  }
+
+  /// Puts an interrupted session back, paused.
+  ///
+  /// Paused rather than running: the player has only just opened the app, and
+  /// time spent picking up the guitar is not practice.
+  Future<void> _continue(ActiveSession saved) async {
+    _now = await _monotonic.elapsed();
+    if (_disposed) return;
+
+    _startedAtUtc = saved.startedAtUtc;
+    _state = saved.toSessionState(_now);
+    _observeBreak();
+    _attempts.addAll(saved.attempts);
+    _outcomes.addAll(saved.outcomes);
+    _qualityScores.addAll(saved.qualityScores);
+    _fatigueRatings.addAll(saved.fatigueRatings);
+    _details.addAll(saved.details);
+    _attemptBpm = saved.focus?.bpmUsed;
+    _startTicker();
+    _notify();
+
+    final slotId = saved.focus?.slotId;
+    final exercise = slotId == null ? null : plan.exerciseBySlotId(slotId);
+    if (exercise == null) return;
+    _progressionState = await _evaluateProgression(exercise);
+    await _loadInsight(exercise);
+  }
+
+  // --- saving as it happens ------------------------------------------------
+
+  /// The most practice a killed app can lose.
+  static const Duration saveInterval = Duration(seconds: 5);
+
+  Duration? _lastSaveAt;
+  Future<void>? _saving;
+  bool _saveAgain = false;
+
+  /// The session as it stands, for saving and for recording alike.
+  ActiveSession _snapshot(DateTime atUtc) {
+    final focus = _state.focus;
+    return ActiveSession(
+      sessionRunId: _sessionRunId,
+      templateId: plan.template.id,
+      routineName: plan.routineName,
+      startedAtUtc: _startedAtUtc ?? atUtc,
+      savedAtUtc: atUtc,
+      timezoneOffsetMinutes: _wall.timezoneOffsetMinutes,
+      completionMode: _state.completionMode,
+      currentIndex: _state.currentIndex,
+      autoAdvancePending: _state.autoAdvancePending,
+      metronomeBpm: _sessionMetronomeBpm,
+      sections: [
+        for (final section in _state.sections)
+          ActiveSection(
+            sectionRunId: _sectionRunIds[section.sectionTemplateId]!,
+            sectionTemplateId: section.sectionTemplateId,
+            name: section.name,
+            position: section.position,
+            plannedDuration: section.plannedDuration,
+            activeDuration: section.activeAt(_now),
+            pausedDuration: section.pausedAt(_now),
+            targetCueEmitted: section.targetCueEmitted,
+          ),
+      ],
+      attempts: [..._attempts],
+      outcomes: {..._outcomes},
+      qualityScores: {..._qualityScores},
+      fatigueRatings: {..._fatigueRatings},
+      details: {..._details},
+      focus: !focus.isActive
+          ? null
+          : ActiveFocus(
+              attemptId: focus.attemptId ?? _uuid.v4(),
+              exerciseId: focus.selectedExerciseId,
+              slotId: focus.selectedSlotId,
+              exerciseName: focus.selectedExerciseName ??
+                  currentL10n.term('Unknown exercise'),
+              startedAtUtc: focus.startedAtUtc ?? atUtc,
+              activeDuration: focus.activeAt(_now),
+              pausedDuration: focus.pausedAt(_now),
+              targetCueEmitted: focus.targetCueEmitted,
+              targetDuration: focus.targetDuration,
+              targetBpm: focus.targetBpm,
+              stagedBpm: focus.stagedBpm,
+              bpmUsed: _attemptBpm ?? focus.stagedBpm,
+              tuningLabel: focus.tuningLabel,
+              detail: focus.practiceDetailDraft,
+            ),
+    );
+  }
+
+  /// Saves what has happened so far. Never throws, and never holds practice up.
+  void _requestSave() {
+    // Nothing may be written once ending begins: a late save would bring a
+    // recorded session back as an interrupted one.
+    if (_activeSessions == null || _locked || !_state.isNavigable) return;
+    _lastSaveAt = _now;
+    if (_saving != null) {
+      _saveAgain = true;
+      return;
+    }
+    _saving = _saveUntilCurrent().whenComplete(() => _saving = null);
+  }
+
+  Future<void> _saveUntilCurrent() async {
+    do {
+      _saveAgain = false;
+      try {
+        await _activeSessions!.save(_snapshot(_wall.nowUtc()));
+      } on Object catch (error) {
+        // The next save is seconds away, and practice matters more.
+        _log('could not save the running session', error);
+      }
+    } while (_saveAgain && !_locked);
+  }
+
+  /// Saves right now. Called when the app leaves the screen, because Android
+  /// may close it without another word.
+  Future<void> saveProgress() async {
+    await tick();
+    _requestSave();
+    await _saving;
+  }
+
+  /// The sections that look forgotten, as they stand at this moment.
+  Future<List<SectionRun>> longSections() async {
+    if (!_state.isNavigable) return const [];
+    await tick();
+    final now = _wall.nowUtc();
+    return _snapshot(now)
+        .toCompletedSession(
+          endedAtUtc: now,
+          timezoneOffsetMinutes: _wall.timezoneOffsetMinutes,
+          newId: _uuid.v4,
+        )
+        .longSections;
   }
 
   void _startTicker() {
@@ -515,6 +698,11 @@ class PracticeSessionController extends ChangeNotifier {
     _tickInFlight = true;
     try {
       await _dispatch(const Tick());
+      final last = _lastSaveAt;
+      if (_state.status != SessionStatus.paused &&
+          (last == null || _now - last >= saveInterval)) {
+        _requestSave();
+      }
       await _syncMetronome();
     } finally {
       _tickInFlight = false;
@@ -642,7 +830,10 @@ class PracticeSessionController extends ChangeNotifier {
   /// skips work already completed and can never write a second copy of the
   /// session. A failure leaves the screen in a recoverable state rather than a
   /// permanently disabled one.
-  Future<void> endSession() async {
+  ///
+  /// [trimToPlan] cuts forgotten sections to their planned time. A retry keeps
+  /// the first answer.
+  Future<void> endSession({bool trimToPlan = false}) async {
     if (_disposed) return;
     // Already finished and committed: nothing to do, and the summary is ready.
     if (_endPhase == EndSessionPhase.done) return;
@@ -651,6 +842,7 @@ class PracticeSessionController extends ChangeNotifier {
     if (_endPhase == EndSessionPhase.finishing) return;
 
     _endPhase = EndSessionPhase.finishing;
+    _trimToPlan ??= trimToPlan;
     _endFailure = null;
     // Immediately, before any awaited work: the screen shows a finishing state
     // and every practice control disables.
@@ -696,6 +888,8 @@ class PracticeSessionController extends ChangeNotifier {
         ..reset()
         ..start();
       if (!_historyCommitted) {
+        // A save already on its way has to land before history does.
+        await _saving;
         await _persistCompletedSession(endedAtUtc);
         _historyCommitted = true;
       }
@@ -712,7 +906,6 @@ class PracticeSessionController extends ChangeNotifier {
       );
       _recordPhase('deadline cleanup (detached)', step);
 
-      _summary = _buildSummary();
       _endPhase = EndSessionPhase.done;
     } on Object catch (error, stack) {
       // A failure that stops the session being saved must be visible and
@@ -910,6 +1103,7 @@ class PracticeSessionController extends ChangeNotifier {
     if (fatigueRating != null) _fatigueRatings[attempt.id] = fatigueRating;
 
     _awaitingRating = null;
+    _requestSave();
 
     // Re-evaluate immediately so the next recommendation reflects the rating.
     final slotId = attempt.exerciseSlotId;
@@ -1080,6 +1274,7 @@ class PracticeSessionController extends ChangeNotifier {
 
     final transition = reduce(_state, event, _now);
     _state = transition.next;
+    _observeBreak();
 
     final structureBefore = signatureBefore;
 
@@ -1100,6 +1295,7 @@ class PracticeSessionController extends ChangeNotifier {
     if (_structureSignature() == structureBefore) {
       timerTick.value++;
     } else {
+      _requestSave();
       _notify();
     }
   }
@@ -1238,117 +1434,20 @@ class PracticeSessionController extends ChangeNotifier {
   // --- persistence ---------------------------------------------------------
 
   Future<void> _persistCompletedSession(DateTime endedAtUtc) async {
-    final startedAtUtc = _startedAtUtc ?? endedAtUtc;
-    final activeDuration = _state.activeAt(_now);
-    final pausedDuration = _state.pausedAt(_now);
-
-    final localNow = endedAtUtc.add(
-      Duration(minutes: _wall.timezoneOffsetMinutes),
-    );
-
-    final run = SessionRun(
-      id: _sessionRunId,
-      templateId: plan.template.id,
-      templateNameSnapshot: plan.routineName,
-      startedAtUtc: startedAtUtc,
+    final finished = _snapshot(endedAtUtc).toCompletedSession(
       endedAtUtc: endedAtUtc,
-      practiceLocalDate:
-          DateTime.utc(localNow.year, localNow.month, localNow.day),
       timezoneOffsetMinutes: _wall.timezoneOffsetMinutes,
-      plannedDuration: _state.plannedDuration,
-      activeDuration: activeDuration,
-      pausedDuration: pausedDuration,
-      completionStatus: _completionStatus(),
+      newId: _uuid.v4,
     );
-
-    final sectionRuns = <SectionRun>[
-      for (final progress in _state.sections)
-        SectionRun(
-          id: _sectionRunIds[progress.sectionTemplateId] ?? _uuid.v4(),
-          sessionRunId: _sessionRunId,
-          sectionTemplateId: progress.sectionTemplateId,
-          sectionNameSnapshot: progress.name,
-          position: progress.position,
-          plannedDuration: progress.plannedDuration,
-          activeDuration: progress.activeAt(_now),
-          pausedDuration: progress.pausedAt(_now),
-          status: _sectionStatus(progress),
-        ),
-    ];
+    final session = _trimToPlan! ? finished.trimmedToPlan() : finished;
 
     // ONE transaction, replacing the run write plus one awaited statement per
     // rating and per detail. That pattern cost a commit each on the path the
     // user waits on, and a crash between them left attempts without their
     // ratings.
-    await _history.persistCompletedSession(
-      CompletedSession(
-        run: run,
-        sectionRuns: sectionRuns,
-        attempts: _attempts,
-        assessments: [
-          for (final entry in _outcomes.entries)
-            AttemptAssessment(
-              id: _uuid.v4(),
-              exerciseAttemptId: entry.key,
-              outcome: entry.value,
-              qualityScore: _qualityScores[entry.key],
-              fatigueRating: _fatigueRatings[entry.key],
-              lifecycle: Lifecycle.initial(endedAtUtc),
-            ),
-          // An attempt rated only for quality still deserves saving, even
-          // though it carries no outcome.
-          for (final entry in _qualityScores.entries)
-            if (!_outcomes.containsKey(entry.key))
-              AttemptAssessment(
-                id: _uuid.v4(),
-                exerciseAttemptId: entry.key,
-                outcome: AttemptOutcome.unrated,
-                qualityScore: entry.value,
-                fatigueRating: _fatigueRatings[entry.key],
-                lifecycle: Lifecycle.initial(endedAtUtc),
-              ),
-        ],
-        details: [
-          for (final entry in _details.entries)
-            PracticeDetail(
-              id: _uuid.v4(),
-              exerciseAttemptId: entry.key,
-              text: entry.value,
-              lifecycle: Lifecycle.initial(endedAtUtc),
-            ),
-        ],
-      ),
-    );
+    await _history.persistCompletedSession(session);
+    _summary = PracticeSummary.of(session);
   }
-
-  SessionCompletionStatus _completionStatus() {
-    final visited = _state.sections
-        .where((section) => section.activeAt(_now) > Duration.zero)
-        .length;
-    if (visited == 0) return SessionCompletionStatus.abandoned;
-    return visited == _state.sections.length
-        ? SessionCompletionStatus.completed
-        : SessionCompletionStatus.partial;
-  }
-
-  SectionRunStatus _sectionStatus(SectionProgress progress) {
-    final active = progress.activeAt(_now);
-    if (active == Duration.zero) return SectionRunStatus.skipped;
-    return active >= progress.plannedDuration
-        ? SectionRunStatus.completed
-        : SectionRunStatus.partial;
-  }
-
-  PracticeSummary _buildSummary() => PracticeSummary(
-        routineName: plan.routineName,
-        activeDuration: _state.activeAt(_now),
-        pausedDuration: _state.pausedAt(_now),
-        sectionsVisited: _state.sections
-            .where((section) => section.activeAt(_now) > Duration.zero)
-            .length,
-        sectionCount: _state.sections.length,
-        attemptCount: _attempts.length,
-      );
 
   @override
   void dispose() {

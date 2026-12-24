@@ -1,0 +1,3 @@
+- Exercio ya habla 15 idiomas, con diseño de derecha a izquierda para árabe y persa.
+- Sigue el idioma de tu teléfono. Para elegir otro, abre Ajustes > Idioma.
+- La búsqueda de temas funciona en tu idioma y en inglés.

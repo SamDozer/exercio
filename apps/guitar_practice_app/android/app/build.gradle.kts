@@ -52,6 +52,27 @@ android {
         includeInApk = false
     }
 
+    // Built for one processor type, an APK must hold only that one's libraries.
+    // Flutter leaves out its own for the others, but plugins still bring
+    // theirs, and Android then picks a folder that has no Flutter in it: the
+    // app would install and crash on opening.
+    packaging {
+        val abis = mapOf(
+            "android-arm" to "armeabi-v7a",
+            "android-arm64" to "arm64-v8a",
+            "android-x64" to "x86_64",
+        )
+        val targets = (findProperty("target-platform") as String?)
+            ?.split(",")
+            ?.mapNotNull { abis[it] }
+            .orEmpty()
+        if (targets.isNotEmpty()) {
+            (abis.values - targets.toSet()).forEach {
+                jniLibs.excludes += "lib/$it/**"
+            }
+        }
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

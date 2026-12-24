@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../theme/practice_theme.dart';
 import '../../../theme/theme_adapter.dart';
+import 'discard_guard.dart';
 
 /// Shared building blocks for the routine screens.
 ///
@@ -35,7 +37,9 @@ class PrimaryActionButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: Container(
-          height: v.ergonomics.primaryControlHeight,
+          // At least this tall: large text wraps instead of overflowing.
+          constraints:
+              BoxConstraints(minHeight: v.ergonomics.primaryControlHeight),
           decoration: BoxDecoration(
             color: style.background,
             borderRadius: BorderRadius.circular(style.radius),
@@ -44,7 +48,6 @@ class PrimaryActionButton extends StatelessWidget {
               width: style.borderWidth,
             ),
           ),
-          alignment: Alignment.center,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -52,10 +55,13 @@ class PrimaryActionButton extends StatelessWidget {
                 Icon(icon, color: style.foreground, size: 22),
                 SizedBox(width: v.spacing.sm),
               ],
-              Text(
-                label,
-                style: v.typography.labelLarge.copyWith(
-                  color: style.foreground,
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: v.typography.labelLarge.copyWith(
+                    color: style.foreground,
+                  ),
                 ),
               ),
             ],
@@ -147,15 +153,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Formats a duration the way a musician reads it.
-String formatDuration(Duration duration) {
-  final minutes = duration.inMinutes;
-  if (minutes < 60) return '$minutes min';
-  final hours = minutes ~/ 60;
-  final remainder = minutes % 60;
-  return remainder == 0 ? '${hours}h' : '${hours}h ${remainder}m';
-}
-
 /// A single-field prompt, used for names and durations.
 ///
 /// Returns the entered text, or null if cancelled.
@@ -166,58 +163,109 @@ Future<String?> promptForText(
   String initialValue = '',
   String? Function(String?)? validator,
   TextInputType? keyboardType,
-  String confirmLabel = 'Save',
+  String? confirmLabel,
 }) {
-  final controller = TextEditingController(text: initialValue);
-  final formKey = GlobalKey<FormState>();
-
   return showDialog<String>(
     context: context,
-    builder: (dialogContext) {
-      final v = dialogContext.practiceTheme.visual;
+    builder: (_) => _TextPrompt(
+      title: title,
+      label: label,
+      initialValue: initialValue,
+      validator: validator,
+      keyboardType: keyboardType,
+      confirmLabel: confirmLabel ?? context.l10n.save,
+    ),
+  );
+}
 
-      return AlertDialog(
+class _TextPrompt extends StatefulWidget {
+  const _TextPrompt({
+    required this.title,
+    required this.label,
+    required this.initialValue,
+    required this.validator,
+    required this.keyboardType,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String label;
+  final String initialValue;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
+  final String confirmLabel;
+
+  @override
+  State<_TextPrompt> createState() => _TextPromptState();
+}
+
+class _TextPromptState extends State<_TextPrompt> {
+  final _formKey = GlobalKey<FormState>();
+  late final _text = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return ListenableBuilder(
+      listenable: _text,
+      builder: (context, child) => DiscardGuard(
+        dirty: _text.text != widget.initialValue,
+        title: context.l10n.discardTyped,
+        child: child!,
+      ),
+      child: AlertDialog(
         backgroundColor: v.components.dialog.background,
-        title: Text(title, style: v.typography.headingSmall),
+        title: Text(widget.title, style: v.typography.headingSmall),
         content: Form(
-          key: formKey,
+          key: _formKey,
           child: TextFormField(
-            controller: controller,
+            controller: _text,
             autofocus: true,
-            keyboardType: keyboardType,
+            keyboardType: widget.keyboardType,
             style: v.typography.bodyLarge,
             decoration: InputDecoration(
-              labelText: label,
+              labelText: widget.label,
               labelStyle: v.typography.labelMedium,
             ),
-            validator: validator,
+            validator: (value) {
+              final problem = widget.validator?.call(value);
+              return problem == null ? null : context.l10n.term(problem);
+            },
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: v.typography.labelMedium),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(context.l10n.cancel, style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.of(dialogContext).pop(controller.text.trim());
+              if (_formKey.currentState?.validate() ?? false) {
+                Navigator.of(context).pop(_text.text.trim());
               }
             },
-            child: Text(confirmLabel, style: v.typography.labelLarge),
+            child: Text(widget.confirmLabel, style: v.typography.labelLarge),
           ),
         ],
-      );
-    },
-  );
+      ),
+    );
+  }
 }
 
 /// Confirms a destructive action.
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
-  required String message,
-  String confirmLabel = 'Delete',
+  String? message,
+  String? confirmLabel,
+  String? cancelLabel,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -227,16 +275,20 @@ Future<bool> confirmDestructive(
       return AlertDialog(
         backgroundColor: v.components.dialog.background,
         title: Text(title, style: v.typography.headingSmall),
-        content: Text(message, style: v.typography.bodyMedium),
+        content: message == null
+            ? null
+            : Text(message, style: v.typography.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Cancel', style: v.typography.labelMedium),
+            child: Text(
+              cancelLabel ?? dialogContext.l10n.cancel,
+              style: v.typography.labelMedium),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              confirmLabel,
+              confirmLabel ?? dialogContext.l10n.delete,
               style: v.typography.labelLarge.copyWith(
                 color: v.colors.failure,
               ),

@@ -75,7 +75,12 @@ class DriftContentRepository implements ContentRepository {
           ..where((t) =>
               t.sessionTemplateId.equals(sessionTemplateId) &
               t.deletedAtUtc.isNull())
-          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.position),
+            // Older versions could store the same position twice.
+            (t) => OrderingTerm.asc(t.createdAtUtc),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
         .get();
     return rows.map(_toSection).toList();
   }
@@ -237,7 +242,12 @@ class DriftContentRepository implements ContentRepository {
           ..where((t) =>
               t.sectionTemplateId.equals(sectionTemplateId) &
               t.deletedAtUtc.isNull())
-          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.position),
+            // Older versions could store the same position twice.
+            (t) => OrderingTerm.asc(t.createdAtUtc),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
         .get();
     return rows.map(_toSlot).toList();
   }

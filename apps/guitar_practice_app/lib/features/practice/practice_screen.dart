@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../runtime/screen_wake.dart';
 import '../../theme/theme_adapter.dart';
 import '../../theme/tokens/component_tokens.dart';
 import '../../theme/widgets/themed_progress.dart';
 import '../routines/widgets/routine_widgets.dart';
+import 'long_run_dialog.dart';
 import 'practice_plan.dart';
 import 'practice_session_controller.dart';
 import 'session_summary_screen.dart';
@@ -39,10 +41,15 @@ class PracticeScreen extends StatefulWidget {
 class _PracticeScreenState extends State<PracticeScreen> {
   PracticeSessionController get _controller => widget.controller;
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _controller.startSession();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(_controller.saveProgress()),
+    );
     // Acquired here and released in dispose, so the wake request cannot
     // outlive the screen that needs it — not while editing, not in history,
     // and not after the summary.
@@ -51,6 +58,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     // Unconditional: releasing something never acquired is a no-op, and that
     // is cheaper than trusting a flag to still be true.
     widget.screenWake.release();
@@ -61,8 +69,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
     super.dispose();
   }
 
-  Future<void> _end() async {
-    await _controller.endSession();
+  Future<void> _end({bool trimToPlan = false}) async {
+    await _controller.endSession(trimToPlan: trimToPlan);
 
     // Best-effort and never blocking the summary: the display returning to
     // normal is not worth trapping the user on a finished session for.
@@ -114,12 +122,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Future<void> _runConfirmEnd() async {
+    final long = await _controller.longSections();
+    if (!mounted) return;
+    if (long.isNotEmpty) {
+      // One question, not two: choosing a time is also the confirmation.
+      final choice = await askAboutLongRun(context, long);
+      if (choice == null || !mounted) return;
+      return _end(trimToPlan: choice == LongRunChoice.planned);
+    }
+
     final confirmed = await confirmDestructive(
       context,
-      title: 'End this session?',
-      message: 'Everything practised so far is saved to history. '
-          'The session cannot be resumed.',
-      confirmLabel: 'End session',
+      title: context.l10n.endSessionTitle,
+      message: context.l10n.endSessionDetail,
+      confirmLabel: context.l10n.endSession,
     );
     if (!confirmed || !mounted) return;
     await _end();
@@ -155,11 +171,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         _SectionStrip(controller: _controller, view: view),
                         SizedBox(height: v.spacing.md),
                         _TimerArea(controller: _controller),
+                        if (_controller.isBreakDue && !view.isEnding)
+                          const _BreakNote(),
                         SizedBox(height: v.spacing.lg),
                         if (view.endFailed)
                           _EndFailedNote(
-                            message: _controller.endFailure ??
-                                "This session couldn't be saved.",
+                            message: switch (_controller.endFailure) {
+                              final failure? => context.l10n.term(failure),
+                              null => context.l10n.sessionNotSaved,
+                            },
                             onRetry: _retryEnd,
                           )
                         else if (view.isFinishing)
@@ -222,12 +242,36 @@ class _Header extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(top: v.spacing.xs),
             child: Text(
-              'PAUSED',
+              context.l10n.pausedBig,
               key: const Key('practice.paused'),
               style: v.typography.labelLarge.copyWith(color: v.colors.warning),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One quiet line. The timer keeps running and nothing waits for an answer.
+class _BreakNote extends StatelessWidget {
+  const _BreakNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Padding(
+      padding: EdgeInsets.only(top: v.spacing.md),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          context.l10n.breakNote,
+          key: const Key('practice.break'),
+          textAlign: TextAlign.center,
+          style: v.typography.bodyMedium
+              .copyWith(color: v.colors.textSecondary),
+        ),
+      ),
     );
   }
 }
@@ -367,7 +411,7 @@ class _SectionTimer extends StatelessWidget {
         children: [
           Semantics(
             container: true,
-            label: 'Section time ${spokenClock(view.sectionElapsed)}',
+            label: context.l10n.sectionTimeSpoken(context.l10n.spokenClock(view.sectionElapsed)),
             excludeSemantics: true,
             child: FittedBox(
               child: Text(
@@ -390,9 +434,8 @@ class _SectionTimer extends StatelessWidget {
           Text(
             over
                 // The target is behind you; say by how much and carry on.
-                ? '+${formatClock(view.sectionOverrun)} over '
-                    '${formatDuration(view.sectionPlanned)} target'
-                : '${formatDuration(view.sectionPlanned)} target',
+                ? context.l10n.overTarget(formatClock(view.sectionOverrun), context.l10n.duration(view.sectionPlanned))
+                : context.l10n.ofTarget(context.l10n.duration(view.sectionPlanned)),
             key: const Key('practice.sectionTarget'),
             style: v.typography.labelMedium.copyWith(
               color: over ? v.colors.warning : t.secondaryColor,
@@ -417,9 +460,9 @@ class _FocusLine extends StatelessWidget {
     final parts = <String>[
       formatClock(view.focusElapsed),
       if (view.metronomeEnabled)
-        '${view.metronomeBpm} BPM'
+        context.l10n.bpmValue(view.metronomeBpm)
       else if (focus.stagedBpm != null)
-        '${focus.stagedBpm} BPM',
+        context.l10n.bpmValue(focus.stagedBpm!),
       if (focus.tuningLabel != null) focus.tuningLabel!,
     ];
 
@@ -429,7 +472,9 @@ class _FocusLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${focus.selectedExerciseName ?? 'Focus'} focus',
+            context.l10n.focusNamed(
+              focus.selectedExerciseName ?? context.l10n.focus,
+            ),
             key: const Key('practice.focusLabel'),
             style: v.typography.labelMedium,
           ),
@@ -462,8 +507,8 @@ class _SessionProgress extends StatelessWidget {
             // A container, or the annotation merges into an ancestor and never
             // becomes a node of its own.
             container: true,
-            label: 'Session progress',
-            value: '${(view.sessionProgress * 100).round()} percent',
+            label: context.l10n.sessionProgress,
+            value: context.l10n.percentSpoken((view.sessionProgress * 100).round()),
             child: ThemedProgress(
               key: const Key('practice.sessionProgress'),
               value: view.sessionProgress,
@@ -472,24 +517,26 @@ class _SessionProgress extends StatelessWidget {
             ),
           ),
           SizedBox(height: v.spacing.xs),
-          Row(
-            children: [
-              Text(
-                'Section ${view.sectionIndex + 1} of ${view.sectionCount}',
-                style: v.typography.bodySmall,
-              ),
-              if (view.nextSectionName != null) ...[
-                const Spacer(),
-                Flexible(
-                  child: Text(
-                    'Next: ${view.nextSectionName}',
-                    textAlign: TextAlign.end,
+          SizedBox(
+            width: double.infinity,
+            // The next section drops to its own line when both don't fit.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: v.spacing.sm,
+              children: [
+                Text(
+                  context.l10n.sectionOf(view.sectionIndex + 1, view.sectionCount),
+                  style: v.typography.bodySmall,
+                ),
+                if (view.nextSectionName != null)
+                  Text(
+                    context.l10n.nextNamed(view.nextSectionName!),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: v.typography.bodySmall,
                   ),
-                ),
               ],
-            ],
+            ),
           ),
         ],
       ),
@@ -533,7 +580,7 @@ class _EndFailedNote extends StatelessWidget {
           ),
           SizedBox(height: v.spacing.sm),
           Text(
-            'Nothing was lost — your practice is still here. Try again.',
+            context.l10n.nothingLost,
             style: v.typography.bodySmall,
           ),
           SizedBox(height: v.spacing.sm),
@@ -544,7 +591,7 @@ class _EndFailedNote extends StatelessWidget {
               key: const Key('practice.retryEnd'),
               onPressed: onRetry,
               child: Text(
-                'Retry ending session',
+                context.l10n.retryEnding,
                 style: v.typography.labelLarge.copyWith(color: v.colors.accent),
               ),
             ),
@@ -581,7 +628,7 @@ class _FinishingNote extends StatelessWidget {
           SizedBox(width: v.spacing.md),
           Expanded(
             child: Text(
-              'Finishing session…',
+              context.l10n.finishingSession,
               style: v.typography.bodyLarge,
             ),
           ),
@@ -602,7 +649,7 @@ class _SimpleModeNote extends StatelessWidget {
       padding: EdgeInsets.all(v.spacing.md),
       decoration: v.components.card.toDecoration(),
       child: Text(
-        'Just play. Use Next when you are ready to move on.',
+        context.l10n.justPlay,
         style: v.typography.bodyMedium,
       ),
     );
@@ -623,7 +670,7 @@ class _ExercisePanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Exercises', style: v.typography.headingSmall),
+        Text(context.l10n.exercises, style: v.typography.headingSmall),
         SizedBox(height: v.spacing.sm),
         for (final exercise in view.exercises)
           Padding(
@@ -657,7 +704,7 @@ class _ExercisePanel extends StatelessWidget {
           SizedBox(height: v.spacing.md),
           PrimaryActionButton(
             key: const Key('practice.startFocus'),
-            label: 'Start Focus',
+            label: context.l10n.startFocus,
             icon: Icons.play_arrow,
             onPressed: view.canStartFocus ? controller.startFocus : null,
           ),
@@ -686,9 +733,9 @@ class _ExerciseRow extends StatelessWidget {
         selected ? v.components.selectedExerciseRow : v.components.exerciseRow;
 
     final details = <String>[
-      if (exercise.config.bpm != null) '${exercise.config.bpm} BPM',
+      if (exercise.config.bpm != null) context.l10n.bpmValue(exercise.config.bpm!),
       if (exercise.config.focusTargetDuration != null)
-        formatDuration(exercise.config.focusTargetDuration!),
+        context.l10n.duration(exercise.config.focusTargetDuration!),
       if (exercise.config.tuningLabel != null) exercise.config.tuningLabel!,
     ];
 
@@ -696,7 +743,7 @@ class _ExerciseRow extends StatelessWidget {
       button: true,
       selected: selected,
       // Says what the tap will do, which is the part that was invisible.
-      label: selected ? '${exercise.name}, selected' : exercise.name,
+      label: selected ? context.l10n.selectedNamed(exercise.name) : exercise.name,
       child: InkWell(
         onTap: onTap,
         child: AnimatedContainer(
@@ -741,12 +788,10 @@ class _ProgressionNote extends StatelessWidget {
     final p = progression;
 
     final text = p.atTarget
-        ? 'Target reached — ${p.currentBpm} BPM'
+        ? context.l10n.targetReached(p.currentBpm)
         : p.readyToAdvance
-            ? '${p.consecutiveClean}/${p.cleanAttemptsRequired} clean at '
-                '${p.currentBpm} · next ${p.recommendedNextBpm} BPM'
-            : '${p.consecutiveClean}/${p.cleanAttemptsRequired} clean at '
-                '${p.currentBpm} BPM';
+            ? context.l10n.cleanNext(p.consecutiveClean, p.cleanAttemptsRequired, p.currentBpm, p.recommendedNextBpm)
+            : context.l10n.cleanAt(p.consecutiveClean, p.cleanAttemptsRequired, p.currentBpm);
 
     return Padding(
       padding: EdgeInsets.only(bottom: v.spacing.sm),
@@ -772,20 +817,21 @@ class _StagedBpmRow extends StatelessWidget {
     if (bpm == null) return const SizedBox.shrink();
 
     return Row(
+      textDirection: TextDirection.ltr,
       children: [
-        Text('BPM', style: v.typography.labelMedium),
+        Text(context.l10n.bpm, style: v.typography.labelMedium),
         SizedBox(width: v.spacing.md),
         _StepButton(
           key: const Key('practice.bpmDown'),
           icon: Icons.remove,
-          semanticLabel: 'Decrease exercise tempo',
+          semanticLabel: context.l10n.tempoDown,
           onPressed: () => controller.setStagedBpm(bpm - 1),
         ),
         Expanded(
           child: Semantics(
             container: true,
-            label: 'Exercise tempo',
-            value: '$bpm beats per minute',
+            label: context.l10n.exerciseTempo,
+            value: context.l10n.bpmSpoken(bpm),
             excludeSemantics: true,
             child: Text(
               '$bpm',
@@ -798,7 +844,7 @@ class _StagedBpmRow extends StatelessWidget {
         _StepButton(
           key: const Key('practice.bpmUp'),
           icon: Icons.add,
-          semanticLabel: 'Increase exercise tempo',
+          semanticLabel: context.l10n.tempoUp,
           onPressed: () => controller.setStagedBpm(bpm + 1),
         ),
       ],
@@ -866,14 +912,14 @@ class _FocusPanel extends StatelessWidget {
           if (target != null) ...[
             SizedBox(height: v.spacing.xs),
             Text(
-              'target ${formatDuration(target)}',
+              context.l10n.targetTime(context.l10n.duration(target)),
               style: v.typography.bodySmall,
             ),
           ],
           SizedBox(height: v.spacing.md),
           PrimaryActionButton(
             key: const Key('practice.finishFocus'),
-            label: 'Finish Focus',
+            label: context.l10n.finishFocus,
             icon: Icons.stop,
             onPressed: onFinish,
           ),
@@ -968,22 +1014,22 @@ class _RatingPromptState extends State<_RatingPrompt> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('How did that go?', style: v.typography.labelLarge),
+          Text(context.l10n.howDidThatGo, style: v.typography.labelLarge),
           SizedBox(height: v.spacing.sm),
           // Two by two rather than four across: four labels on a narrow phone
           // leaves each one too cramped to read or to hit reliably.
           IntrinsicHeight(
             child: row([
-              option('Clean', states.clean, AttemptOutcome.clean),
-              option('Shaky', states.shaky, AttemptOutcome.shaky),
+              option(context.l10n.clean, states.clean, AttemptOutcome.clean),
+              option(context.l10n.shaky, states.shaky, AttemptOutcome.shaky),
             ]),
           ),
           SizedBox(height: v.spacing.sm),
           IntrinsicHeight(
             child: row([
-              option('Failed', states.failed, AttemptOutcome.failed),
+              option(context.l10n.failed, states.failed, AttemptOutcome.failed),
               // Skipping stores nothing, which is exactly what unrated means.
-              option('Skip', states.unrated, AttemptOutcome.unrated),
+              option(context.l10n.skip, states.unrated, AttemptOutcome.unrated),
             ]),
           ),
           // Optional, never mandatory, and never a sequence of dialogs: one
@@ -992,14 +1038,14 @@ class _RatingPromptState extends State<_RatingPrompt> {
           if (controller.fields.qualityScore)
             _RatingScale(
               key: const Key('practice.quality'),
-              label: 'Quality',
+              label: context.l10n.quality,
               value: _quality,
               onChanged: (value) => setState(() => _quality = value),
             ),
           if (controller.fields.fatigueRating)
             _RatingScale(
               key: const Key('practice.fatigue'),
-              label: 'Fatigue',
+              label: context.l10n.fatigue,
               value: _fatigue,
               onChanged: (value) => setState(() => _fatigue = value),
             ),
@@ -1045,7 +1091,7 @@ class _RatingScale extends StatelessWidget {
                   onTap: () => onChanged(value == i ? null : i),
                   child: Container(
                     height: v.ergonomics.minTouchTarget,
-                    margin: EdgeInsets.only(left: v.spacing.xs),
+                    margin: EdgeInsetsDirectional.only(start: v.spacing.xs),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: value == i
@@ -1096,12 +1142,15 @@ class _Transport extends StatelessWidget {
       padding: EdgeInsets.all(v.spacing.md),
       child: Column(
         children: [
+          // Previous, pause and next keep their places in every language, as on
+          // any player.
           Row(
+            textDirection: TextDirection.ltr,
             children: [
               Expanded(
                 child: _TransportButton(
                   key: const Key('practice.previous'),
-                  label: 'Previous',
+                  label: context.l10n.previous,
                   icon: Icons.skip_previous,
                   // Literally null at the first section, so there is nothing
                   // for a rapid tap to reach.
@@ -1112,7 +1161,7 @@ class _Transport extends StatelessWidget {
               Expanded(
                 child: _TransportButton(
                   key: const Key('practice.pause'),
-                  label: view.isPaused ? 'Resume' : 'Pause',
+                  label: view.isPaused ? context.l10n.resume : context.l10n.pause,
                   icon: view.isPaused ? Icons.play_arrow : Icons.pause,
                   onPressed: (view.isPaused ? view.canResume : view.canPause)
                       ? onTogglePause
@@ -1123,7 +1172,7 @@ class _Transport extends StatelessWidget {
               Expanded(
                 child: _TransportButton(
                   key: const Key('practice.next'),
-                  label: 'Next',
+                  label: context.l10n.next,
                   icon: Icons.skip_next,
                   onPressed: view.canGoNext ? onNext : null,
                 ),
@@ -1144,8 +1193,8 @@ class _Transport extends StatelessWidget {
               onPressed: view.canEnd ? onEnd : null,
               child: Text(
                 view.isFinishing
-                    ? 'Finishing…'
-                    : (view.endFailed ? 'Retry end session' : 'End session'),
+                    ? context.l10n.finishing
+                    : (view.endFailed ? context.l10n.retryEnd : context.l10n.endSession),
                 style: v.typography.labelLarge.copyWith(
                   color: v.colors.textSecondary,
                 ),
@@ -1189,7 +1238,11 @@ class _TransportButton extends StatelessWidget {
           // difference unmistakable rather than a subtle tint.
           opacity: enabled ? 1 : 0.4,
           child: Container(
-            height: v.ergonomics.primaryControlHeight,
+            // At least this tall: large text needs more room.
+            constraints: BoxConstraints(
+              minHeight: v.ergonomics.primaryControlHeight,
+            ),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: style.background,
               borderRadius: BorderRadius.circular(style.radius),
@@ -1199,13 +1252,16 @@ class _TransportButton extends StatelessWidget {
               ),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, color: style.foreground, size: 22),
-                Text(
-                  label,
-                  style:
-                      v.typography.labelMedium.copyWith(color: style.foreground),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: v.typography.labelMedium
+                        .copyWith(color: style.foreground),
+                  ),
                 ),
               ],
             ),
@@ -1214,22 +1270,6 @@ class _TransportButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same time a screen reader can actually say.
-///
-/// "12:34" is announced as ambiguous digits; "12 minutes 34 seconds" is not.
-String spokenClock(Duration duration) {
-  final total = duration.isNegative ? Duration.zero : duration;
-  final hours = total.inHours;
-  final minutes = total.inMinutes.remainder(60);
-  final seconds = total.inSeconds.remainder(60);
-
-  return [
-    if (hours > 0) '$hours hour${hours == 1 ? '' : 's'}',
-    if (minutes > 0) '$minutes minute${minutes == 1 ? '' : 's'}',
-    '$seconds second${seconds == 1 ? '' : 's'}',
-  ].join(' ');
 }
 
 /// mm:ss, or h:mm:ss past an hour.

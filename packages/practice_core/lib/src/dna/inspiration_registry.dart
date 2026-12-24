@@ -1,5 +1,8 @@
 import 'package:meta/meta.dart';
 
+import 'inspirations_classic.dart';
+import 'inspirations_fusion.dart';
+
 /// Shorthand for the catalog category ids the weights refer to.
 ///
 /// Local constants rather than magic strings scattered through the data, and
@@ -46,6 +49,19 @@ class InspirationTrait {
   final List<String> topicAffinities;
 }
 
+/// Headings for a list too long to read as one.
+enum InspirationGroup {
+  bluesAndRoots('Blues and roots'),
+  rockAndMetal('Rock and metal'),
+  acousticAndFlamenco('Acoustic and flamenco'),
+  jazzFunkAndArabic('Jazz, funk and Arabic'),
+  jazzFusion('Jazz fusion'),
+  modern('Modern');
+
+  const InspirationGroup(this.label);
+  final String label;
+}
+
 /// A guitarist offered as a starting point.
 ///
 /// **Recommendation presets, not measurements.** These weights exist to
@@ -56,12 +72,16 @@ class InspirationProfile {
   const InspirationProfile({
     required this.id,
     required this.displayName,
+    required this.group,
     required this.categoryWeights,
     required this.traits,
   });
 
   final String id;
   final String displayName;
+
+  /// Where they sit in the list. Nothing is computed from it.
+  final InspirationGroup group;
 
   /// Category id → 0.0..1.0.
   final Map<String, double> categoryWeights;
@@ -155,6 +175,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:joe-satriani',
       displayName: 'Joe Satriani',
+      group: InspirationGroup.rockAndMetal,
       categoryWeights: {
         Cat.legato: 0.8,
         Cat.picking: 0.7,
@@ -210,6 +231,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:steve-vai',
       displayName: 'Steve Vai',
+      group: InspirationGroup.rockAndMetal,
       categoryWeights: {
         Cat.technique: 0.9,
         Cat.creativity: 0.8,
@@ -262,6 +284,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:guthrie-govan',
       displayName: 'Guthrie Govan',
+      group: InspirationGroup.jazzFusion,
       categoryWeights: {
         Cat.legato: 0.8,
         Cat.improvisation: 0.9,
@@ -320,11 +343,18 @@ abstract final class InspirationRegistry {
           categoryWeights: {Cat.creativity: 0.9, Cat.improvisation: 0.6},
           topicAffinities: ['topic:creativity:random-notes-challenge'],
         ),
+        InspirationTrait(
+          id: 'trait:govan:playing-by-ear',
+          displayName: 'Playing by Ear',
+          categoryWeights: {Cat.ear: 0.9, Cat.musicianship: 0.4},
+          topicAffinities: ['topic:ear-training:transcription'],
+        ),
       ],
     ),
     const InspirationProfile(
       id: 'inspiration:tom-quayle',
       displayName: 'Tom Quayle',
+      group: InspirationGroup.jazzFusion,
       categoryWeights: {
         Cat.legato: 0.9,
         Cat.improvisation: 0.8,
@@ -379,11 +409,18 @@ abstract final class InspirationRegistry {
           categoryWeights: {Cat.picking: 0.9},
           topicAffinities: ['topic:picking:economy-picking'],
         ),
+        InspirationTrait(
+          id: 'trait:quayle:time-feel',
+          displayName: 'Time Feel',
+          categoryWeights: {Cat.rhythm: 0.9, Cat.musicianship: 0.5},
+          topicAffinities: ['topic:musicianship:timing'],
+        ),
       ],
     ),
     const InspirationProfile(
       id: 'inspiration:rick-graham',
       displayName: 'Rick Graham',
+      group: InspirationGroup.modern,
       categoryWeights: {
         Cat.technique: 0.9,
         Cat.vocabulary: 0.7,
@@ -426,6 +463,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:pat-metheny',
       displayName: 'Pat Metheny',
+      group: InspirationGroup.jazzFunkAndArabic,
       categoryWeights: {
         Cat.improvisation: 0.9,
         Cat.chords: 0.8,
@@ -478,6 +516,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:plini',
       displayName: 'Plini',
+      group: InspirationGroup.modern,
       categoryWeights: {
         Cat.rhythm: 0.8,
         Cat.theory: 0.7,
@@ -529,6 +568,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:mateus-asato',
       displayName: 'Mateus Asato',
+      group: InspirationGroup.modern,
       categoryWeights: {
         Cat.chords: 0.8,
         Cat.musicianship: 0.9,
@@ -576,6 +616,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:eric-johnson',
       displayName: 'Eric Johnson',
+      group: InspirationGroup.rockAndMetal,
       categoryWeights: {
         Cat.picking: 0.8,
         Cat.musicianship: 0.9,
@@ -623,6 +664,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:john-petrucci',
       displayName: 'John Petrucci',
+      group: InspirationGroup.rockAndMetal,
       categoryWeights: {
         Cat.picking: 0.9,
         Cat.speed: 0.8,
@@ -668,6 +710,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:allan-holdsworth',
       displayName: 'Allan Holdsworth',
+      group: InspirationGroup.jazzFusion,
       categoryWeights: {
         Cat.legato: 0.9,
         Cat.theory: 0.9,
@@ -713,11 +756,20 @@ abstract final class InspirationRegistry {
           categoryWeights: {Cat.improvisation: 0.8, Cat.theory: 0.6},
           topicAffinities: ['topic:improvisation:outside-playing'],
         ),
+        InspirationTrait(
+          id: 'trait:holdsworth:four-notes-per-string',
+          displayName: 'Four Notes Per String',
+          categoryWeights: {Cat.fretboard: 0.9, Cat.legato: 0.4},
+          topicAffinities: [
+            'topic:fretboard-knowledge:four-notes-per-string',
+          ],
+        ),
       ],
     ),
     const InspirationProfile(
       id: 'inspiration:tosin-abasi',
       displayName: 'Tosin Abasi',
+      group: InspirationGroup.modern,
       categoryWeights: {
         Cat.rhythm: 0.9,
         Cat.technique: 0.9,
@@ -768,6 +820,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:andy-timmons',
       displayName: 'Andy Timmons',
+      group: InspirationGroup.rockAndMetal,
       categoryWeights: {
         Cat.musicianship: 0.9,
         Cat.improvisation: 0.7,
@@ -815,6 +868,7 @@ abstract final class InspirationRegistry {
     const InspirationProfile(
       id: 'inspiration:polyphia',
       displayName: 'Polyphia',
+      group: InspirationGroup.modern,
       categoryWeights: {
         Cat.technique: 0.9,
         Cat.rhythm: 0.8,
@@ -859,6 +913,8 @@ abstract final class InspirationRegistry {
         ),
       ],
     ),
+    ...classicInspirations,
+    ...fusionInspirations,
   ];
 
   static final Map<String, InspirationProfile> _byId = {
@@ -873,12 +929,43 @@ abstract final class InspirationRegistry {
       id == null ? null : _byId[id];
 
   static List<InspirationProfile> search(String query) {
-    final needle = query.trim().toLowerCase();
+    final needle = normaliseName(query);
     if (needle.isEmpty) return all;
     return [
       for (final profile in all)
-        if (profile.displayName.toLowerCase().contains(needle)) profile,
+        if (normaliseName(profile.displayName).contains(needle)) profile,
     ];
+  }
+
+  /// The one guitarist a typed name can only mean, or null.
+  ///
+  /// Whole words only, so "Al" is not taken for Allan Holdsworth.
+  static InspirationProfile? matchTyped(String typed) {
+    final needle = normaliseName(typed);
+    if (needle.isEmpty) return null;
+    InspirationProfile? found;
+    for (final profile in all) {
+      final name = normaliseName(profile.displayName);
+      if (name == needle) return profile;
+      if (!' $name '.contains(' $needle ')) continue;
+      if (found != null) return null;
+      found = profile;
+    }
+    return found;
+  }
+
+  /// Lower case, single spaces, no dots and no Latin accents, so "bb king" and
+  /// "paco de lucia" find who they mean.
+  static String normaliseName(String name) {
+    const from = 'áàâäãåéèêëíìîïóòôöõúùûüñçý';
+    const to = 'aaaaaaeeeeiiiiooooouuuuncy';
+    final out = StringBuffer();
+    for (final char in name.toLowerCase().split('')) {
+      if (char == '.') continue;
+      final index = from.indexOf(char);
+      out.write(index < 0 ? char : to[index]);
+    }
+    return out.toString().trim().replaceAll(RegExp(r'\s+'), ' ');
   }
 
   /// The traits offered for a selection — authored ones, or the general set.

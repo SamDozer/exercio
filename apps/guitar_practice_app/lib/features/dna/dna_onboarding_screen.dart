@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import 'dna_answers.dart';
 import 'widgets/dna_choice.dart';
 
-/// The eight questions.
+/// The questions, about one per screen.
 ///
-/// One question per screen, answers preserved when moving back, and no step is
-/// skippable except the two that are genuinely optional. The whole flow is
+/// Answers are preserved when moving back, and only the ones a routine can do
+/// without may be skipped. The whole flow is
 /// abandonable at any point: closing it saves nothing.
 class DnaOnboardingScreen extends StatefulWidget {
   const DnaOnboardingScreen({this.initial, super.key});
@@ -24,17 +25,17 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
   late final DnaAnswers _answers = widget.initial ?? DnaAnswers();
   int _step = 0;
 
-  static const int _stepCount = 8;
+  static const int _stepCount = 10;
 
   /// Whether the current step has the answer it needs to move on.
   ///
-  /// Inspirations and styles are optional: a player with no guitar hero still
-  /// deserves a routine.
+  /// The rest are optional: a player with no guitar hero still deserves a
+  /// routine.
   bool get _canAdvance => switch (_step) {
         0 => _answers.mission != null,
-        4 => _answers.experience != null,
-        5 => _answers.weakness != null,
-        7 => _answers.dreamSkill != null,
+        5 => _answers.experience != null,
+        7 => _answers.weakness != null,
+        9 => _answers.dreamSkill != null,
         _ => true,
       };
 
@@ -73,19 +74,20 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
             key: const Key('dna.back'),
             icon: const Icon(Icons.arrow_back),
             onPressed: _back,
-            tooltip: _step == 0 ? 'Cancel' : 'Back',
+            tooltip: _step == 0 ? context.l10n.cancel : context.l10n.back,
           ),
           title: Text('Guitar DNA', style: v.typography.headingMedium),
           actions: [
             Padding(
-              padding: EdgeInsets.only(right: v.spacing.md),
+              padding: EdgeInsetsDirectional.only(end: v.spacing.md),
               child: Center(
                 child: Semantics(
-                  label: 'Question ${_step + 1} of $_stepCount',
+                  label: context.l10n.questionOf(_step + 1, _stepCount),
                   excludeSemantics: true,
                   container: true,
                   child: Text(
                     '${_step + 1} / $_stepCount',
+                    textDirection: TextDirection.ltr,
                     style: v.typography.labelMedium
                         .copyWith(color: v.colors.textSecondary),
                   ),
@@ -124,12 +126,14 @@ class _DnaOnboardingScreenState extends State<DnaOnboardingScreen> {
 
   Widget _buildStep() => switch (_step) {
         0 => _MissionStep(answers: _answers, onChanged: _refresh),
-        1 => _InspirationStep(answers: _answers, onChanged: _refresh),
-        2 => _TraitStep(answers: _answers, onChanged: _refresh),
-        3 => _TimeStep(answers: _answers, onChanged: _refresh),
-        4 => _ExperienceStep(answers: _answers, onChanged: _refresh),
-        5 => _WeaknessStep(answers: _answers, onChanged: _refresh),
-        6 => _StyleStep(answers: _answers, onChanged: _refresh),
+        1 => _GuitarStep(answers: _answers, onChanged: _refresh),
+        2 => _InspirationStep(answers: _answers, onChanged: _refresh),
+        3 => _TraitStep(answers: _answers, onChanged: _refresh),
+        4 => _TimeStep(answers: _answers, onChanged: _refresh),
+        5 => _ExperienceStep(answers: _answers, onChanged: _refresh),
+        6 => _SkillStep(answers: _answers, onChanged: _refresh),
+        7 => _WeaknessStep(answers: _answers, onChanged: _refresh),
+        8 => _StyleStep(answers: _answers, onChanged: _refresh),
         _ => _DreamStep(answers: _answers, onChanged: _refresh),
       };
 
@@ -167,7 +171,7 @@ class _Footer extends StatelessWidget {
             disabledForegroundColor: v.colors.textDisabled,
           ),
           child: Text(
-            isLast ? 'See my Guitar DNA' : 'Continue',
+            isLast ? context.l10n.seeDna : context.l10n.continueLabel,
             // The button owns the foreground colour; labelLarge carries
             // textPrimary, which would override it and render light on light.
             style: v.typography.labelLarge.copyWith(
@@ -195,15 +199,14 @@ class _MissionStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'In three years, what do you want people to say about your '
-              'playing?',
-          subtitle: 'Pick the one that makes you want to pick up the guitar.',
+        DnaStepHeader(
+          title: context.l10n.q1,
+          subtitle: context.l10n.q1Detail,
         ),
         for (final mission in Mission.values) ...[
           DnaChoiceTile(
             key: Key('dna.mission.${mission.name}'),
-            label: DnaEngine.missionLabel(mission),
+            label: context.l10n.term(DnaEngine.missionLabel(mission)),
             selected: answers.mission == mission,
             onTap: () {
               answers.mission = mission;
@@ -212,6 +215,99 @@ class _MissionStep extends StatelessWidget {
           ),
           SizedBox(height: v.spacing.sm),
         ],
+      ],
+    );
+  }
+}
+
+class _GuitarStep extends StatelessWidget {
+  const _GuitarStep({required this.answers, required this.onChanged});
+
+  final DnaAnswers answers;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DnaStepHeader(
+          title: context.l10n.q2,
+          subtitle: context.l10n.q2Detail,
+        ),
+        for (final guitar in GuitarType.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.guitar.${guitar.name}'),
+            label: context.l10n.term(guitar.label),
+            selected: answers.guitar == guitar,
+            onTap: () {
+              answers.guitar = answers.guitar == guitar ? null : guitar;
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+        SizedBox(height: v.spacing.md),
+        Text(context.l10n.q2With, style: v.typography.headingSmall),
+        SizedBox(height: v.spacing.sm),
+        for (final playedWith in PlayedWith.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.played-with.${playedWith.name}'),
+            label: context.l10n.term(playedWith.label),
+            selected: answers.playedWith == playedWith,
+            onTap: () {
+              answers.playedWith =
+                  answers.playedWith == playedWith ? null : playedWith;
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+      ],
+    );
+  }
+}
+
+class _SkillStep extends StatelessWidget {
+  const _SkillStep({required this.answers, required this.onChanged});
+
+  final DnaAnswers answers;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = context.practiceTheme.visual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DnaStepHeader(
+          title: context.l10n.q7,
+          subtitle: context.l10n.q7Detail,
+        ),
+        for (final skill in CleanSkill.values) ...[
+          DnaChoiceTile(
+            key: Key('dna.skill.${skill.name}'),
+            label: context.l10n.term(skill.label),
+            selected: answers.cleanSkills?.contains(skill) ?? false,
+            onTap: () {
+              answers.toggleSkill(skill);
+              onChanged();
+            },
+          ),
+          SizedBox(height: v.spacing.sm),
+        ],
+        DnaChoiceTile(
+          key: const Key('dna.skill.none'),
+          label: context.l10n.noneYet,
+          selected: answers.hasNoSkillsYet,
+          onTap: () {
+            answers.toggleNoSkillsYet();
+            onChanged();
+          },
+        ),
       ],
     );
   }
@@ -257,9 +353,8 @@ class _InspirationStepState extends State<_InspirationStep> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DnaStepHeader(
-          title: 'Which guitarists make you want to practise?',
-          subtitle: 'Up to ${GuitarDNAProfile.maxInspirations}. '
-              'Not on the list? Type any name. You can also skip this.',
+          title: context.l10n.q3,
+          subtitle: context.l10n.q3Detail(GuitarDNAProfile.maxInspirations),
         ),
         TextField(
           key: const Key('dna.inspiration.search'),
@@ -268,14 +363,14 @@ class _InspirationStepState extends State<_InspirationStep> {
           onSubmitted: (_) => _addTyped(),
           textInputAction: TextInputAction.done,
           decoration: InputDecoration(
-            labelText: 'Search or type a name',
+            labelText: context.l10n.searchName,
             prefixIcon: const Icon(Icons.search),
             suffixIcon: _query.trim().isEmpty
                 ? null
                 : IconButton(
                     key: const Key('dna.inspiration.add-custom'),
                     icon: const Icon(Icons.add),
-                    tooltip: 'Add "${_search.text.trim()}"',
+                    tooltip: context.l10n.addNamed(_search.text.trim()),
                     onPressed: full ? null : _addTyped,
                   ),
             border: OutlineInputBorder(
@@ -284,9 +379,8 @@ class _InspirationStepState extends State<_InspirationStep> {
           ),
         ),
         SizedBox(height: v.spacing.md),
-
         if (answers.inspirations.isNotEmpty) ...[
-          Text('Chosen', style: v.typography.labelLarge),
+          Text(context.l10n.chosen, style: v.typography.labelLarge),
           SizedBox(height: v.spacing.sm),
           Wrap(
             spacing: v.spacing.sm,
@@ -307,28 +401,38 @@ class _InspirationStepState extends State<_InspirationStep> {
           ),
           SizedBox(height: v.spacing.md),
         ],
-
         if (matches.isEmpty && _query.trim().isNotEmpty)
           Text(
-            'No one by that name is built in — add "${_search.text.trim()}" '
-            'and tell us why they inspire you.',
-            style: v.typography.bodyMedium
-                .copyWith(color: v.colors.textSecondary),
+            context.l10n.noneBuiltIn(_search.text.trim()),
+            style:
+                v.typography.bodyMedium.copyWith(color: v.colors.textSecondary),
           ),
-        for (final preset in matches) ...[
-          DnaChoiceTile(
-            key: Key('dna.inspiration.${preset.id}'),
-            label: preset.displayName,
-            selected: answers.hasInspiration(preset.id),
-            enabled: answers.hasInspiration(preset.id) || !full,
-            onTap: () {
-              answers.toggleInspiration(preset.id);
-              widget.onChanged();
-              setState(() {});
-            },
-          ),
-          SizedBox(height: v.spacing.sm),
-        ],
+        for (final group in InspirationGroup.values)
+          if (matches.any((preset) => preset.group == group)) ...[
+            SizedBox(height: v.spacing.sm),
+            Semantics(
+              header: true,
+              child: Text(context.l10n.term(group.label),
+                  style: v.typography.labelLarge),
+            ),
+            SizedBox(height: v.spacing.sm),
+            for (final preset in matches)
+              if (preset.group == group) ...[
+                DnaChoiceTile(
+                  key: Key('dna.inspiration.${preset.id}'),
+                  label: preset.displayName,
+                  selected: answers.hasInspiration(preset.id),
+                  enabled: answers.hasInspiration(preset.id) ||
+                      answers.canChooseInspiration(preset.id),
+                  onTap: () {
+                    answers.toggleInspiration(preset.id);
+                    widget.onChanged();
+                    setState(() {});
+                  },
+                ),
+                SizedBox(height: v.spacing.sm),
+              ],
+          ],
       ],
     );
   }
@@ -345,19 +449,18 @@ class _TraitStep extends StatelessWidget {
     final v = context.practiceTheme.visual;
 
     if (answers.inspirations.isEmpty) {
-      return const DnaStepHeader(
-        title: 'What is it about them?',
-        subtitle: 'You skipped choosing guitarists, so there is nothing to '
-            'say here. Continue.',
+      return DnaStepHeader(
+        title: context.l10n.q4,
+        subtitle: context.l10n.q4Skipped,
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'What is it about them?',
-          subtitle: 'This matters more than the name. Pick anything that fits.',
+        DnaStepHeader(
+          title: context.l10n.q4,
+          subtitle: context.l10n.q4Detail,
         ),
         for (final selection in answers.inspirations) ...[
           Text(
@@ -372,9 +475,8 @@ class _TraitStep extends StatelessWidget {
               for (final trait in answers.traitsFor(selection))
                 DnaChoiceChip(
                   key: Key('dna.trait.${selection.inspirationId}.${trait.id}'),
-                  label: trait.displayName,
-                  selected:
-                      answers.hasTrait(selection.inspirationId, trait.id),
+                  label: context.l10n.term(trait.displayName),
+                  selected: answers.hasTrait(selection.inspirationId, trait.id),
                   onTap: () {
                     answers.toggleTrait(selection.inspirationId, trait.id);
                     onChanged();
@@ -382,6 +484,15 @@ class _TraitStep extends StatelessWidget {
                 ),
             ],
           ),
+          // Nothing is known about a typed name, so its traits are all it has.
+          if (selection.customName != null && selection.traitIds.isEmpty) ...[
+            SizedBox(height: v.spacing.sm),
+            Text(
+              context.l10n.q4None,
+              key: Key('dna.trait.${selection.inspirationId}.hint'),
+              style: v.typography.bodySmall.copyWith(color: v.colors.warning),
+            ),
+          ],
           SizedBox(height: v.spacing.lg),
         ],
       ],
@@ -402,10 +513,9 @@ class _TimeStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'How long is a realistic session?',
-          subtitle: 'Honest beats ambitious. A routine you finish is worth '
-              'more than one you abandon.',
+        DnaStepHeader(
+          title: context.l10n.q5,
+          subtitle: context.l10n.q5Detail,
         ),
         Wrap(
           spacing: v.spacing.sm,
@@ -414,7 +524,9 @@ class _TimeStep extends StatelessWidget {
             for (final minutes in DnaAnswers.offeredDurations)
               DnaChoiceChip(
                 key: Key('dna.duration.$minutes'),
-                label: '$minutes min',
+                label: minutes < 120
+                    ? context.l10n.minutesShort(minutes)
+                    : context.l10n.hoursLong(minutes ~/ 60),
                 selected: answers.sessionDurationMinutes == minutes,
                 onTap: () {
                   answers.sessionDurationMinutes = minutes;
@@ -423,8 +535,19 @@ class _TimeStep extends StatelessWidget {
               ),
           ],
         ),
+        if (answers.sessionDurationMinutes >= 120) ...[
+          SizedBox(height: v.spacing.md),
+          Text(
+            [
+              context.l10n.buildUp,
+              if (answers.daysPerWeek == 7) context.l10n.dayOff,
+            ].join(' '),
+            key: const Key('dna.duration.advice'),
+            style: v.typography.bodyMedium.copyWith(color: v.colors.warning),
+          ),
+        ],
         SizedBox(height: v.spacing.lg),
-        Text('Days per week', style: v.typography.headingSmall),
+        Text(context.l10n.daysPerWeek, style: v.typography.headingSmall),
         SizedBox(height: v.spacing.sm),
         Wrap(
           spacing: v.spacing.sm,
@@ -453,18 +576,14 @@ class _ExperienceStep extends StatelessWidget {
   final DnaAnswers answers;
   final VoidCallback onChanged;
 
-  static const Map<ExperienceProfile, String> _detail = {
-    ExperienceProfile.findingNotes:
-        'You are still working out where the notes are.',
-    ExperienceProfile.scaleKnowledgeDisconnected:
-        'You know shapes, but they do not connect to music yet.',
-    ExperienceProfile.technicalButUnmusical:
-        'Your hands work. The phrases do not sing yet.',
-    ExperienceProfile.repetitiveImproviser:
-        'Every solo comes out sounding like the last one.',
-    ExperienceProfile.plateaued:
-        'You practise, and nothing seems to move.',
-  };
+  static String _detail(ExperienceProfile experience, AppLocalizations l) =>
+      switch (experience) {
+        ExperienceProfile.findingNotes => l.feelNotes,
+        ExperienceProfile.scaleKnowledgeDisconnected => l.feelShapes,
+        ExperienceProfile.technicalButUnmusical => l.feelHands,
+        ExperienceProfile.repetitiveImproviser => l.feelRepeat,
+        ExperienceProfile.plateaued => l.feelStuck,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -473,15 +592,15 @@ class _ExperienceStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'Where are you right now?',
-          subtitle: 'Not a level. Just what it currently feels like.',
+        DnaStepHeader(
+          title: context.l10n.q6,
+          subtitle: context.l10n.q6Detail,
         ),
         for (final experience in ExperienceProfile.values) ...[
           DnaChoiceTile(
             key: Key('dna.experience.${experience.name}'),
-            label: DnaEngine.experienceLabel(experience),
-            detail: _detail[experience],
+            label: context.l10n.term(DnaEngine.experienceLabel(experience)),
+            detail: _detail(experience, context.l10n),
             selected: answers.experience == experience,
             onTap: () {
               answers.experience = experience;
@@ -508,9 +627,9 @@ class _WeaknessStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'What annoys you most about your own playing?',
-          subtitle: 'One answer. This one counts for a lot.',
+        DnaStepHeader(
+          title: context.l10n.q8,
+          subtitle: context.l10n.q8Detail,
         ),
         Wrap(
           spacing: v.spacing.sm,
@@ -519,7 +638,7 @@ class _WeaknessStep extends StatelessWidget {
             for (final weakness in Weakness.values)
               DnaChoiceChip(
                 key: Key('dna.weakness.${weakness.name}'),
-                label: DnaEngine.weaknessLabel(weakness),
+                label: context.l10n.term(DnaEngine.weaknessLabel(weakness)),
                 selected: answers.weakness == weakness,
                 onTap: () {
                   answers.weakness = weakness;
@@ -546,10 +665,9 @@ class _StyleStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'Which musical worlds pull at you?',
-          subtitle: 'Pick as many as you like, or none. These are pulls, not '
-              'labels — nothing here decides what you "are".',
+        DnaStepHeader(
+          title: context.l10n.q9,
+          subtitle: context.l10n.q9Detail,
         ),
         Wrap(
           spacing: v.spacing.sm,
@@ -558,7 +676,7 @@ class _StyleStep extends StatelessWidget {
             for (final style in MusicalStyle.values)
               DnaChoiceChip(
                 key: Key('dna.style.${style.name}'),
-                label: DnaEngine.styleLabel(style),
+                label: context.l10n.term(DnaEngine.styleLabel(style)),
                 selected: answers.styles.contains(style),
                 onTap: () {
                   answers.toggleStyle(style);
@@ -585,14 +703,14 @@ class _DreamStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DnaStepHeader(
-          title: 'If you could fix one thing overnight, what would it be?',
-          subtitle: 'The strongest single signal in the whole questionnaire.',
+        DnaStepHeader(
+          title: context.l10n.q10,
+          subtitle: context.l10n.q10Detail,
         ),
         for (final skill in DreamSkill.values) ...[
           DnaChoiceTile(
             key: Key('dna.dream.${skill.name}'),
-            label: DnaEngine.dreamSkillLabel(skill),
+            label: context.l10n.term(DnaEngine.dreamSkillLabel(skill)),
             selected: answers.dreamSkill == skill,
             onTap: () {
               answers.dreamSkill = skill;

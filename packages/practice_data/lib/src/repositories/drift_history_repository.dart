@@ -52,6 +52,9 @@ class DriftHistoryRepository implements HistoryRepository {
               ),
             );
       }
+      // In the same transaction, so a session is never both recorded and
+      // offered back as unfinished.
+      await _db.delete(_db.activeSessions).go();
     });
   }
 

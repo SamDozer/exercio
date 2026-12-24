@@ -39,6 +39,18 @@ void main() {
     expect(loaded.keepScreenOn, isFalse);
   });
 
+  test('the language is optional and can be cleared again', () async {
+    expect((await settings.load()).language, isNull);
+    await settings.save(const AppSettings(language: 'ar', themeId: 'a'));
+    final saved = await settings.load();
+    expect(saved.language, 'ar');
+    expect(saved.copyWith(themeId: 'b').language, 'ar');
+
+    await settings.save(saved.copyWith(language: () => null));
+    expect((await settings.load()).language, isNull);
+    expect((await settings.load()).themeId, 'a');
+  });
+
   test('saving twice updates the single row rather than adding one', () async {
     await settings.save(const AppSettings(themeId: 'a'));
     await settings.save(const AppSettings(themeId: 'b'));

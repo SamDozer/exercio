@@ -35,6 +35,13 @@ class MetronomeService : Service() {
         private const val NOTIFICATION_ID = 5101
 
         /**
+         * The notification's words, in the language chosen in the app. Android
+         * would only know the phone's.
+         */
+        @Volatile
+        var words: Map<String, String> = emptyMap()
+
+        /**
          * Starts the service, reporting whether it actually started.
          *
          * From Android 12 a background start throws
@@ -118,12 +125,16 @@ class MetronomeService : Service() {
         val notification: Notification =
             builder
                 .setContentIntent(openIntent)
-                .setContentTitle("Metronome")
-                .setContentText("Playing")
+                .setContentTitle(words["title"] ?: "Metronome")
+                .setContentText(words["playing"] ?: "Playing")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setOngoing(true)
                 .addAction(
-                    Notification.Action.Builder(null, "Stop", stopIntent).build()
+                    Notification.Action.Builder(
+                        null,
+                        words["stop"] ?: "Stop",
+                        stopIntent
+                    ).build()
                 )
                 .build()
 
@@ -151,11 +162,11 @@ class MetronomeService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        // Creating it again only updates its name, which may be in a new language.
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Metronome",
+                words["title"] ?: "Metronome",
                 NotificationManager.IMPORTANCE_LOW
             ).apply { setShowBadge(false) }
         )

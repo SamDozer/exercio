@@ -1,6 +1,8 @@
 name: guitar_practice_app
 description: Structured guitar practice application.
-version: 0.2.0+2
+# Every release file carries this same number after the +. The next release
+# is 5002. See docs/release/README.md before building.
+version: 0.4.0+5002
 publish_to: none
 
 environment:
@@ -15,6 +17,10 @@ dependencies:
   url_launcher: ^6.3.2
   flutter:
     sdk: flutter
+  # Translations, plurals and dates. Both first-party and offline.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   practice_core: ^0.1.0
   practice_data: ^0.1.0
   practice_audio_api: ^0.1.0
@@ -39,6 +45,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Builds lib/l10n/generated from the .arb files. See l10n.yaml.
+  generate: true
 
   # Shown on the licence page in About.
   assets:

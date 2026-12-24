@@ -306,6 +306,20 @@ class GuitarDnaProfiles extends Table {
   /// read rather than discarded.
   IntColumn get profileVersion => integer().withDefault(const Constant(1))();
 
+  // Added in schema v7. Null means the question was never answered.
+  TextColumn get guitar => text().nullable()();
+  TextColumn get playedWith => text().nullable()();
+
+  /// Comma-separated names. Empty means "none of these yet", which is an
+  /// answer; null is not.
+  TextColumn get cleanSkills => text().nullable()();
+  TextColumn get problem => text().nullable()();
+  TextColumn get comingUp => text().nullable()();
+  TextColumn get currentSong => text().nullable()();
+  BoolColumn get backAfterBreak => boolean().nullable()();
+  BoolColumn get stretchesBother => boolean().nullable()();
+  TextColumn get practiceWay => text().nullable()();
+
   IntColumn get createdAtUtc => integer()();
   IntColumn get updatedAtUtc => integer()();
 
@@ -414,6 +428,28 @@ class SettingsRows extends Table {
   /// list. Null means never saved, which takes the shipped defaults. Added in
   /// schema v4.
   TextColumn get practiceFields => text().nullable()();
+
+  /// The chosen language code. Null follows the phone. Added in schema v8.
+  TextColumn get language => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The session being practised right now, so a killed app can offer it back.
+///
+/// Never more than one row, and gone as soon as the session is in history.
+/// The session is one JSON value: it is only ever read whole, and a later
+/// field then needs no migration. Added in schema v6.
+@DataClassName('ActiveSessionRow')
+class ActiveSessions extends Table {
+  @override
+  String get tableName => 'active_session';
+
+  IntColumn get id => integer()();
+  IntColumn get savedAtUtc => integer()();
+  IntColumn get formatVersion => integer()();
+  TextColumn get payload => text()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

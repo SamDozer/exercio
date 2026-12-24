@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme_adapter.dart';
 import 'routine_validation.dart';
+import 'widgets/discard_guard.dart';
 import 'widgets/routine_widgets.dart';
 
 /// Common tunings offered as chips. Free text remains available — tuning is
@@ -70,17 +72,31 @@ class _SlotEditorSheetState extends State<SlotEditorSheet> {
   late bool _progressionEnabled = widget.slot.progressionOverride != null;
   String? _progressionError;
 
+  late final List<TextEditingController> _fields = [
+    _bpm,
+    _focusMinutes,
+    _tuning,
+    _startBpm,
+    _targetBpm,
+    _incrementBpm,
+    _cleanAttempts,
+  ];
+
+  /// Everything the sheet can change, to tell whether anything was.
+  String get _contents =>
+      [_progressionEnabled, for (final field in _fields) field.text].join('\n');
+
+  late final String _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    _opened = _contents;
+  }
+
   @override
   void dispose() {
-    for (final controller in [
-      _bpm,
-      _focusMinutes,
-      _tuning,
-      _startBpm,
-      _targetBpm,
-      _incrementBpm,
-      _cleanAttempts,
-    ]) {
+    for (final controller in _fields) {
       controller.dispose();
     }
     super.dispose();
@@ -127,143 +143,150 @@ class _SlotEditorSheetState extends State<SlotEditorSheet> {
     final v = context.practiceTheme.visual;
     final defaults = widget.exercise;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: v.spacing.md,
-          right: v.spacing.md,
-          top: v.spacing.md,
-          bottom: MediaQuery.of(context).viewInsets.bottom + v.spacing.md,
-        ),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(defaults.name, style: v.typography.headingSmall),
-                SizedBox(height: v.spacing.xs),
-                Text(
-                  'Settings here apply to this placement only. Leave a field '
-                  'empty to use the exercise default.',
-                  style: v.typography.bodySmall,
-                ),
-                SizedBox(height: v.spacing.lg),
-
-                _Field(
-                  key: const Key('slot.bpm'),
-                  controller: _bpm,
-                  label: 'BPM',
-                  hint: defaults.defaultBpm == null
-                      ? 'Not set'
-                      : 'Default ${defaults.defaultBpm}',
-                  keyboardType: TextInputType.number,
-                  validator: RoutineValidation.optionalBpm,
-                ),
-                SizedBox(height: v.spacing.md),
-
-                _Field(
-                  key: const Key('slot.focus'),
-                  controller: _focusMinutes,
-                  label: 'Focus target (minutes)',
-                  hint: defaults.defaultFocusDuration == null
-                      ? 'Optional'
-                      : 'Default ${defaults.defaultFocusDuration!.inMinutes}',
-                  keyboardType: TextInputType.number,
-                  validator: RoutineValidation.optionalMinutes,
-                ),
-                SizedBox(height: v.spacing.md),
-
-                _Field(
-                  key: const Key('slot.tuning'),
-                  controller: _tuning,
-                  label: 'Tuning',
-                  hint: defaults.defaultTuningLabel ?? 'Optional',
-                ),
-                SizedBox(height: v.spacing.sm),
-                Wrap(
-                  spacing: v.spacing.xs,
-                  children: [
-                    for (final preset in kTuningPresets)
-                      ActionChip(
-                        key: Key('tuning.$preset'),
-                        label: Text(preset, style: v.typography.labelMedium),
-                        backgroundColor: v.components.chip.background,
-                        onPressed: () => setState(() => _tuning.text = preset),
-                      ),
-                  ],
-                ),
-                SizedBox(height: v.spacing.lg),
-
-                // Progressive disclosure: the advanced case stays collapsed.
-                SwitchListTile(
-                  key: const Key('slot.progressionToggle'),
-                  contentPadding: EdgeInsets.zero,
-                  value: _progressionEnabled,
-                  onChanged: (value) => setState(() {
-                    _progressionEnabled = value;
-                    _progressionError = null;
-                  }),
-                  title: Text(
-                    'Tempo progression',
-                    style: v.typography.labelLarge,
-                  ),
-                  subtitle: Text(
-                    'Work a tempo up over repeated clean attempts',
+    return ListenableBuilder(
+      listenable: Listenable.merge(_fields),
+      builder: (context, child) => DiscardGuard(
+        dirty: _contents != _opened,
+        title: context.l10n.discardTyped,
+        child: child!,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: v.spacing.md,
+            right: v.spacing.md,
+            top: v.spacing.md,
+            bottom: MediaQuery.of(context).viewInsets.bottom + v.spacing.md,
+          ),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(defaults.name, style: v.typography.headingSmall),
+                  SizedBox(height: v.spacing.xs),
+                  Text(
+                    context.l10n.slotHelp,
                     style: v.typography.bodySmall,
                   ),
-                ),
+                  SizedBox(height: v.spacing.lg),
 
-                if (_progressionEnabled) ...[
-                  SizedBox(height: v.spacing.sm),
                   _Field(
-                    key: const Key('slot.startBpm'),
-                    controller: _startBpm,
-                    label: 'Start BPM',
+                    key: const Key('slot.bpm'),
+                    controller: _bpm,
+                    label: context.l10n.bpm,
+                    hint: defaults.defaultBpm == null
+                        ? context.l10n.notSet
+                        : context.l10n.defaultValue('${defaults.defaultBpm}'),
                     keyboardType: TextInputType.number,
+                    validator: RoutineValidation.optionalBpm,
+                  ),
+                  SizedBox(height: v.spacing.md),
+
+                  _Field(
+                    key: const Key('slot.focus'),
+                    controller: _focusMinutes,
+                    label: context.l10n.focusMinutes,
+                    hint: defaults.defaultFocusDuration == null
+                        ? context.l10n.optional
+                        : context.l10n.defaultValue('${defaults.defaultFocusDuration!.inMinutes}'),
+                    keyboardType: TextInputType.number,
+                    validator: RoutineValidation.optionalMinutes,
+                  ),
+                  SizedBox(height: v.spacing.md),
+
+                  _Field(
+                    key: const Key('slot.tuning'),
+                    controller: _tuning,
+                    label: context.l10n.tuning,
+                    hint: defaults.defaultTuningLabel ?? context.l10n.optional,
                   ),
                   SizedBox(height: v.spacing.sm),
-                  _Field(
-                    key: const Key('slot.targetBpm'),
-                    controller: _targetBpm,
-                    label: 'Target BPM',
-                    keyboardType: TextInputType.number,
+                  Wrap(
+                    spacing: v.spacing.xs,
+                    children: [
+                      for (final preset in kTuningPresets)
+                        ActionChip(
+                          key: Key('tuning.$preset'),
+                          label: Text(preset, style: v.typography.labelMedium),
+                          backgroundColor: v.components.chip.background,
+                          onPressed: () => setState(() => _tuning.text = preset),
+                        ),
+                    ],
                   ),
-                  SizedBox(height: v.spacing.sm),
-                  _Field(
-                    key: const Key('slot.incrementBpm'),
-                    controller: _incrementBpm,
-                    label: 'Increase by',
-                    keyboardType: TextInputType.number,
-                  ),
-                  SizedBox(height: v.spacing.sm),
-                  _Field(
-                    key: const Key('slot.cleanAttempts'),
-                    controller: _cleanAttempts,
-                    label: 'After this many clean attempts',
-                    keyboardType: TextInputType.number,
-                  ),
-                  if (_progressionError != null) ...[
-                    SizedBox(height: v.spacing.sm),
-                    Text(
-                      _progressionError!,
-                      key: const Key('slot.progressionError'),
-                      style: v.typography.bodySmall.copyWith(
-                        color: v.colors.failure,
-                      ),
+                  SizedBox(height: v.spacing.lg),
+
+                  // Progressive disclosure: the advanced case stays collapsed.
+                  SwitchListTile(
+                    key: const Key('slot.progressionToggle'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _progressionEnabled,
+                    onChanged: (value) => setState(() {
+                      _progressionEnabled = value;
+                      _progressionError = null;
+                    }),
+                    title: Text(
+                      context.l10n.tempoProgression,
+                      style: v.typography.labelLarge,
                     ),
-                  ],
-                ],
+                    subtitle: Text(
+                      context.l10n.tempoProgressionDetail,
+                      style: v.typography.bodySmall,
+                    ),
+                  ),
 
-                SizedBox(height: v.spacing.xl),
-                PrimaryActionButton(
-                  key: const Key('slot.save'),
-                  label: 'Save',
-                  onPressed: _save,
-                ),
-                SizedBox(height: v.spacing.sm),
-              ],
+                  if (_progressionEnabled) ...[
+                    SizedBox(height: v.spacing.sm),
+                    _Field(
+                      key: const Key('slot.startBpm'),
+                      controller: _startBpm,
+                      label: context.l10n.startBpm,
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: v.spacing.sm),
+                    _Field(
+                      key: const Key('slot.targetBpm'),
+                      controller: _targetBpm,
+                      label: context.l10n.targetBpm,
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: v.spacing.sm),
+                    _Field(
+                      key: const Key('slot.incrementBpm'),
+                      controller: _incrementBpm,
+                      label: context.l10n.increaseBy,
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: v.spacing.sm),
+                    _Field(
+                      key: const Key('slot.cleanAttempts'),
+                      controller: _cleanAttempts,
+                      label: context.l10n.afterClean,
+                      keyboardType: TextInputType.number,
+                    ),
+                    if (_progressionError != null) ...[
+                      SizedBox(height: v.spacing.sm),
+                      Text(
+                        context.l10n.term(_progressionError!),
+                        key: const Key('slot.progressionError'),
+                        style: v.typography.bodySmall.copyWith(
+                          color: v.colors.failure,
+                        ),
+                      ),
+                    ],
+                  ],
+
+                  SizedBox(height: v.spacing.xl),
+                  PrimaryActionButton(
+                    key: const Key('slot.save'),
+                    label: context.l10n.save,
+                    onPressed: _save,
+                  ),
+                  SizedBox(height: v.spacing.sm),
+                ],
+              ),
             ),
           ),
         ),
@@ -296,7 +319,10 @@ class _Field extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       style: v.typography.bodyLarge,
-      validator: validator,
+      validator: (value) {
+        final problem = validator?.call(value);
+        return problem == null ? null : context.l10n.term(problem);
+      },
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

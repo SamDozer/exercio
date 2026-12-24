@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:practice_core/practice_core.dart';
 
+import '../../runtime/plain_error.dart';
+
 /// Drives the history list.
 ///
 /// Talks only to repository contracts. Session rows come from a summary query
@@ -56,8 +58,8 @@ class HistoryController extends ChangeNotifier {
         limit: math.max(_pageSize, _sessions.length),
       );
       _totals = await _history.totals();
-    } on Object catch (error) {
-      _error = 'Could not load history: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not load history.', error, stack);
       _sessions = const [];
       _totals = PracticeTotals.empty;
     } finally {
@@ -77,8 +79,8 @@ class HistoryController extends ChangeNotifier {
           offset: _sessions.length,
         ),
       ];
-    } on Object catch (error) {
-      _error = 'Could not load history: $error';
+    } on Object catch (error, stack) {
+      _error = plainError('Could not load history.', error, stack);
     } finally {
       _isLoading = false;
       _notify();

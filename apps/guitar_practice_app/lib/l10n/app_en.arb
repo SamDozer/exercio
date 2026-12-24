@@ -1,0 +1,983 @@
+{
+  "@@locale": "en",
+  "failTitle": "Exercio couldn't open your practice data",
+  "failRetry": "Try again",
+  "failSaveCopy": "Save a copy of my data",
+  "reportBug": "Report a bug",
+  "failCopied": "A copy of your data was saved.",
+  "failAction": "That didn't work. Nothing was changed.",
+  "browserFailed": "Couldn't open the browser.",
+  "failCopyNote": "Import can't read this copy. It keeps your data safe so it can be recovered by hand. Don't attach it to a bug report: reports are public, and the copy contains your notes.",
+  "failNothingDeleted": "Nothing has been deleted.",
+  "failDontUninstall": "Please don't uninstall the app. That would erase it.",
+  "systemFailed": "Something went wrong. Nothing was changed.",
+  "exported": "Your data was exported.",
+  "imported": "Your data was imported.",
+  "importTitle": "Replace everything?",
+  "importMessage": "Your routines, history and settings on this phone will be replaced by the backup. This can't be undone.",
+  "importConfirm": "Replace",
+  "wipeTitle": "Delete everything?",
+  "wipeMessage": "This erases every routine, exercise, session and setting on this phone. It can't be undone. Export your data first if you might want it back.",
+  "continueLabel": "Continue",
+  "areYouSure": "Are you sure?",
+  "deleteEverything": "Delete everything",
+  "wiped": "Everything was deleted.",
+  "about": "About",
+  "whatsNew": "What's new",
+  "enjoying": "Enjoying the app?",
+  "exportData": "Export data",
+  "importData": "Import data",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutText": "Guitar practice that works offline. Free and open source, with no account and no ads.",
+  "sourceCode": "Source code",
+  "privacyPolicy": "Privacy policy",
+  "licences": "Open-source licences",
+  "settings": "Settings",
+  "settingsLoading": "Loading settings…",
+  "theme": "Theme",
+  "practiceFields": "Practice fields",
+  "metronomeSound": "Metronome sound",
+  "practice": "Practice",
+  "system": "System",
+  "tempo": "Tempo",
+  "targetBpm": "Target BPM",
+  "currentBpm": "Current BPM",
+  "progressGraph": "Progress graph",
+  "streak": "Streak",
+  "exerciseInfo": "Exercise info",
+  "techniquesTrained": "Techniques trained",
+  "afterPractice": "After practice",
+  "fatigueRating": "Fatigue rating",
+  "qualityScore": "Quality score",
+  "outcomeRating": "Clean / Shaky / Failed",
+  "outcomeNote": "Tempo progression uses Clean / Shaky / Failed ratings. With this off, attempts stay unrated and tempo will not advance.",
+  "hidingNote": "Hiding a field never deletes what you have already recorded.",
+  "preview": "Preview",
+  "packNote": "Takes effect the next time the metronome starts.",
+  "sectionCompletion": "Section completion",
+  "manual": "Manual",
+  "manualDetail": "The cue sounds, the timer keeps running, and you press Next.",
+  "autoAdvance": "Auto-advance",
+  "autoAdvanceDetail": "Moves on at the target — but never interrupts an attempt in progress.",
+  "on": "On",
+  "needsPermission": "Needs permission",
+  "notAvailable": "Not available on this device",
+  "backgroundCues": "Background target cues",
+  "backgroundCuesOn": "Section and focus target sounds play even when the screen is locked.",
+  "backgroundCuesOff": "Allow precise practice alerts so section and focus target sounds can play while the screen is locked. Without this, a locked screen may stay silent unless the metronome is running. Practice itself works either way.",
+  "backgroundCuesEnable": "Enable background target cues",
+  "suggestBreaks": "Suggest breaks",
+  "suggestBreaksDetail": "One quiet line after 45 minutes without a rest, or 25 if you told Guitar DNA about your hands. It never stops the timer.",
+  "keepAwake": "Keep screen awake during practice",
+  "keepAwakeDetail": "Only while a session is running. Timing and audio are unaffected either way.",
+  "newRoutine": "New routine",
+  "buildRoutine": "Build my routine",
+  "buildRoutineDetail": "A few questions, then a routine shaped around your answers.",
+  "createManually": "Create manually",
+  "createManuallyDetail": "Start from an empty routine.",
+  "routineName": "Routine name",
+  "create": "Create",
+  "renameRoutine": "Rename routine",
+  "deleteRoutineTitle": "Delete routine?",
+  "deleteRoutineMessage": "\"{name}\" will be removed from your routines.",
+  "@deleteRoutineMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routines": "Routines",
+  "somethingWrong": "Something went wrong",
+  "noRoutines": "No routines yet",
+  "noRoutinesDetail": "Create a routine to plan how your practice time is divided.",
+  "addRoutine": "Routine",
+  "needHelp": "Need help building a routine?",
+  "needHelpDetail": "Answer a few questions and get a routine shaped around what you actually want to play.",
+  "noSections": "No sections yet",
+  "sectionCount": "{n, plural, =1{1 section} other{{n} sections}}",
+  "@sectionCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "startPractice": "Start practice",
+  "rename": "Rename",
+  "delete": "Delete",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "discardTyped": "Discard what you typed?",
+  "cancel": "Cancel",
+  "addSection": "Add section",
+  "placementAddTo": "Add to \"{name}\"",
+  "@placementAddTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placementAddToDetail": "Keeps your existing section",
+  "placementBoth": "Section: {section}, exercise: {exercise}",
+  "@placementBoth": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "placementAnother": "Create another \"{name}\" section",
+  "@placementAnother": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placementBothDetail": "Keeps the category as the section",
+  "placementTopic": "Use \"{name}\" as the section",
+  "@placementTopic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placementTopicDetail": "The topic becomes the section itself",
+  "howLong": "How long?",
+  "minutes": "Minutes",
+  "add": "Add",
+  "renameSection": "Rename section",
+  "sectionName": "Section name",
+  "sectionLength": "Section length",
+  "deleteSectionTitle": "Delete section?",
+  "deleteSectionMessage": "\"{name}\" and its exercises will be removed from this routine.",
+  "@deleteSectionMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removedName": "Removed {name}",
+  "@removedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "addExercise": "Add exercise",
+  "routineMissing": "Routine not found",
+  "routineMissingDetail": "It may have been deleted on another screen.",
+  "noSectionsDetail": "Add a section to start shaping this routine.",
+  "addSectionShort": "Section",
+  "totalTime": "Total {time}",
+  "@totalTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLength": "Change length",
+  "noExercises": "No exercises — this section runs on its timer alone.",
+  "bpmValue": "{bpm} BPM",
+  "@bpmValue": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "progression": "Progression",
+  "slotHelp": "Settings here apply to this placement only. Leave a field empty to use the exercise default.",
+  "bpm": "BPM",
+  "notSet": "Not set",
+  "defaultValue": "Default {value}",
+  "@defaultValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "focusMinutes": "Focus target (minutes)",
+  "optional": "Optional",
+  "tuning": "Tuning",
+  "tempoProgression": "Tempo progression",
+  "tempoProgressionDetail": "Work a tempo up over repeated clean attempts",
+  "startBpm": "Start BPM",
+  "increaseBy": "Increase by",
+  "afterClean": "After this many clean attempts",
+  "save": "Save",
+  "yourExercises": "Your exercises",
+  "recentExercises": "Recent exercises",
+  "recentIn": "Recent in {name}",
+  "@recentIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allCategories": "All categories",
+  "searchHint": "Search or type anything…",
+  "createNamed": "Create \"{name}\"",
+  "@createNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "useAsSection": "Use {name} as section",
+  "@useAsSection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingMatches": "Nothing matches. Type a name to create your own.",
+  "recommendedFor": "Recommended for {name}",
+  "@recommendedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recommended": "Recommended",
+  "fromOther": "From your other practice",
+  "showLess": "Show less",
+  "showAll": "Show all {n}",
+  "@showAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "questionOf": "Question {n} of {total}",
+  "@questionOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seeDna": "See my Guitar DNA",
+  "q1": "In three years, what do you want people to say about your playing?",
+  "q1Detail": "Pick the one that makes you want to pick up the guitar.",
+  "q2": "Which guitar do you play?",
+  "q2Detail": "Leaves out what your guitar or hand can't do. You can skip this.",
+  "q2With": "What do you play with?",
+  "q7": "What can you already play cleanly?",
+  "q7Detail": "Tick all that apply. It sets the starting tempo. You can skip this.",
+  "noneYet": "None of these yet",
+  "q3": "Which guitarists make you want to practise?",
+  "q3Detail": "Up to {n}. Not on the list? Type any name. You can also skip this.",
+  "@q3Detail": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchName": "Search or type a name",
+  "addNamed": "Add \"{name}\"",
+  "@addNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chosen": "Chosen",
+  "noneBuiltIn": "No one by that name is built in — add \"{name}\" and tell us why they inspire you.",
+  "@noneBuiltIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "q4": "What is it about them?",
+  "q4Skipped": "You skipped choosing guitarists, so there is nothing to say here. Continue.",
+  "q4Detail": "This matters more than the name. Pick anything that fits.",
+  "q4None": "Pick at least one, or they won't change your routine.",
+  "q5": "How long is a realistic session?",
+  "q5Detail": "Honest beats ambitious. A routine you finish is worth more than one you abandon.",
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursLong": "{n, plural, =1{1 hour} other{{n} hours}}",
+  "@hoursLong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "daysPerWeek": "Days per week",
+  "q6": "Where are you right now?",
+  "q6Detail": "Not a level. Just what it currently feels like.",
+  "q8": "What annoys you most about your own playing?",
+  "q8Detail": "One answer. This one counts for a lot.",
+  "q9": "Which musical worlds pull at you?",
+  "q9Detail": "Pick as many as you like, or none. These are pulls, not labels — nothing here decides what you \"are\".",
+  "q10": "If you could fix one thing overnight, what would it be?",
+  "q10Detail": "The strongest single signal in the whole questionnaire.",
+  "feelNotes": "You are still working out where the notes are.",
+  "feelShapes": "You know shapes, but they do not connect to music yet.",
+  "feelHands": "Your hands work. The phrases do not sing yet.",
+  "feelRepeat": "Every solo comes out sounding like the last one.",
+  "feelStuck": "You practise, and nothing seems to move.",
+  "yourDna": "Your Guitar DNA",
+  "fineTuneOptional": "Fine-tune (optional)",
+  "changeMyAnswers": "Change my answers",
+  "answerGuitar": "Guitar: {value}",
+  "@answerGuitar": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "answerPlayedWith": "Played with: {value}",
+  "@answerPlayedWith": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "answerWay": "How you practise: {value}",
+  "@answerWay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "answerProblem": "What goes wrong: {value}",
+  "@answerProblem": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "answerComingUp": "Coming up: {value}",
+  "@answerComingUp": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "answerSong": "Song: {name}",
+  "@answerSong": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "answerBreak": "Hands: Back after a break",
+  "answerStretches": "Hands: No wide stretches",
+  "yourPath": "Your practice path",
+  "shapedBy": "Shaped by {names}",
+  "@shapedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAndDays": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}, {days, plural, =1{1 day a week} other{{days} days a week}}",
+  "@minutesAndDays": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "discardChanges": "Discard your changes?",
+  "fineTune": "Fine-tune",
+  "wayQuestion": "How do you want to practise?",
+  "wayDetail": "Everything on this page is optional. It changes new routines, not saved ones.",
+  "wayMix": "Mix it for me",
+  "problemQuestion": "What usually goes wrong?",
+  "comingUpQuestion": "Is anything coming up?",
+  "songQuestion": "Which song are you learning?",
+  "songName": "Song name",
+  "handsQuestion": "How are your hands?",
+  "handsBreak": "I'm back after a break",
+  "handsStretches": "Wide stretches bother me",
+  "handsPain": "If playing hurts, stop and ask a doctor or a teacher.",
+  "resetDnaTitle": "Reset Guitar DNA?",
+  "resetDnaMessage": "Your answers will be forgotten. Routines you have already saved and everything in History stay exactly as they are.",
+  "reset": "Reset",
+  "dnaUnanswered": "You have not answered the Guitar DNA questions.",
+  "dnaOptional": "Optional. The app works exactly the same without it.",
+  "answerQuestions": "Answer the questions",
+  "viewDna": "View my DNA",
+  "changeAnswers": "Change answers",
+  "anotherRoutine": "Generate another routine",
+  "name": "Name",
+  "nameRequired": "Give the routine a name",
+  "changeSection": "Change section",
+  "whyNamed": "Why {name}?",
+  "@whyNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addedYourself": "You added this section yourself.",
+  "close": "Close",
+  "discardRoutine": "Discard this routine?",
+  "yourRoutine": "Your routine",
+  "regenerate": "Regenerate",
+  "nothingLeft": "Nothing left",
+  "nothingLeftDetail": "Add a section, or regenerate to start again from your answers.",
+  "minutesLong": "{n, plural, =1{1 minute} other{{n} minutes}}",
+  "@minutesLong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAsked": "{n, plural, =1{1 minute} other{{n} minutes}} · you said {asked}",
+  "@minutesAsked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "asked": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderNamed": "Reorder {name}",
+  "@reorderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTopics": "Change topics",
+  "whyThis": "Why this?",
+  "remove": "Remove",
+  "noTopics": "No topics chosen",
+  "saving": "Saving…",
+  "saveRoutine": "Save routine",
+  "shorter": "Shorter",
+  "longer": "Longer",
+  "set": "Set",
+  "topics": "Topics",
+  "done": "Done",
+  "dnaSpoken": "Your Guitar DNA. {levels}",
+  "@dnaSpoken": {
+    "placeholders": {
+      "levels": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "historyLoading": "Loading history…",
+  "historyUnavailable": "History is unavailable",
+  "noSessions": "No sessions yet",
+  "noSessionsDetail": "Finish a session from the Practice tab and it will appear here.",
+  "olderSessions": "Show older sessions",
+  "sectionPractice": "section practice",
+  "attemptCount": "{n, plural, =1{1 attempt} other{{n} attempts}}",
+  "@attemptCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesPaused": "{n} min paused",
+  "@minutesPaused": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionNote": "Session note",
+  "sessionNoteAsk": "How did the session go?",
+  "detailAsk": "What did you practise?",
+  "observation": "Observation",
+  "observationAsk": "What did you notice?",
+  "deleteObservation": "Delete observation?",
+  "deleteObservationDetail": "The observation is removed from review. Nothing you practised is affected.",
+  "sessionReview": "Session review",
+  "sessionMissing": "Session not found",
+  "sessionMissingDetail": "This session is no longer available.",
+  "sections": "Sections",
+  "nextTime": "Next time",
+  "notes": "Notes",
+  "observations": "Observations",
+  "addObservation": "Add observation",
+  "overBy": "over by {time}",
+  "@overBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionPracticeOnly": "Section practice — no exercise attempts",
+  "targetShort": "target {value}",
+  "@targetShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "addDetail": "Add detail",
+  "editDetail": "Edit detail",
+  "observe": "Observe",
+  "atTarget": "At target — {bpm} BPM",
+  "@atTarget": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "readyFor": "Ready to move to {bpm} BPM",
+  "@readyFor": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanOf": "{n} of {total} clean at {bpm} BPM",
+  "@cleanOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "placementOnly": "this placement only",
+  "addSessionNote": "Add a note about this session",
+  "discardSession": "Discard this session?",
+  "discardSessionDetail": "The practice in it will not appear in History. This can't be undone.",
+  "interrupted": "Your session was interrupted",
+  "interruptedNotSaved": "This session couldn't be saved. It is still here.",
+  "saveAndFinish": "Save and finish",
+  "interruptedLast": "Your last session was interrupted",
+  "interruptedUnreadable": "Exercio couldn't read what was saved of it, so it can't be continued. Your history is not affected.",
+  "ok": "OK",
+  "ranLong": "This session ran long",
+  "ranLongDetail": "{name} was planned for {planned} and ran for {actual}.",
+  "@ranLongDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      }
+    }
+  },
+  "usePlanned": "Use planned time",
+  "keepFull": "Keep full time",
+  "addSectionFirst": "Add a section before practising.",
+  "endSessionTitle": "End this session?",
+  "endSessionDetail": "Everything practised so far is saved to history. The session cannot be resumed.",
+  "endSession": "End session",
+  "sessionNotSaved": "This session couldn't be saved.",
+  "pausedBig": "PAUSED",
+  "breakNote": "Time for a five-minute break. Pause and rest your hands.",
+  "sectionTimeSpoken": "Section time {time}",
+  "@sectionTimeSpoken": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "overTarget": "+{over} over {time} target",
+  "@overTarget": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ofTarget": "{time} target",
+  "@ofTarget": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusNamed": "{name} focus",
+  "@focusNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionProgress": "Session progress",
+  "percentSpoken": "{n} percent",
+  "@percentSpoken": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionOf": "Section {n} of {total}",
+  "@sectionOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextNamed": "Next: {name}",
+  "@nextNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingLost": "Nothing was lost — your practice is still here. Try again.",
+  "retryEnding": "Retry ending session",
+  "finishingSession": "Finishing session…",
+  "justPlay": "Just play. Use Next when you are ready to move on.",
+  "exercises": "Exercises",
+  "startFocus": "Start Focus",
+  "selectedNamed": "{name}, selected",
+  "@selectedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "targetReached": "Target reached — {bpm} BPM",
+  "@targetReached": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanNext": "{n}/{total} clean at {bpm} · next {next} BPM",
+  "@cleanNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "bpm": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanAt": "{n}/{total} clean at {bpm} BPM",
+  "@cleanAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoDown": "Decrease exercise tempo",
+  "exerciseTempo": "Exercise tempo",
+  "bpmSpoken": "{bpm, plural, =1{1 beat per minute} other{{bpm} beats per minute}}",
+  "@bpmSpoken": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoUp": "Increase exercise tempo",
+  "targetTime": "target {time}",
+  "@targetTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "finishFocus": "Finish Focus",
+  "howDidThatGo": "How did that go?",
+  "clean": "Clean",
+  "shaky": "Shaky",
+  "failed": "Failed",
+  "skip": "Skip",
+  "quality": "Quality",
+  "fatigue": "Fatigue",
+  "previous": "Previous",
+  "resume": "Resume",
+  "pause": "Pause",
+  "next": "Next",
+  "finishing": "Finishing…",
+  "retryEnd": "Retry end session",
+  "beforeStart": "Before you start",
+  "plannedTime": "{time} planned",
+  "@plannedTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceAuto": "Sections advance automatically",
+  "advanceManual": "You advance sections yourself",
+  "startSession": "Start session",
+  "exerciseCount": "{n, plural, =1{1 exercise} other{{n} exercises}}",
+  "@exerciseCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionComplete": "Session complete",
+  "practised": "Practised",
+  "paused": "Paused",
+  "visitedOf": "{n} of {total}",
+  "@visitedOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseAttempts": "Exercise attempts",
+  "current": "Current",
+  "target": "Target",
+  "difficulty": "Difficulty",
+  "cleanCount": "{n} clean",
+  "@cleanCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoHistory": "Tempo history",
+  "noTempo": "No tempo recorded yet",
+  "tempoRange": "{n, plural, =1{1 attempt} other{{n} attempts}}, {from} to {to} BPM",
+  "@tempoRange": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "metronome": "Metronome",
+  "starting": "Starting…",
+  "couldntStart": "Couldn't start",
+  "metronomeTempo": "Metronome tempo",
+  "lockedFocus": "Locked during focus",
+  "metronomeDown": "Decrease metronome tempo",
+  "metronomeUp": "Increase metronome tempo",
+  "useBpm": "Use {bpm} BPM",
+  "@useBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "off": "Off",
+  "language": "Language",
+  "languagePhone": "Same as phone",
+  "languageNote": "Does something read wrong? Tell us with \"Report a bug\" below.",
+  "typeWord": "Type {word}",
+  "@typeWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "typeWordConfirm": "Type {word} to confirm",
+  "@typeWordConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWord": "DELETE",
+  "updateToOpen": "Update the app to open it.",
+  "hours": "{n}h",
+  "@hours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{h}h {m}m",
+  "@hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenHours": "{n, plural, =1{1 hour} other{{n} hours}}",
+  "@spokenHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenMinutes": "{n, plural, =1{1 minute} other{{n} minutes}}",
+  "@spokenMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenSeconds": "{n, plural, =1{1 second} other{{n} seconds}}",
+  "@spokenSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "buildUp": "Build up to this. Add about 10 minutes a day.",
+  "dayOff": "Keep one day a week off.",
+  "listComma": ", ",
+  "pathBalanced": "A balanced practice path.",
+  "pathSummary": "This path focuses on: {names}.",
+  "@pathSummary": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAt": "today at {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterdayAt": "yesterday at {time}",
+  "@yesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAt": "{day} at {time}",
+  "@dayAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startsAt": "Starts at {bpm} BPM",
+  "@startsAt": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "sessions": "Sessions",
+  "attempts": "Attempts",
+  "playing": "Playing",
+  "stop": "Stop",
+  "focus": "Focus"
+}

@@ -1,0 +1,1 @@
+Routine di chitarra, timer, metronomo e progressi. Funziona offline.

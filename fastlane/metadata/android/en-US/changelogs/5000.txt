@@ -1,0 +1,6 @@
+- Your session is saved while you practise, and offered back if Android closes the app
+- Asks what to keep if a session was left running for hours
+- An interrupted update can no longer lock you out
+- If your data can't be opened, you can save a copy of it
+- Asks before throwing away what you typed
+- Better layout with very large text

@@ -18,6 +18,7 @@ class AppSettings {
     this.metronomeBpm = MetronomeBpm.defaultBpm,
     this.metronomeSoundPackId = 'studio_click',
     this.fields = PracticeFields.defaults,
+    this.language,
   });
 
   /// Manual by default: the application assists practice, it does not dictate.
@@ -48,6 +49,9 @@ class AppSettings {
   /// off never deletes what was recorded while it was on.
   final PracticeFields fields;
 
+  /// The chosen language code, such as 'ar'. Null follows the phone.
+  final String? language;
+
   AppSettings copyWith({
     SectionCompletionMode? sectionCompletionMode,
     String? themeId,
@@ -55,6 +59,7 @@ class AppSettings {
     int? metronomeBpm,
     String? metronomeSoundPackId,
     PracticeFields? fields,
+    String? Function()? language,
   }) {
     return AppSettings(
       sectionCompletionMode:
@@ -65,6 +70,7 @@ class AppSettings {
       metronomeSoundPackId:
           metronomeSoundPackId ?? this.metronomeSoundPackId,
       fields: fields ?? this.fields,
+      language: language == null ? this.language : language(),
     );
   }
 
@@ -76,7 +82,8 @@ class AppSettings {
       other.keepScreenOn == keepScreenOn &&
       other.metronomeBpm == metronomeBpm &&
       other.metronomeSoundPackId == metronomeSoundPackId &&
-      other.fields == fields;
+      other.fields == fields &&
+      other.language == language;
 
   @override
   int get hashCode => Object.hash(
@@ -86,5 +93,6 @@ class AppSettings {
         metronomeBpm,
         metronomeSoundPackId,
         fields,
+        language,
       );
 }

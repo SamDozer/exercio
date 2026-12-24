@@ -16,7 +16,7 @@ body:
     attributes:
       label: Exercio version
       description: The release you downloaded
-      placeholder: 0.2.0 (see Settings > System > About)
+      placeholder: 0.2.1 (see Settings > System > About)
     validations:
       required: true
 

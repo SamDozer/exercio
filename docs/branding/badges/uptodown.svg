@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="186" height="64" viewBox="0 0 186 64" role="img" aria-label="Get it on Uptodown">
+  <title>Get it on Uptodown</title>
+  <rect x="1" y="1" width="184" height="62" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <path transform="translate(18 16) scale(1.3333)" fill="#4db8ff" d="M12 2a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V3a1 1 0 0 1 1-1zM4 16a1 1 0 0 1 1 1v3h14v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <text x="64" y="25" font-size="12" fill="#9aa4b2">Get it on</text>
+    <text x="64" y="47" font-size="20" font-weight="700" fill="#fff">Uptodown</text>
+  </g>
+</svg>

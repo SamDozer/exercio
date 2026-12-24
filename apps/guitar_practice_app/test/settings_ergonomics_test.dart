@@ -289,7 +289,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('settings.error')), findsOneWidget);
-      expect(find.textContaining('disk on fire'), findsOneWidget);
+      expect(find.text('Settings could not be read.'), findsOneWidget);
+      expect(find.textContaining('disk on fire'), findsNothing);
     });
 
     testWidgets('renders under every registered theme', (tester) async {

@@ -153,7 +153,7 @@ void main() {
       expect(InspirationRegistry.search('quay').single.id,
           'inspiration:tom-quayle');
       expect(InspirationRegistry.search('zzz'), isEmpty);
-      expect(InspirationRegistry.search(''), hasLength(14));
+      expect(InspirationRegistry.search(''), hasLength(52));
     });
 
     test('a retired or custom id degrades gracefully', () {

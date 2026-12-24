@@ -1,0 +1,24 @@
+Exercio est une appli gratuite pour travailler la guitare. Créez une routine, travaillez-la avec un minuteur et un métronome, et voyez votre jeu évoluer. Elle fonctionne hors ligne et sans compte.
+
+<b>Routines</b>
+Divisez votre temps en sections, chacune avec ses exercices et sa durée. Choisissez parmi 161 sujets dans 15 catégories, ou écrivez les vôtres.
+
+<b>Guitar DNA</b>
+Répondez à quelques questions sur votre guitare, votre jeu, vos influences et votre temps. Choisissez parmi 52 guitaristes ou écrivez n'importe quel nom. Exercio propose une routine adaptée et explique la raison de chaque section. Vous pouvez tout modifier avant de l'enregistrer.
+
+<b>Mode travail</b>
+Un minuteur pour la section, un autre pour l'exercice en cours et un son quand l'objectif est atteint. L'appli ne vous coupe jamais.
+
+<b>Métronome</b>
+Six packs de sons. Il continue écran verrouillé et garde son propre tempo.
+
+<b>Progression du tempo</b>
+Fixez un BPM de départ et un BPM cible. Après assez d'essais propres, l'appli propose l'étape suivante.
+
+<b>Historique</b>
+Chaque séance et chaque essai, avec évaluations, notes et graphique de tempo.
+
+<b>Vos données</b>
+Exportez tout dans un fichier, importez-le sur un nouveau téléphone ou supprimez tout.
+
+Pas de publicité, pas de mesure d'audience, pas d'accès à Internet. Le code est sur GitHub sous licence MIT.

@@ -26,6 +26,7 @@ import 'package:guitar_practice_app/features/routines/routine_repository_bundle.
 import 'package:guitar_practice_app/features/settings/settings_controller.dart';
 import 'package:guitar_practice_app/features/settings/settings_screen.dart';
 import 'package:guitar_practice_app/features/settings/system_section.dart';
+import 'package:guitar_practice_app/l10n/l10n.dart';
 import 'package:guitar_practice_app/runtime/practice_deadline_scheduler.dart';
 import 'package:guitar_practice_app/runtime/screen_wake.dart';
 import 'package:guitar_practice_app/theme/theme_adapter.dart';
@@ -44,12 +45,25 @@ import 'package:practice_data/practice_data.dart';
 /// Regenerate with:
 ///   flutter test tool/screenshots_test.dart --update-goldens
 ///
+/// One screen in another language, into docs/screenshots/languages/. SHOT_FONT
+/// stands in for the phone's own font where the bundled ones lack the letters:
+///   flutter test tool/screenshots_test.dart --update-goldens --name "06" \
+///     --dart-define=SHOT_LANG=ar \
+///     --dart-define=SHOT_FONT=C:/Windows/Fonts/segoeui.ttf
+///
 /// Lives outside test/ because a plain `flutter test` would otherwise compare
 /// the committed, resized images against fresh ones and fail every time.
 
 /// A phone close to the reference device, used for every capture so the
 /// gallery reads as one set rather than a collage.
 const _phone = Size(412, 892);
+
+const _language = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
+const _phoneFont = String.fromEnvironment('SHOT_FONT');
+
+/// Demo names as a player of that language would have them.
+String _named(String english, [String? catalogName]) =>
+    _language == 'en' ? english : currentL10n.term(catalogName ?? english);
 
 final _utc = DateTime.utc(2026, 7, 26, 19, 30);
 
@@ -85,7 +99,7 @@ Future<void> _loadFonts() async {
     final loader = FontLoader(entry.key);
     for (final file in entry.value) {
       loader.addFont(
-        File('assets/fonts/$file')
+        File(_phoneFont.isEmpty ? 'assets/fonts/$file' : _phoneFont)
             .readAsBytes()
             .then(ByteData.sublistView),
       );
@@ -183,7 +197,9 @@ class _Demo {
     routine = await content.saveSessionTemplate(
       SessionTemplate(
         id: 'tpl-fusion',
-        name: 'Modern Fusion Practice',
+        name: _language == 'en'
+            ? 'Modern Fusion Practice'
+            : currentL10n.pathName(profile.generatedPathName!),
         description: 'Technique into phrasing, then play.',
         lifecycle: Lifecycle.initial(_utc),
       ),
@@ -195,7 +211,7 @@ class _Demo {
         SectionTemplate(
           id: 'sec-$i',
           sessionTemplateId: routine.id,
-          name: step.section,
+          name: _named(step.section),
           plannedDuration: Duration(minutes: step.minutes),
           position: i,
           catalogCategoryId: step.category,
@@ -209,7 +225,14 @@ class _Demo {
       final exercise = await content.saveExercise(
         Exercise(
           id: 'ex-$i',
-          name: step.exercise,
+          name: _named(
+            step.exercise,
+            switch (step.exercise) {
+              'Chromatics' => 'Chromatic 1-2-3-4',
+              'Intervallic Legato' => 'Legato Runs',
+              _ => null,
+            },
+          ),
           defaultBpm: step.bpm,
           targetBpm: step.target,
           difficulty: 3,
@@ -401,6 +424,7 @@ void main() {
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    currentL10n = lookupAppLocalizations(const Locale(_language));
     await _loadFonts();
   });
 
@@ -449,6 +473,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: const Locale(_language),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: toThemeData(ThemeRegistry.resolve(themeId)),
         home: child,
       ),
@@ -468,7 +495,11 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../../../docs/screenshots/$directory$name.png'),
+      matchesGoldenFile(
+        _language == 'en'
+            ? '../../../docs/screenshots/$directory$name.png'
+            : '../../../docs/screenshots/languages/$_language-$name.png',
+      ),
     );
   }
 
@@ -562,6 +593,7 @@ void main() {
         profile: profile,
         result: DnaEngine.compute(profile),
         onBuildRoutine: () {},
+        onFineTune: () {},
       ),
     );
   });
@@ -701,8 +733,7 @@ class _NoScreenWake implements ScreenWakeService {
 
 class _NoDeadlines implements PracticeDeadlineScheduler {
   @override
-  Future<DeadlineCapability> capability() async =>
-      DeadlineCapability.available;
+  Future<DeadlineCapability> capability() async => DeadlineCapability.available;
   @override
   Future<DeadlineScheduleResult> schedule(ScheduledDeadline deadline) async =>
       const DeadlineScheduleResult(

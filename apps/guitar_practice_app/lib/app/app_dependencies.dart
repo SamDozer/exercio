@@ -6,7 +6,9 @@ import 'package:practice_audio_android/practice_audio_android.dart';
 import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 
+import '../l10n/l10n.dart';
 import '../audio/practice_audio_binding.dart';
+import '../features/practice/interrupted_session.dart';
 import '../features/routines/routine_repository_bundle.dart';
 import '../runtime/app_system.dart';
 import '../runtime/platform_monotonic_clock.dart';
@@ -39,6 +41,8 @@ class AppDependencies {
     required this.deadlines,
     required this.backup,
     required this.system,
+    required this.activeSessions,
+    required this.interrupted,
   });
 
   final PracticeDatabase database;
@@ -75,6 +79,12 @@ class AppDependencies {
   final DriftDataBackup backup;
   final AppSystem system;
 
+  /// The session being practised, saved as it happens.
+  final ActiveSessionRepository activeSessions;
+
+  /// A session the last run never finished, found while opening.
+  final InterruptedSession? interrupted;
+
   /// Opens the on-device database and seeds it on first launch.
   ///
   /// `practice_data` stays Flutter-free; the platform executor is supplied
@@ -92,55 +102,83 @@ class AppDependencies {
     final database = databaseOverride ??
         PracticeDatabase(driftDatabase(name: 'practice'));
 
-    final content = DriftContentRepository(database);
-    final dependencies = AppDependencies._(
-      database: database,
-      routines: RoutineRepositories(
+    try {
+      final content = DriftContentRepository(database);
+      final activeSessions = DriftActiveSessionRepository(database);
+      final interrupted =
+          await InterruptedSession.find(activeSessions, content);
+      final dependencies = AppDependencies._(
+        database: database,
+        routines: RoutineRepositories(
+          content: content,
+          catalog: DriftCatalogRepository(database),
+          recent: DriftRecentExerciseQuery(database),
+          atomically: database.transaction,
+        ),
+        settings: DriftSettingsRepository(database),
         content: content,
         catalog: DriftCatalogRepository(database),
-        recent: DriftRecentExerciseQuery(database),
-      ),
-      settings: DriftSettingsRepository(database),
-      content: content,
-      catalog: DriftCatalogRepository(database),
-      dna: DriftDnaRepository(database),
-      progress: DriftProgressQuery(database),
-      history: DriftHistoryRepository(database),
-      notes: DriftNotesRepository(database),
-      progression: DriftProgressionQuery(database),
-      audio: audioOverride ??
-          const PracticeAudioBinding(
-            metronome: AndroidMetronomeController(),
-            cuePlayer: AndroidCuePlayer(),
-          ),
-      monotonic: monotonicOverride ?? PlatformMonotonicClock(),
-      wall: wallOverride ?? const SystemWallClock(),
-      screenWake: screenWakeOverride ?? PlatformScreenWake(),
-      deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
-      backup: DriftDataBackup(database),
-      system: systemOverride ?? const PlatformAppSystem(),
-    );
+        dna: DriftDnaRepository(database),
+        progress: DriftProgressQuery(database),
+        history: DriftHistoryRepository(database),
+        notes: DriftNotesRepository(database),
+        progression: DriftProgressionQuery(database),
+        audio: audioOverride ??
+            PracticeAudioBinding(
+              metronome: AndroidMetronomeController(
+                notificationWords: () => (
+                  title: currentL10n.metronome,
+                  playing: currentL10n.playing,
+                  stop: currentL10n.stop,
+                ),
+              ),
+              cuePlayer: const AndroidCuePlayer(),
+            ),
+        monotonic: monotonicOverride ?? PlatformMonotonicClock(),
+        wall: wallOverride ?? const SystemWallClock(),
+        screenWake: screenWakeOverride ?? PlatformScreenWake(),
+        deadlines: deadlineOverride ?? AndroidPracticeDeadlineScheduler(),
+        backup: DriftDataBackup(database),
+        system: systemOverride ?? const PlatformAppSystem(),
+        activeSessions: activeSessions,
+        interrupted: interrupted,
+      );
 
-    // Anything a previous run armed is stale by definition: there is no
-    // persisted active session to resume, so an alarm surviving a crash or an
-    // update must never sound into an unrelated moment.
-    //
-    // Deliberately not awaited. Startup must not block on a platform channel:
-    // the reply only arrives once the framework is pumping messages, so
-    // awaiting it here would deadlock anything that builds dependencies before
-    // the first frame.
-    unawaited(
-      dependencies.deadlines.cancelAll().catchError(
-        (Object error) => developer.log(
-          'stale deadline cleanup failed',
+      // Anything a previous run armed is stale by definition. An interrupted
+      // session comes back paused and arms its own when the player resumes, so
+      // an alarm surviving a crash or an update must never sound into an
+      // unrelated moment.
+      //
+      // Deliberately not awaited. Startup must not block on a platform channel:
+      // the reply only arrives once the framework is pumping messages, so
+      // awaiting it here would deadlock anything that builds dependencies before
+      // the first frame.
+      unawaited(
+        dependencies.deadlines.cancelAll().catchError(
+          (Object error) => developer.log(
+            'stale deadline cleanup failed',
+            name: 'practice.startup',
+            error: error,
+          ),
+        ),
+      );
+
+      await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
+      return dependencies;
+    } on Object {
+      // Released, so the next try or a rescue copy finds the file at rest. The
+      // reason opening failed matters more than any trouble closing.
+      try {
+        await database.close();
+      } on Object catch (error) {
+        developer.log(
+          'closing after a failed start failed too',
           name: 'practice.startup',
           error: error,
-        ),
-      ),
-    );
-
-    await SeedContent.seedIfEmpty(content, nowUtc ?? DateTime.now().toUtc());
-    return dependencies;
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<void> dispose() => database.close();

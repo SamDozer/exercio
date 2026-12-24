@@ -20,7 +20,18 @@ class DnaAnswers {
         experience = profile.experience,
         weakness = profile.weakness,
         styles = [...profile.styles],
-        dreamSkill = profile.dreamSkill;
+        dreamSkill = profile.dreamSkill,
+        guitar = profile.guitar,
+        playedWith = profile.playedWith,
+        cleanSkills = profile.cleanSkills == null
+            ? null
+            : [...profile.cleanSkills!],
+        problem = profile.problem,
+        comingUp = profile.comingUp,
+        currentSong = profile.currentSong,
+        backAfterBreak = profile.backAfterBreak,
+        stretchesBother = profile.stretchesBother,
+        practiceWay = profile.practiceWay;
 
   Mission? mission;
   List<InspirationSelection> inspirations = [];
@@ -31,9 +42,22 @@ class DnaAnswers {
   List<MusicalStyle> styles = [];
   DreamSkill? dreamSkill;
 
+  // Optional. Null means not answered.
+  GuitarType? guitar;
+  PlayedWith? playedWith;
+
+  /// Empty is an answer: "none of these yet".
+  List<CleanSkill>? cleanSkills;
+  PracticeProblem? problem;
+  ComingUp? comingUp;
+  String? currentSong;
+  bool backAfterBreak = false;
+  bool stretchesBother = false;
+  PracticeWay? practiceWay;
+
   /// The session lengths offered. Not a free number field: a slider that can
   /// land on 37 minutes invites a decision nobody wants to make.
-  static const List<int> offeredDurations = [15, 30, 45, 60, 90];
+  static const List<int> offeredDurations = [15, 30, 45, 60, 90, 120, 180];
 
   bool get isComplete =>
       mission != null &&
@@ -53,17 +77,35 @@ class DnaAnswers {
       inspirations.removeAt(index);
       return;
     }
-    if (!canAddInspiration) return;
-    inspirations.add(
-      InspirationSelection(inspirationId: id, customName: customName),
-    );
+    if (!canChooseInspiration(id)) return;
+    inspirations
+      ..removeWhere((selection) => _isTyped(selection, id))
+      ..add(InspirationSelection(inspirationId: id, customName: customName));
+  }
+
+  /// Whether there is room for [id], counting the place of the same guitarist
+  /// typed by hand, which it takes over.
+  bool canChooseInspiration(String id) =>
+      canAddInspiration || inspirations.any((s) => _isTyped(s, id));
+
+  static bool _isTyped(InspirationSelection selection, String id) {
+    final typed = selection.customName;
+    return typed != null && InspirationRegistry.matchTyped(typed)?.id == id;
   }
 
   /// A guitarist the app does not ship. Several may be added, each keeping the
   /// typed name, so the id carries the name to stay unique.
   void addCustomInspiration(String name) {
-    final trimmed = name.trim();
+    final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (trimmed.isEmpty || !canAddInspiration) return;
+
+    // One the app knows is chosen as itself, or its authored traits are lost.
+    final known = InspirationRegistry.matchTyped(trimmed);
+    if (known != null) {
+      if (!hasInspiration(known.id)) toggleInspiration(known.id);
+      return;
+    }
+
     final id = '${InspirationSelection.customInspirationId}:'
         '${trimmed.toLowerCase()}';
     if (hasInspiration(id)) return;
@@ -100,6 +142,26 @@ class DnaAnswers {
     styles.contains(style) ? styles.remove(style) : styles.add(style);
   }
 
+  /// Unticking the last skill is "not answered", not "none of these yet".
+  void toggleSkill(CleanSkill skill) {
+    final skills = [...?cleanSkills];
+    skills.contains(skill) ? skills.remove(skill) : skills.add(skill);
+    cleanSkills = skills.isEmpty ? null : skills;
+  }
+
+  bool get hasNoSkillsYet => cleanSkills?.isEmpty ?? false;
+
+  void toggleNoSkillsYet() => cleanSkills = hasNoSkillsYet ? null : [];
+
+  /// The ways to practise that suit the other answers.
+  List<PracticeWay> get offeredWays => PracticeWay.offeredTo(
+        inspirationIds: [for (final i in inspirations) i.inspirationId],
+        level: cleanSkills == null
+            ? null
+            : SkillLevel.forCount(cleanSkills!.length),
+        handsNeedCare: backAfterBreak || stretchesBother,
+      );
+
   /// The traits offered for one selection.
   ///
   /// A built-in guitarist has authored traits; anyone else gets the general
@@ -125,6 +187,15 @@ class DnaAnswers {
       weakness: weakness!,
       styles: [...styles],
       dreamSkill: dreamSkill!,
+      guitar: guitar,
+      playedWith: playedWith,
+      cleanSkills: cleanSkills == null ? null : [...cleanSkills!],
+      problem: problem,
+      comingUp: comingUp,
+      currentSong: currentSong,
+      backAfterBreak: backAfterBreak,
+      stretchesBother: stretchesBother,
+      practiceWay: practiceWay,
     );
 
     // The snapshot is stored alongside the answers so a profile still reads

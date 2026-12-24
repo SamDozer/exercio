@@ -1,0 +1,3 @@
+- Exercio now speaks 15 languages, with right-to-left layouts for Arabic and Persian.
+- It follows your phone. To choose another language, open Settings > Language.
+- Topic search works in your language and in English.

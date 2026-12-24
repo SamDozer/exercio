@@ -1,0 +1,24 @@
+Exercio es una app gratuita para practicar guitarra. Crea una rutina, practícala con temporizador y metrónomo, y mira cómo cambia tu forma de tocar. Funciona sin conexión y sin cuenta.
+
+<b>Rutinas</b>
+Divide tu tiempo en secciones, cada una con sus ejercicios y su duración. Elige entre 161 temas en 15 categorías o escribe los tuyos.
+
+<b>Guitar DNA</b>
+Responde unas preguntas sobre tu guitarra, tu forma de tocar, tus influencias y tu tiempo. Elige entre 52 guitarristas o escribe cualquier nombre. Exercio sugiere una rutina adecuada y explica por qué está cada sección. Puedes cambiarlo todo antes de guardarla.
+
+<b>Modo práctica</b>
+Un temporizador para la sección, otro para el ejercicio en el que trabajas y un sonido al llegar al objetivo. La app nunca te corta.
+
+<b>Metrónomo</b>
+Seis paquetes de sonido. Sigue sonando con la pantalla bloqueada y tiene su propio tempo.
+
+<b>Progresión de tempo</b>
+Fija un BPM inicial y uno objetivo. Tras suficientes intentos limpios, la app sugiere el siguiente paso.
+
+<b>Historial</b>
+Cada sesión y cada intento, con valoraciones, notas y un gráfico de tempo.
+
+<b>Tus datos</b>
+Exporta todo a un archivo, impórtalo en un teléfono nuevo o bórralo todo.
+
+Sin anuncios, sin analíticas y sin permiso de internet. El código está en GitHub con licencia MIT.

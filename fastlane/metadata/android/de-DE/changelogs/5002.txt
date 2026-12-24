@@ -1,0 +1,3 @@
+- Exercio spricht jetzt 15 Sprachen, mit Rechts-nach-links-Layout für Arabisch und Persisch.
+- Die App folgt deinem Handy. Eine andere Sprache wählst du unter Einstellungen > Sprache.
+- Die Themensuche funktioniert in deiner Sprache und auf Englisch.

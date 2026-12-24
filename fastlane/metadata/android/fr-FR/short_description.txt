@@ -1,0 +1,1 @@
+Routines de guitare, minuteur, métronome et progrès. Fonctionne hors ligne.

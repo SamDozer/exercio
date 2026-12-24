@@ -6,15 +6,16 @@ import 'package:practice_core/practice_core.dart';
 import 'package:practice_data/practice_data.dart';
 import 'package:test/test.dart';
 
+import 'support/old_schemas.dart';
 import 'support/test_database.dart';
 
 /// A future schema version, used only to prove the migration mechanism still
 /// works for versions beyond the current one.
-class _V6Database extends PracticeDatabase {
-  _V6Database(super.e);
+class _V9Database extends PracticeDatabase {
+  _V9Database(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +58,28 @@ class _V6Database extends PracticeDatabase {
             await m.createTable(profileStyles);
           }
           if (from < 6) {
+            await m.createTable(activeSessions);
+          }
+          if (from >= 5 && from < 7) {
+            final t = guitarDnaProfiles;
+            for (final column in [
+              t.guitar,
+              t.playedWith,
+              t.cleanSkills,
+              t.problem,
+              t.comingUp,
+              t.currentSong,
+              t.backAfterBreak,
+              t.stretchesBother,
+              t.practiceWay,
+            ]) {
+              await m.addColumn(t, column);
+            }
+          }
+          if (from < 8) {
+            await m.addColumn(settingsRows, settingsRows.language);
+          }
+          if (from < 9) {
             await customStatement(
               'ALTER TABLE exercises ADD COLUMN migration_probe TEXT;',
             );
@@ -64,45 +87,6 @@ class _V6Database extends PracticeDatabase {
           await createPartialIndexes();
         },
       );
-}
-
-/// Rewrites an open database into the shape schema v1 actually had.
-///
-/// The v1 `settings_rows` had no `metronome_bpm`, and drift's `createAll` uses
-/// today's table definitions — so a genuine upgrade test has to remove the
-/// column by hand rather than trust a subclass to omit it.
-Future<void> _downgradeToV1(PracticeDatabase db) async {
-  await db.customStatement('DROP TABLE settings_rows;');
-  await db.customStatement(
-    'CREATE TABLE settings_rows ('
-    'id INTEGER NOT NULL, '
-    'section_completion_mode TEXT NOT NULL, '
-    'theme_id TEXT NOT NULL, '
-    'keep_screen_on INTEGER NOT NULL, '
-    'PRIMARY KEY (id));',
-  );
-  // Everything schema v2..v5 added to EXISTING tables has to go too, or the
-  // upgrade would try to add a column that is already there.
-  for (final drop in [
-    'ALTER TABLE exercises DROP COLUMN difficulty;',
-    'ALTER TABLE exercises DROP COLUMN video_url;',
-    'ALTER TABLE exercises DROP COLUMN video_label;',
-    'ALTER TABLE section_templates DROP COLUMN catalog_category_id;',
-    'ALTER TABLE section_templates DROP COLUMN catalog_topic_id;',
-    'ALTER TABLE attempt_assessments DROP COLUMN fatigue_rating;',
-    'ALTER TABLE attempt_assessments DROP COLUMN quality_score;',
-    'DROP TABLE IF EXISTS exercise_topics;',
-    'DROP TABLE IF EXISTS exercise_tags;',
-    'DROP TABLE IF EXISTS practice_tags;',
-    'DROP TABLE IF EXISTS profile_styles;',
-    'DROP TABLE IF EXISTS profile_inspiration_traits;',
-    'DROP TABLE IF EXISTS profile_inspirations;',
-    'DROP TABLE IF EXISTS guitar_dna_profiles;',
-  ]) {
-    await db.customStatement(drop);
-  }
-
-  await db.customStatement('PRAGMA user_version = 1;');
 }
 
 void main() {
@@ -171,7 +155,7 @@ void main() {
     test('reports the current schema version', () async {
       final row =
           await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(row.read<int>('user_version'), 5);
+      expect(row.read<int>('user_version'), 8);
     });
 
     test('a fresh install gets the metronome defaults', () async {
@@ -204,13 +188,7 @@ void main() {
         testExercise(name: 'Alternate Picking', defaultBpm: 120),
       );
       await content.saveSessionTemplate(testTemplate());
-      await _downgradeToV1(seed);
-      // A v1-shaped settings row: every column except the new one.
-      await seed.customStatement(
-        "INSERT INTO settings_rows "
-        "(id, section_completion_mode, theme_id, keep_screen_on) "
-        "VALUES (1, 'autoAdvance', 'prism_echo', 0);",
-      );
+      await downgradeToV1(seed);
       expect((await seed.customSelect('PRAGMA user_version;').getSingle())
           .read<int>('user_version'), 1);
       await seed.close();
@@ -219,13 +197,13 @@ void main() {
       final v2 = PracticeDatabase(NativeDatabase(file));
       final version =
           await v2.customSelect('PRAGMA user_version;').getSingle();
-      expect(version.read<int>('user_version'), 5, reason: 'upgrade ran');
+      expect(version.read<int>('user_version'), 8, reason: 'upgrade ran');
 
       // 3. Every pre-existing setting survived, and the new one defaulted.
       final settings = await DriftSettingsRepository(v2).load();
       expect(settings.themeId, 'prism_echo');
       expect(settings.sectionCompletionMode, SectionCompletionMode.autoAdvance);
-      expect(settings.keepScreenOn, isFalse);
+      expect(settings.keepScreenOn, isTrue);
       expect(settings.metronomeBpm, MetronomeBpm.defaultBpm,
           reason: 'an upgraded install adopts the default tempo');
       expect(settings.metronomeSoundPackId, 'studio_click',
@@ -296,7 +274,7 @@ void main() {
     test('an upgraded install can answer Guitar DNA afterwards', () async {
       final seed = PracticeDatabase(NativeDatabase(file));
       await DriftContentRepository(seed).saveExercise(testExercise());
-      await _downgradeToV1(seed);
+      await downgradeToV1(seed);
       await seed.close();
 
       final upgraded = PracticeDatabase(NativeDatabase(file));
@@ -338,13 +316,13 @@ void main() {
       final sizeBefore = await file.length();
       expect(sizeBefore, greaterThan(0));
 
-      final v2 = _V6Database(NativeDatabase(file));
+      final v2 = _V9Database(NativeDatabase(file));
       await v2.customSelect('SELECT 1;').get();
       await v2.close();
 
       expect(await file.exists(), isTrue);
       final rows = await () async {
-        final reopened = _V6Database(NativeDatabase(file));
+        final reopened = _V9Database(NativeDatabase(file));
         final result = await reopened
             .customSelect('SELECT COUNT(*) AS c FROM exercises;')
             .getSingle();

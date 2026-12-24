@@ -6,6 +6,7 @@ import 'dna_answers.dart';
 import 'dna_controller.dart';
 import 'dna_onboarding_screen.dart';
 import 'dna_result_screen.dart';
+import 'fine_tune_screen.dart';
 import 'routine_draft_controller.dart';
 import 'routine_draft_screen.dart';
 
@@ -56,24 +57,48 @@ Future<String?> showDnaResult({
 }) async {
   return Navigator.of(context).push<String>(
     MaterialPageRoute(
-      builder: (resultContext) => DnaResultScreen(
-        profile: profile,
-        result: DnaEngine.compute(profile),
-        onBuildRoutine: () async {
-          final id = await buildRoutineFrom(
-            context: resultContext,
-            repositories: repositories,
-            profile: profile,
+      // Fine-tuning from here changes the saved profile under this screen.
+      builder: (_) => ListenableBuilder(
+        listenable: dna,
+        builder: (resultContext, _) {
+          final current = dna.profile ?? profile;
+          return DnaResultScreen(
+            profile: current,
+            result: DnaEngine.compute(current),
+            onFineTune: () => openFineTune(
+              context: resultContext,
+              dna: dna,
+              profile: current,
+            ),
+            onBuildRoutine: () async {
+              final id = await buildRoutineFrom(
+                context: resultContext,
+                repositories: repositories,
+                profile: current,
+              );
+              if (id != null && resultContext.mounted) {
+                // Straight back to the routines list, with the new one there.
+                Navigator.of(resultContext).pop(id);
+              }
+            },
           );
-          if (id != null && resultContext.mounted) {
-            // Straight back to the routines list, with the new routine there.
-            Navigator.of(resultContext).pop(id);
-          }
         },
       ),
     ),
   );
 }
+
+/// Opens the optional questions. Saving is up to that screen.
+Future<void> openFineTune({
+  required BuildContext context,
+  required DnaController dna,
+  required GuitarDNAProfile profile,
+}) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => FineTuneScreen(dna: dna, profile: profile),
+      ),
+    );
 
 /// Opens the editable draft for a profile.
 Future<String?> buildRoutineFrom({
