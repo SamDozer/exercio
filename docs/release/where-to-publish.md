@@ -13,7 +13,7 @@ Release files for v0.2.0 are on [GitHub Releases](https://github.com/SamDozer/ex
 | Site | Status | Upload | Notes |
 |---|---|---|---|
 | [OpenAPK](https://www.openapk.net/submitapp) | Submitted (2026-12-22) | Nothing. Repository link | Free. Takes the APKs from GitHub Releases |
-| [Uptodown](https://www.uptodown.dev/) | Submitted (2026-12-22) | `Exercio-universal.apk` | Free. Uploaded APK, `icon.png`, `featureGraphic.png`, 7 screenshots, MIT license, `PRIVACY.md` |
+| [Uptodown](https://exercio.en.uptodown.com/android) | Live (2026-12-24) | `Exercio-universal.apk` | Free. Approved and published (`0.2.0`, `Dev Onboard`, `Open source`) |
 | [APKPure](https://developer.apkpure.com/) | To do | `Exercio-universal.apk` | Free. Same assets as Uptodown |
 | [Aptoide](https://connect.aptoide.com/) | To do | `Exercio-universal.apk` | Free. Same assets as Uptodown |
 | [Samsung Galaxy Store](https://seller.samsungapps.com/) | To do | `Exercio-universal.apk` | Free seller account (requires verification) |

@@ -7,6 +7,7 @@
 **A free guitar practice app for Android. Build a routine, practise it with a timer and metronome, and see your progress.**
 
 <a href="https://github.com/SamDozer/exercio/releases/latest/download/Exercio-arm64-v8a.apk"><img src="https://img.shields.io/badge/Download_for_Android-1DB954?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="48"></a>
+<a href="https://exercio.en.uptodown.com/android"><img src="https://img.shields.io/badge/Get_it_on-Uptodown-00AAD5?style=for-the-badge" alt="Get it on Uptodown" height="48"></a>
 
 Android 7 or newer · 21 MB · no account · no ads · works offline
 
